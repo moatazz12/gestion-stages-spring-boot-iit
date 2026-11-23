@@ -1,0 +1,26 @@
+#!/bin/sh
+# Hook commit-msg automatique — Impose la convention Conventional Commits (Groupe 1)
+
+MSG_FILE="$1"
+FIRST_LINE=$(head -n 1 "$MSG_FILE")
+
+# Autoriser les messages de merge/revert generes par Git
+if echo "$FIRST_LINE" | grep -qE '^(Merge |Revert )'; then
+    exit 0
+fi
+
+# Format attendu : type(scope): description courte
+if ! echo "$FIRST_LINE" | grep -qE '^(feat|fix|test|docs|chore|refactor|style)\([a-z0-9_-]+\): .+'; then
+    printf '\033[0;31m[BLOQUE] Message de commit non conforme aux Conventional Commits !\033[0m\n'
+    printf 'Recu    : %s\n' "$FIRST_LINE"
+    printf 'Attendu : <type>(<scope>): <description courte>\n'
+    printf 'Exemples:\n'
+    printf '  feat(jpa): ajouter les entites Utilisateur, Etudiant et Enseignant\n'
+    printf '  feat(ssr): creer le layout Thymeleaf trilingue FR EN AR\n'
+    printf '  feat(rest): ajouter le controleur REST des stages\n'
+    printf '  fix(ssr): conserver le filtre statut dans la pagination\n'
+    printf '  test(repo): ajouter tests DataJpaTest pour StageRepository\n'
+    exit 1
+fi
+
+exit 0

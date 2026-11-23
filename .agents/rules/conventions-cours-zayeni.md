@@ -62,8 +62,19 @@ Les ateliers ont été rédigés à l'origine sur Spring Boot 2.x/3.0 ; en **Spr
 | `javax.servlet.http.*` | `jakarta.servlet.http.*` |
 | `mysql:mysql-connector-java:5.1.6` + `com.mysql.jdbc.Driver` | `com.mysql:mysql-connector-j` + `com.mysql.cj.jdbc.Driver` |
 
-## 3. Ce qu'il faut STRICTEMENT ÉVITER
-- Ne pas ajouter de technologies hors programme (Kafka, RabbitMQ, Redis, GraphQL, WebFlux, Kubernetes, Microservices séparés).
-- Ne pas utiliser `spring.jpa.properties.hibernate.enable_lazy_load_no_trans=true` comme béquille en production : charger les relations proprement via `@Transactional(readOnly = true)` dans la couche `Service` et des DTOs / `JOIN FETCH` JPQL.
-- Ne jamais stocker de mots de passe en clair en base de données (toujours `PasswordEncoder` BCrypt).
-- Ne jamais commiter `Docs/`, `target/`, `.env` ou de secrets réels dans Git.
+## 3. Simplicité & Lisibilité Absolue (Règle Soutenance 20/20)
+
+L'objectif est un code **impeccable, propre et 100 % compréhensible** par des étudiants ayant suivi uniquement les Cours 01–05 et Ateliers 01–06 de M. Mohamed Zayeni :
+
+- **Privilégier systématiquement la solution la plus simple et explicite** :
+  - POJOs Java classiques avec constructeurs, getters, setters et `toString()` écrits en clair (pas de Lombok, pas de `record` si moins familier).
+  - Mappers DTO écrits avec des méthodes statiques simples (`new StageResponseDTO()` + `dto.setTitre(...)`), **pas de MapStruct** ni de réflexion opaque.
+  - Requêtes de filtrage écrites en **Query Methods** (`findBy...`) ou **`@Query` JPQL** lisibles (Atelier 3 Parties 4–5), **jamais de `CriteriaBuilder` ni de `JpaSpecificationExecutor`**.
+  - Boucles `for (Stage s : stages)` claires et lisibles (comme dans les Ateliers 3 & 4) plutôt que des chaînes de Streams Java complexes imbriquées.
+  - Gestion de schéma BD via `spring.jpa.hibernate.ddl-auto=update` (Atelier 3), **pas de Flyway/Liquibase**.
+  - Côté CSR (`frontend-csr/`), privilégier une architecture directe et compréhensible ligne par ligne (**HTML5 + Bootstrap 5 + JavaScript ES6 `fetch`** ou **React/Vite** simple sans Redux/state managers lourds).
+- **Ce qu'il faut STRICTEMENT ÉVITER** :
+  - Technologies hors programme : Kafka, RabbitMQ, Redis, GraphQL, WebFlux, Kubernetes, Microservices séparés, Spring AOP custom, Event Sourcing, CQRS.
+  - `spring.jpa.properties.hibernate.enable_lazy_load_no_trans=true` comme béquille : charger proprement dans `@Transactional(readOnly = true)` au niveau Service.
+  - Mots de passe en clair en BD (toujours `BCryptPasswordEncoder`).
+  - Commit de `Docs/`, `target/`, `.env` ou de secrets réels dans Git.

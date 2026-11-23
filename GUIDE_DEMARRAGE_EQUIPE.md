@@ -56,17 +56,14 @@ Sur leurs machines respectives (prérequis : JDK 21, Maven 3.9+, Git, Docker Des
 git clone https://github.com/moatazz12/gestion-stages-spring-boot-iit.git
 cd gestion-stages-spring-boot-iit
 
-# 2. Configurer sa vraie identité Git (CRUCIAL pour les statistiques GitHub)
-# Pour Melek :
-git config user.name "Melek Rekik"
-git config user.email "melekrekik90@gmail.com"
-# Pour Yassin :
-git config user.name "Yassin Abida"
-git config user.email "yassin.abida00@gmail.com"
-
-# 3. Vérifier que le squelette compile et passe les tests
-mvn clean test
+# 2. Exécuter le script d'installation automatique (configure votre email Git + active .githooks + vérifie mvn test)
+# Sous Windows (PowerShell) :
+powershell -ExecutionPolicy Bypass -File .\setup-equipe.ps1
+# Sous macOS / Linux / Git Bash :
+sh ./setup-equipe.sh
 ```
+
+> **Protection 100 % automatique activée (`.githooks/`)** : une fois `setup-equipe` exécuté (ou dès le premier message dans Antigravity), Git **bloque automatiquement** tout commit/push direct sur `main`, tout email Git incorrect, tout fichier hors périmètre, tout message non conforme aux Conventional Commits, tout contrôleur qui importe un `Repository` ou toute clé i18n manquante !
 
 ### Ouvrir dans Antigravity (Activation & Identification 100 % automatiques !)
 Dès que Moataz, Melek ou Yassin ouvre le dossier du dépôt dans Antigravity :

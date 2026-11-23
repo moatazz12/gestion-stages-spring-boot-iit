@@ -1,0 +1,22 @@
+#!/bin/sh
+# Hook pre-push automatique — Bloque tout push direct vers main / master (Groupe 1)
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+if [ "$ALLOW_MAIN_PUSH" = "1" ]; then
+    exit 0
+fi
+
+while read local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/main" ] || [ "$remote_ref" = "refs/heads/master" ]; then
+        printf "${RED}[BLOQUE] Push direct vers 'main' interdit !${NC}\n"
+        printf "Poussez votre branche de travail puis ouvrez une Pull Request sur GitHub :\n"
+        printf "  git push -u origin <votre-branche>\n"
+        exit 1
+    fi
+done
+
+printf "${GREEN}[pre-push OK] Push autorise sur votre branche de travail.${NC}\n"
+exit 0
