@@ -68,14 +68,12 @@ git config user.email "yassin.abida00@gmail.com"
 mvn clean test
 ```
 
-### Ouvrir dans Antigravity (Activation 100 % automatique de `.agents/`)
+### Ouvrir dans Antigravity (Activation & Identification 100 % automatiques !)
 Dès que Moataz, Melek ou Yassin ouvre le dossier du dépôt dans Antigravity :
 - `AGENTS.md` et `.agents/rules/*.md` sont chargés **automatiquement**.
 - Les 6 skills sous `.agents/skills/*/SKILL.md` sont découvertes **automatiquement**.
-- Il suffit à chaque membre de commencer sa conversation en disant simplement :
-  - **Moataz** : *« Je suis Moataz Triki (Étudiant 3). Lis `.agents/agents/etudiant3-metier-docker-moataz.md` et la skill `dev-metier-persistance`, puis démarre la Phase 1 sur ma branche `feat/moataz-model-jpa`. »*
-  - **Melek** : *« Je suis Melek Rekik (Étudiant 1). Lis `.agents/agents/etudiant1-ssr-melek.md` et les skills `dev-ssr-thymeleaf` + `bonus-i18n-trilingue`, puis démarre la Phase 1 sur ma branche `feat/melek-layout-i18n`. »*
-  - **Yassin** : *« Je suis Yassin Abida (Étudiant 2). Lis `.agents/agents/etudiant2-rest-csr-yassin.md` et les skills `dev-api-rest-csr` + `bonus-i18n-trilingue`, puis démarre la Phase 1 sur ma branche `feat/yassin-dto-exceptions`. »*
+- Grâce au **Protocole d'Identification Automatique** dans `AGENTS.md`, il suffit à n'importe quel membre d'écrire simplement : *« Bonjour, je commence mon travail ! »*
+  - L'agent lit automatiquement `git config user.email` et la branche active, reconnaît immédiatement **Moataz**, **Melek** ou **Yassin**, charge son agent dédié + ses skills + `PLAN_PROJET_MILESTONES.md`, et lui indique sa **prochaine tâche exacte** et sa branche `feat/<prenom>-*` !
 
 ---
 

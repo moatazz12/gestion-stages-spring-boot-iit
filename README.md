@@ -36,8 +36,10 @@
 ## Structure du Dépôt
 
 ```text
-├── AGENTS.md                         # Règles permanentes découvertes automatiquement par les agents IA
+├── AGENTS.md                         # Règles permanentes & identification automatique du membre
 ├── GUIDE_DEMARRAGE_EQUIPE.md         # Procédure complète GitHub + sprints pour les 3 membres
+├── PLAN_PROJET_MILESTONES.md         # 4 Milestones, 18 Issues & tableau Kanban (GitHub Projects)
+├── CONTRIBUTING.md                   # Règles de branches, commits, PR et revues croisées
 ├── pom.xml                           # Configuration Maven Spring Boot 3.5.5 / Java 21
 ├── .agents/                          # Système d'automatisation IA (rules/, agents/, skills/)
 ├── .github/                          # CI GitHub Actions, PR template, Issue template, CODEOWNERS
