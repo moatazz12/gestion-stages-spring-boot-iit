@@ -1,0 +1,38 @@
+# Cours & Ateliers locaux du professeur (ne pas pousser sur GitHub)
+Docs/
+
+# Build Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# IDEs (Eclipse, IntelliJ, VS Code)
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.factorypath
+.vscode/
+*.swp
+
+# Front-end CSR (Node / Vite / Build)
+frontend-csr/node_modules/
+frontend-csr/dist/
+frontend-csr/.env.local
+
+# Secrets & Environnement local
+.env
+.env.*
+!.env.example
+
+# Logs & Système
+*.log
+.DS_Store
+Thumbs.db

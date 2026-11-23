@@ -1,0 +1,35 @@
+name: CI Maven Build & Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    name: Compilation & Tests JUnit 5 (Java 21)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v4
+
+      - name: Configuration JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Verification architecture (aucun Repository dans controller/)
+        run: |
+          if [ -d "src/main/java/com/iit/stages/controller" ]; then
+            if grep -rn "com.iit.stages.repository" src/main/java/com/iit/stages/controller/; then
+              echo "ERREUR: Un controleur importe directement un Repository !"
+              exit 1
+            fi
+          fi
+
+      - name: Compilation et execution des tests Maven
+        run: mvn -B clean test

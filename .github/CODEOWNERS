@@ -1,0 +1,20 @@
+# Attribution automatique des reviewers selon les périmètres du Groupe 1
+
+# Étudiant 3 — Moataz Triki (Métier, Persistance, Sécurité, Docker, Tests)
+/src/main/java/com/iit/stages/model/          @moatazz12
+/src/main/java/com/iit/stages/repository/     @moatazz12
+/src/main/java/com/iit/stages/service/        @moatazz12
+/src/main/java/com/iit/stages/security/       @moatazz12
+/Dockerfile                                   @moatazz12
+/docker-compose.yml                           @moatazz12
+
+# Étudiant 1 — Melek Rekik (SSR Thymeleaf & MVC)
+/src/main/java/com/iit/stages/controller/mvc/ @melekrekik90
+/src/main/resources/templates/                @melekrekik90
+/src/main/resources/static/                   @melekrekik90
+/src/main/resources/messages*.properties      @melekrekik90
+
+# Étudiant 2 — Yassin Abida (API REST, DTO & CSR)
+/src/main/java/com/iit/stages/dto/            @abida63
+/src/main/java/com/iit/stages/controller/rest/ @abida63
+/frontend-csr/                                @abida63
