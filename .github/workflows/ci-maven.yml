@@ -10,8 +10,99 @@ permissions:
   contents: read
 
 jobs:
+  qualite-architecture:
+    name: 1. Qualite Architecture, Regles Zayeni & i18n
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v5
+
+      - name: Verification separation des couches (aucun Repository dans controller/)
+        run: |
+          if [ -d "src/main/java/com/iit/stages/controller" ]; then
+            if grep -rn "com\.iit\.stages\.repository" src/main/java/com/iit/stages/controller/; then
+              echo "ERREUR ARCHITECTURE: Un controleur importe directement un Repository (passez par I...Service) !"
+              exit 1
+            fi
+          fi
+          echo "OK: Separation des couches respectee."
+
+      - name: Verification fidelite cours M. Zayeni (zero Lombok / zero NoOpPasswordEncoder)
+        run: |
+          if grep -rn "import lombok\." src/main/java/; then
+            echo "ERREUR REGLES: Lombok est interdit par les regles du projet (ecrire getters/setters explicites)."
+            exit 1
+          fi
+          if grep -rn "NoOpPasswordEncoder" src/main/java/; then
+            echo "ERREUR SECURITE: Utilisez BCryptPasswordEncoder au lieu de NoOpPasswordEncoder."
+            exit 1
+          fi
+          echo "OK: Code conforme aux conventions pedagogiques M. Zayeni."
+
+      - name: Verification coherence trilingue i18n (FR / EN / AR)
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+
+          errors = []
+
+          # 1. Verification SSR (messages_fr / en / ar .properties)
+          props = [
+              "src/main/resources/messages_fr.properties",
+              "src/main/resources/messages_en.properties",
+              "src/main/resources/messages_ar.properties",
+          ]
+          if all(os.path.isfile(p) for p in props):
+              def load_props(path):
+                  keys = set()
+                  with open(path, encoding="utf-8") as f:
+                      for line in f:
+                          line = line.strip()
+                          if line and not line.startswith("#") and "=" in line:
+                              keys.add(line.split("=", 1)[0].strip())
+                  return keys
+              fr, en, ar = (load_props(p) for p in props)
+              if fr != en or fr != ar:
+                  errors.append(f"SSR i18n desynchronise : manque EN={sorted(fr-en)}, manque AR={sorted(fr-ar)}, manque FR={sorted((en|ar)-fr)}")
+              else:
+                  print(f"OK SSR i18n : {len(fr)} cles synchronisees FR/EN/AR.")
+          else:
+              print("INFO SSR i18n : messages_*.properties pas encore crees (Issue #4 - Melek).")
+
+          # 2. Verification CSR (locales/fr.json, en.json, ar.json si presents)
+          csr_dirs = ["frontend-csr/locales", "frontend-csr/src/locales", "frontend-csr/public/locales"]
+          checked_csr = False
+          for d in csr_dirs:
+              files = [os.path.join(d, f"{lang}.json") for lang in ("fr", "en", "ar")]
+              if all(os.path.isfile(p) for p in files):
+                  checked_csr = True
+                  def flatten(obj, prefix=""):
+                      keys = set()
+                      for k, v in obj.items():
+                          full = f"{prefix}.{k}" if prefix else k
+                          if isinstance(v, dict):
+                              keys |= flatten(v, full)
+                          else:
+                              keys.add(full)
+                      return keys
+                  fr_j, en_j, ar_j = (flatten(json.load(open(p, encoding="utf-8"))) for p in files)
+                  if fr_j != en_j or fr_j != ar_j:
+                      errors.append(f"CSR i18n ({d}) desynchronise : manque EN={sorted(fr_j-en_j)}, manque AR={sorted(fr_j-ar_j)}")
+                  else:
+                      print(f"OK CSR i18n ({d}) : {len(fr_j)} cles synchronisees FR/EN/AR.")
+          if not checked_csr:
+              print("INFO CSR i18n : dictionnaires JSON pas encore crees (Issue #6 - Yassin).")
+
+          if errors:
+              for e in errors:
+                  print("ERREUR:", e)
+              sys.exit(1)
+          EOF
+
   build-and-test:
     name: Compilation & Tests JUnit 5 (Java 21)
+    needs: qualite-architecture
     runs-on: ubuntu-latest
 
     steps:
@@ -25,47 +116,49 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Verification architecture multi-couches (aucun Repository dans controller/)
-        run: |
-          if [ -d "src/main/java/com/iit/stages/controller" ]; then
-            if grep -rn "com.iit.stages.repository" src/main/java/com/iit/stages/controller/; then
-              echo "ERREUR ARCHITECTURE: Un controleur importe directement un Repository (passez par I...Service) !"
-              exit 1
-            fi
-          fi
-          echo "OK: Separation des couches respectee."
-
-      - name: Verification coherence i18n trilingue (FR / EN / AR)
-        run: |
-          FR="src/main/resources/messages_fr.properties"
-          EN="src/main/resources/messages_en.properties"
-          AR="src/main/resources/messages_ar.properties"
-          if [ -f "$FR" ] && [ -f "$EN" ] && [ -f "$AR" ]; then
-            python3 - <<'EOF'
-          def load_keys(path):
-              keys = set()
-              with open(path, encoding="utf-8") as f:
-                  for line in f:
-                      line = line.strip()
-                      if line and not line.startswith("#") and "=" in line:
-                          keys.add(line.split("=", 1)[0].strip())
-              return keys
-          fr = load_keys("src/main/resources/messages_fr.properties")
-          en = load_keys("src/main/resources/messages_en.properties")
-          ar = load_keys("src/main/resources/messages_ar.properties")
-          missing_en = sorted(fr - en)
-          missing_ar = sorted(fr - ar)
-          missing_fr = sorted((en | ar) - fr)
-          if missing_en or missing_ar or missing_fr:
-              print("Cles manquantes EN:", missing_en)
-              print("Cles manquantes AR:", missing_ar)
-              print("Cles manquantes FR:", missing_fr)
-              raise SystemExit(1)
-          print(f"OK: {len(fr)} cles i18n synchronisees en FR / EN / AR.")
-          EOF
-          else
-            echo "INFO: Fichiers messages_*.properties pas encore crees (Sprint 1 Melek)."
-          fi
-
-      - name: Compilation et execution des tests Maven
+      - name: Compilation et execution des tests JUnit 5 (profil test H2)
         run: mvn -B clean test
+
+      - name: Packaging livrable Spring Boot JAR
+        run: mvn -B package -DskipTests
+
+  validation-docker-csr:
+    name: 3. Validation Docker & Front-End CSR
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v5
+
+      - name: Validation syntaxe docker-compose.yml et Dockerfiles
+        run: |
+          if [ -f "docker-compose.yml" ]; then
+            docker compose config --quiet
+            echo "OK: docker-compose.yml valide."
+          else
+            echo "INFO: docker-compose.yml pas encore cree (Issue #15 - Moataz)."
+          fi
+          if [ -f "Dockerfile" ]; then
+            echo "OK: Dockerfile backend detecte."
+          else
+            echo "INFO: Dockerfile backend pas encore cree (Issue #15 - Moataz)."
+          fi
+          if [ -f "frontend-csr/Dockerfile" ]; then
+            echo "OK: frontend-csr/Dockerfile detecte."
+          else
+            echo "INFO: frontend-csr/Dockerfile pas encore cree (Issue #14 - Yassin)."
+          fi
+
+      - name: Validation build front-end CSR (si package.json present)
+        run: |
+          if [ -f "frontend-csr/package.json" ]; then
+            cd frontend-csr
+            npm ci
+            npm run build
+            echo "OK: Build CSR reussi."
+          elif [ -f "frontend-csr/index.html" ]; then
+            echo "OK: Front-end CSR statique (HTML/JS) detecte."
+          else
+            echo "INFO: Application CSR pas encore initialisee (Issue #6 - Yassin)."
+          fi

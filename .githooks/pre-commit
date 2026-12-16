@@ -82,12 +82,15 @@ if [ "$ALLOW_CROSS_SCOPE" != "1" ]; then
             src/main/java/com/iit/stages/exception/BusinessException.java|\
             src/main/java/com/iit/stages/exception/DuplicateResourceException.java|\
             src/main/java/com/iit/stages/exception/UnauthorizedActionException.java|\
+            src/test/java/com/iit/stages/repository/*|\
+            src/test/java/com/iit/stages/service/*|\
             Dockerfile|docker-compose.yml|.dockerignore)
                 OWNER="moataz" ;;
             src/main/java/com/iit/stages/controller/mvc/*|\
             src/main/java/com/iit/stages/config/LocaleConfig.java|\
             src/main/java/com/iit/stages/config/WebMvcConfig.java|\
             src/main/java/com/iit/stages/exception/GlobalMvcExceptionHandler.java|\
+            src/test/java/com/iit/stages/controller/mvc/*|\
             src/main/resources/templates/*|\
             src/main/resources/static/*|\
             src/main/resources/messages*.properties)
@@ -96,6 +99,7 @@ if [ "$ALLOW_CROSS_SCOPE" != "1" ]; then
             src/main/java/com/iit/stages/controller/rest/*|\
             src/main/java/com/iit/stages/config/OpenApiConfig.java|\
             src/main/java/com/iit/stages/exception/GlobalRestExceptionHandler.java|\
+            src/test/java/com/iit/stages/controller/rest/*|\
             frontend-csr/*)
                 OWNER="yassin" ;;
         esac
