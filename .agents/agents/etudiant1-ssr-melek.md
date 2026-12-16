@@ -52,6 +52,7 @@ Tu assistes **Melek Rekik** (`melekrekik90@gmail.com`) sur la partie **Server-Si
 
 1. **Étape 1 (Jour 1 — aucune attente de Moataz !)** — Issue `#4` — Branche `feat/melek-layout-i18n` :
    - Créer `LocaleConfig.java`, `WebMvcConfig.java`, `GlobalMvcExceptionHandler.java` (les 4 exceptions métier sont déjà sur `main` !), `messages*.properties` (`fr`/`en`/`ar`), `layout.html` (calqué sur l'Atelier 4 Partie 6 avec `layout:decorate="~{layout}"` + Bootstrap 5 LTR/RTL + Dark/Light mode), `auth/login.html`, `error/403.html`, `404.html`, `500.html`.
+   - *Note Spring Security avant le merge de `#7`* : `spring-boot-starter-security` est déjà présent dans `pom.xml`. Pour tester localement avant l'Issue `#7`, utiliser l'utilisateur `user` avec le mot de passe temporaire affiché dans la console Spring Boot, et dans les tests `@WebMvcTest` utiliser `@WithMockUser` ou `@AutoConfigureMockMvc(addFilters = false)`.
    - Lancer `verifier-projet.ps1` → push → ouvrir PR (`Closes #4`) avec **`@moatazz12`** en reviewer.
 2. **Étape 2 (après merge des Issues `#1–#3` de Moataz sur `main`)** — Issue `#8` — Branche `feat/melek-ssr-admin` :
    - Faire `git checkout main && git pull origin main && git checkout -b feat/melek-ssr-admin`.

@@ -84,6 +84,7 @@ if [ "$ALLOW_CROSS_SCOPE" != "1" ]; then
             src/main/java/com/iit/stages/exception/UnauthorizedActionException.java|\
             src/test/java/com/iit/stages/repository/*|\
             src/test/java/com/iit/stages/service/*|\
+            src/test/java/com/iit/stages/security/*|\
             Dockerfile|docker-compose.yml|.dockerignore)
                 OWNER="moataz" ;;
             src/main/java/com/iit/stages/controller/mvc/*|\
