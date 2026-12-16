@@ -1,4 +1,4 @@
-﻿# Script d'installation automatique pour chaque membre du Groupe 1 (Windows PowerShell)
+# Script d'installation automatique pour chaque membre du Groupe 1 (Windows PowerShell)
 # Usage : powershell -ExecutionPolicy Bypass -File .\setup-equipe.ps1
 
 Write-Host "=== Configuration Equipe — Mini-Projet Spring Boot (IIT — Groupe 1) ===" -ForegroundColor Cyan

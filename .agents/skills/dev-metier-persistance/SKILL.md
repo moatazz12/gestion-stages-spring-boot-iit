@@ -33,7 +33,7 @@ Avant d'écrire la moindre classe, lire le contrat du domaine complet dans [mode
 4. Valider avec `mvn clean test`.
 
 ### Phase 3 — Couche Service Métier & Données Démo (`feat/moataz-services-metier`)
-1. Créer les exceptions métier dans `com.iit.stages.exception` : `ResourceNotFoundException`, `BusinessException`, `DuplicateResourceException`, `UnauthorizedActionException`.
+1. Utiliser les 4 exceptions métier partagées déjà présentes dans `com.iit.stages.exception` (`ResourceNotFoundException`, `BusinessException`, `DuplicateResourceException`, `UnauthorizedActionException`).
 2. Pour chaque agrégat, créer l'interface `I...Service` dans `com.iit.stages.service` et son implémentation `@Service` dans `com.iit.stages.service.impl` (injection par constructeur `private final`, `@Transactional`).
 3. Implémenter les règles métier clés :
    - Création de stage → génération automatique de 5 étapes standard (`Cahier des charges`, `Conception`, `Réalisation`, `Rapport final`, `Soutenance`).
@@ -44,9 +44,10 @@ Avant d'écrire la moindre classe, lire le contrat du domaine complet dans [mode
 5. Écrire les tests unitaires JUnit 5 + Mockito dans `src/test/java/com/iit/stages/service/` et valider avec `mvn clean test`.
 
 ### Phase 4 — Sécurité Duale Stateful + JWT (`feat/moataz-security-jwt`)
-1. Implémenter `CustomUserDetailsService` lisant `UtilisateurRepository` (avec rôles `ROLE_ADMIN`, `ROLE_ENSEIGNANT`, `ROLE_ETUDIANT`) et `BCryptPasswordEncoder`.
-2. Implémenter `JwtUtil` et `JwtAuthenticationFilter` (`OncePerRequestFilter`) utilisant `jjwt` (HS256, clé secrète externalisée dans `application.properties` / variable d'env).
-3. Implémenter `SecurityConfig` (`@EnableWebSecurity`, `@EnableMethodSecurity(securedEnabled = true, prePostEnabled = true)`) avec **deux `SecurityFilterChain`** :
+1. Consulter `.agents/references/catalogue-tps-zayeni.md` pour l'adaptation exacte **`jjwt 0.12.6`** (`Jwts.parser().verifyWith(secretKey)...`).
+2. Implémenter `CustomUserDetailsService` lisant `UtilisateurRepository` (avec rôles `ROLE_ADMIN`, `ROLE_ENSEIGNANT`, `ROLE_ETUDIANT`) et `BCryptPasswordEncoder`.
+3. Implémenter `JwtUtil` et `JwtAuthenticationFilter` (`OncePerRequestFilter`) utilisant `jjwt 0.12.6` (HS256, clé secrète externalisée dans `application.properties` / variable d'env).
+4. Implémenter `SecurityConfig` (`@EnableWebSecurity`, `@EnableMethodSecurity(securedEnabled = true, prePostEnabled = true)`) avec **deux `SecurityFilterChain`** :
    - `@Order(1)` pour `/api/**` : **Stateless**, CSRF désactivé, CORS configuré pour `frontend-csr`, filtre JWT, routes publiques `/api/v1/auth/login`, `/swagger-ui/**`, `/v3/api-docs/**`.
    - `@Order(2)` pour `/**` : **Stateful**, CSRF actif, `formLogin("/login")`, `logout("/logout")`, autorisations par rôle (`/admin/**`, `/enseignant/**`, `/etudiant/**`), ressources statiques et `/css/**`, `/js/**` autorisées.
 

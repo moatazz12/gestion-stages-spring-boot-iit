@@ -16,11 +16,8 @@ Ce guide explique **exactement** comment initialiser le dépôt GitHub, embarque
 5. **Ne cocher AUCUNE option d'initialisation** (pas de README, pas de .gitignore, pas de licence — ils existent déjà localement !).
 6. Cliquer sur **Create repository**.
 
-### 1.2 `.github/CODEOWNERS` (Déjà configuré automatiquement)
-Les vrais pseudos GitHub sont déjà renseignés dans `.github/CODEOWNERS` :
-- `@moatazz12` (Moataz Triki)
-- `@melekrekik90` (Melek Rekik)
-- `@abida63` (Yassin Abida)
+### 1.2 `.github/CODEOWNERS` (Gouvernance centralisée sur `@moatazz12`)
+**Moataz Triki (`@moatazz12`)** est configuré comme **seul approbateur officiel** (`* @moatazz12`) de toutes les Pull Requests vers `main`, tandis que `.githooks/pre-commit` protège automatiquement le périmètre de fichiers de chacun (`@moatazz12`, `@melekrekik90`, `@abida63`).
 
 ### 1.3 Premier commit & Push sur `main`
 Dans un terminal PowerShell à la racine `C:\Users\Lenovo\Desktop\Mini_projet_Spring_Boot` :

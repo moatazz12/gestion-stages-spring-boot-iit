@@ -46,11 +46,13 @@ Types autorisés :
    - Capture de vrais scénarios GitHub (branches, PRs, reviews, résolution d'au moins 1 conflit réel documenté pour le Chapitre 5 du rapport).
    - Rédaction du rapport (15–20 pages) + diagrammes UML commentés + enregistrement de la vidéo.
 
-## 4. Cycle Pull Request & Revue de Code
+## 4. Cycle Pull Request & Gouvernance de Validation (Moataz Seul Approbateur)
+
+Afin de garantir une intégration **100 % cohérente, propre et sans conflits** sur `main`, **Moataz Triki (`@moatazz12`) est le seul approbateur officiel** de toutes les Pull Requests (configuré dans `.github/CODEOWNERS` et la protection de branche `main` avec `require_code_owner_reviews: true`).
 
 Avant chaque PR vers `main` :
-1. Synchroniser sa branche avec `main` : `git fetch origin && git rebase origin/main` (ou `git merge origin/main`).
-2. Vérifier localement : `mvn clean test` (et build CSR si touché).
-3. Ouvrir la PR sur GitHub en remplissant `.github/pull_request_template.md`.
-4. Demander la revue d'au moins **1 coéquipier** (ex. Moataz relit Melek, Melek relit Yassin, Yassin relit Moataz).
-5. Attendre que le workflow CI `ci-maven.yml` soit **vert** avant de merger (privilégier **Merge commit** ou **Squash and merge** cohérent pour garder un historique lisible).
+1. Synchroniser sa branche avec `main` : `git fetch origin && git merge origin/main`.
+2. Vérifier localement : `powershell -ExecutionPolicy Bypass -File .\.agents\skills\workflow-git-equipe\scripts\verifier-projet.ps1` (ou `sh ./.agents/skills/workflow-git-equipe/scripts/verifier-projet.sh`) et `mvn clean test`.
+3. Ouvrir la PR sur GitHub en remplissant `.github/pull_request_template.md` et en liant l'Issue (`Closes #<numero>`).
+4. **`@moatazz12` est assigné automatiquement en Reviewer** via `.github/CODEOWNERS`.
+5. Attendre que la CI GitHub Actions (`Compilation & Tests JUnit 5 (Java 21)`) soit **100 % verte** et que **`@moatazz12` approuve et fusionne** la PR.

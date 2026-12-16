@@ -23,6 +23,7 @@ description: >-
    ```
 3. **Avant de commiter**, exécuter le script de vérification automatique :
    - Windows (PowerShell) : [verifier-projet.ps1](./scripts/verifier-projet.ps1)
+   - macOS / Linux / Git Bash : [verifier-projet.sh](./scripts/verifier-projet.sh)
    - Il contrôle : la branche active (interdit de commiter directement sur `main`), l'absence de fichiers interdits (`Docs/`, `target/`, `.env`), la séparation des couches (aucun `Repository` dans `controller/`), et lance `mvn test`.
 4. **Commiter en Conventional Commits** :
    ```bash
@@ -37,9 +38,9 @@ description: >-
    git push -u origin feat/<prenom>-<nom-tache>
    ```
 6. **Ouvrir une Pull Request sur GitHub** :
-   - Remplir `.github/pull_request_template.md`.
-   - Assigner un coéquipier en **Reviewer**.
-   - Attendre que la CI GitHub Actions (`ci-maven.yml`) passe au vert avant de merger.
+   - Remplir `.github/pull_request_template.md` et ajouter `Closes #<numero-issue>`.
+   - **`@moatazz12` (Moataz Triki)** est assigné automatiquement en **seul Reviewer / Approbateur** via `.github/CODEOWNERS`.
+   - Attendre que la CI GitHub Actions (`ci-maven.yml`) passe au vert et que **`@moatazz12` approuve et fusionne** la PR.
 
 ## Procédure de résolution de conflit (à documenter dans le Chapitre 5 du rapport)
 

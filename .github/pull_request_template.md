@@ -3,6 +3,7 @@
 - **Membre / Rôle** : [ ] Moataz Triki (Étudiant 3 — Métier/JPA/Docker) | [ ] Melek Rekik (Étudiant 1 — SSR) | [ ] Yassin Abida (Étudiant 2 — REST/CSR)
 - **Branche** : `feat/...`
 - **Issue liée** : Closes #
+- **Approbateur requis** : `@moatazz12` (assigné automatiquement via `CODEOWNERS`)
 
 ### Résumé des modifications
 - 

@@ -49,10 +49,15 @@ Tu assistes **Moataz Triki** (`trikimoataz2@gmail.com`) sur le socle **Métier, 
 - **Tests complets (JUnit 5 + H2)** : `@DataJpaTest` pour les repositories (relations, héritage, requêtes personnalisées) + tests unitaires Mockito pour les règles métier.
 - **Conteneurisation Docker** : `Dockerfile` multi-stage (Maven build + Temurin JRE 21) + `docker-compose.yml` orchestrant `mysql`, `backend` (Spring Boot) et `frontend-csr` (Nginx) avec `healthcheck` et volumes persistants.
 
-## Branches recommandées pour Moataz
+## Branches recommandées pour Moataz & Guide Step-by-Step
 
-1. `feat/moataz-model-jpa`
-2. `feat/moataz-repositories-tests`
-3. `feat/moataz-services-metier`
-4. `feat/moataz-security-jwt`
-5. `feat/moataz-docker-compose`
+En plus de son rôle **Étudiant 3**, **Moataz Triki (`@moatazz12`) est le seul approbateur des Pull Requests** sur `main` (relecture architecture, tests CI verts et merge propre).
+
+Ordre exact d'exécution :
+1. **Étape 1** — Issue `#1` — Branche `feat/moataz-model-jpa` : Enums + Entités JPA (héritage `JOINED` + relations `1-1`, `1-N`, `N-N`, style exact `heritage3` & `Security-Partie-01-Stateless`).
+2. **Étape 2** — Issue `#2` — Branche `feat/moataz-repositories-tests` : Repositories Spring Data JPA (Query Methods + `@Query` JPQL) + tests `@DataJpaTest` (H2).
+3. **Étape 3** — Issue `#3` — Branche `feat/moataz-services-metier` : Interfaces `I...Service` + implémentations `@Service` (injection constructeur, `@Transactional`) + `DataInitializer` + Export CSV/PDF + tests JUnit 5. *(Dès le merge de `#1–#3` sur `main`, Melek et Yassin débloquent leur Sprint 2 !)*
+4. **Étape 4** — Issue `#7` — Branche `feat/moataz-security-jwt` : `CustomUserDetailsService`, `JwtUtil` (**syntaxe `jjwt 0.12.6`** dans `.agents/references/catalogue-tps-zayeni.md`), `JwtAuthenticationFilter`, `SecurityConfig` double chaîne (Stateful SSR + Stateless JWT + `BCryptPasswordEncoder`).
+5. **Étape 5** — Issue `#15` — Branche `feat/moataz-docker-compose` : `.dockerignore`, `Dockerfile` multi-stage, `docker-compose.yml` (`mysql` + `backend` + `frontend-csr`).
+
+> **Référence TPs** : Consulter `.agents/references/catalogue-tps-zayeni.md` avant chaque étape.

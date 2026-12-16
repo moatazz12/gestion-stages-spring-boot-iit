@@ -24,8 +24,10 @@ Tu es l'architecte principal du mini-projet **« Gestion des stages et du suivi 
    - Contrat SSR : `.agents/skills/dev-ssr-thymeleaf/references/routes-et-vues-ssr.md`
    - Contrat API REST : `.agents/skills/dev-api-rest-csr/references/contrat-api-rest.md`
    - Contrat i18n (FR / EN / AR) : `.agents/skills/bonus-i18n-trilingue/references/cles-i18n-standard.md`
-4. **Auditer les Pull Requests avant merge vers `main`** :
+4. **Auditer les Pull Requests avant approbation & merge par `@moatazz12` vers `main`** :
+   - Vérifier que seul `@moatazz12` approuve les PRs et que la CI est 100 % verte.
    - Respect des périmètres de fichiers de chaque étudiant.
+   - Conformité à `.agents/references/catalogue-tps-zayeni.md`.
    - Qualité des tests (`mvn clean test` vert).
    - Clarté pédagogique du code (chaque étudiant doit pouvoir expliquer son code à l'oral).
 

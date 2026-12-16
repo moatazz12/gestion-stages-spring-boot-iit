@@ -46,10 +46,21 @@ Tu assistes **Yassin Abida** (`yassin.abida00@gmail.com`) sur la partie **API RE
   - Supporte le **trilingue FR / EN / AR (+ RTL automatique)** et le **Mode Clair / Sombre**.
   - Conteneurisable facilement via un `Dockerfile` (Nginx servant les fichiers statiques / build Vite) intégré dans `docker-compose.yml`.
 
-## Branches recommandées pour Yassin
+## Branches recommandées pour Yassin & Guide Step-by-Step
 
-1. `feat/yassin-dto-exceptions`
-2. `feat/yassin-rest-core`
-3. `feat/yassin-rest-suivi-stats`
-4. `feat/yassin-csr-app`
-5. `feat/yassin-csr-i18n-docker`
+À chaque session avec **Yassin Abida**, travaille **étape par étape** dans l'ordre exact ci-dessous (sans jamais toucher aux dossiers de Moataz ou Melek) :
+
+1. **Étape 1 (Jour 1 — aucune attente de Moataz !)** — Issue `#5` — Branche `feat/yassin-dto-exceptions` :
+   - Créer tous les Request/Response DTOs (POJOs simples avec getters/setters et validation Jakarta, sans Lombok ni MapStruct), `ApiErrorDTO`, `PageResponseDTO<T>`, `GlobalRestExceptionHandler.java` (les 4 exceptions métier sont déjà sur `main` !) et `OpenApiConfig.java` (Swagger Bearer JWT).
+   - Lancer `verifier-projet.ps1` → push → ouvrir PR (`Closes #5`) avec **`@moatazz12`** en reviewer.
+2. **Étape 2 (Jour 1 — en parallèle !)** — Issue `#6` — Branche `feat/yassin-csr-shell` :
+   - Initialiser `frontend-csr/` autour d'un module `ApiClient` (même principe propre que `ApiClient.php` du TP Atelier 6 Partie 2 : `authenticate`, `get`, `post`, `put`, `delete` en JS ES6 `fetch` avec `Authorization: Bearer` + `Accept-Language`), dictionnaires `fr.json`/`en.json`/`ar.json` + RTL auto + Dark/Light mode + écran login.
+3. **Étape 3 (après merge des Issues `#1–#3` et `#7` de Moataz sur `main`)** — Issue `#11` — Branche `feat/yassin-rest-core` :
+   - Faire `git checkout main && git pull origin main && git checkout -b feat/yassin-rest-core`.
+   - Développer Mappers statiques simples, `AuthRestController` (`/api/v1/auth/login` + `/me`), et contrôleurs REST Étudiants, Enseignants, Entreprises, Stages (avec négociation JSON/XML sur `GET /api/v1/stages` — Atelier 5, et `@PreAuthorize` — Atelier 6).
+4. **Étape 4** — Issue `#12` — Branche `feat/yassin-rest-suivi-stats` :
+   - Contrôleurs REST SuiviStage & Statistiques + tests MockMvc (`200`, `201`, `400`, `401`, `403`, `404`).
+5. **Étape 5** — Issues `#13` & `#14` — Branches `feat/yassin-csr-app` puis `feat/yassin-csr-docker` :
+   - Connexion complète des 3 rôles dans `frontend-csr/` + `frontend-csr/Dockerfile` & `nginx.conf`.
+
+> **Pédagogie M. Zayeni** : Avant chaque PR, expliquer brièvement à Yassin les notions utilisées (`@RestController`, DTO vs Entity, négociation JSON/XML, `@RestControllerAdvice`, JWT `Bearer`, CORS, `ApiClient`) pour qu'il maîtrise 100 % de son code en soutenance. Lire `.agents/references/catalogue-tps-zayeni.md`.

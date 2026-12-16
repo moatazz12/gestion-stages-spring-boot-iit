@@ -48,18 +48,19 @@ Ce guide garantit que **chaque ligne de code** du projet reflète directement ce
 - Retourner des `ResponseEntity<DTO>` avec codes HTTP explicites (`200 OK`, `201 Created`, `204 No Content`, `400`, `401`, `403`, `404`, `409`).
 - Négociation JSON par défaut, et support optionnel XML (`produces = {APPLICATION_JSON_VALUE, APPLICATION_XML_VALUE}`) sur les endpoints de consultation principaux grâce à `jackson-dataformat-xml` (Atelier 5 Partie 1).
 
-### Atelier 6 — Spring Security (Attention aux évolutions Spring Security 6 !)
-Les ateliers ont été rédigés à l'origine sur Spring Boot 2.x/3.0 ; en **Spring Boot 3.5.5 (Spring Security 6.5)**, appliquer impérativement les équivalents modernes suivants :
+### Atelier 6 — Spring Security (Attention aux évolutions Spring Security 6 & `jjwt 0.12.6` !)
+Les ateliers ont été pratiqués avec `Spring Boot 3.1.5 / 3.3.2` et `jjwt 0.11.5` (voir `.agents/references/catalogue-tps-zayeni.md`) ; en **Spring Boot 3.5.5 / `jjwt 0.12.6`**, appliquer impérativement les équivalents modernes suivants :
 
-| Ancienne syntaxe (Atelier 6 — supprimée en Security 6.5) | Syntaxe moderne obligatoire (Spring Boot 3.5.5) |
+| Ancienne syntaxe (Atelier 6 / TP `0.11.5`) | Syntaxe moderne obligatoire (Spring Boot 3.5.5 / `jjwt 0.12.6`) |
 |---|---|
 | `http.authorizeRequests().anyRequest().authenticated().and()` | `http.authorizeHttpRequests(auth -> auth.requestMatchers(...).permitAll().anyRequest().authenticated())` |
 | `http.csrf().disable()` | `http.csrf(csrf -> csrf.disable())` *(uniquement sur la chaîne Stateless `/api/**`, garder CSRF actif sur SSR !)* |
 | `http.formLogin().loginPage("/login").permitAll()` | `http.formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/dashboard", true).permitAll())` |
 | `@EnableGlobalMethodSecurity(securedEnabled = true)` | `@EnableMethodSecurity(securedEnabled = true, prePostEnabled = true)` |
-| `NoOpPasswordEncoder.getInstance()` | `new BCryptPasswordEncoder()` |
-| `javax.validation.constraints.*` | `jakarta.validation.constraints.*` |
-| `javax.servlet.http.*` | `jakarta.servlet.http.*` |
+| `NoOpPasswordEncoder.getInstance()` | `new BCryptPasswordEncoder()` *(déjà utilisé dans `backend-spring-rest-jwt` !)* |
+| `Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(t).getBody()` | `Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(t).getPayload()` |
+| `Jwts.builder().setSubject(u).setExpiration(d).signWith(k, HS256)` | `Jwts.builder().subject(u).expiration(d).signWith(secretKey).compact()` |
+| `javax.validation.constraints.*` / `javax.servlet.http.*` | `jakarta.validation.constraints.*` / `jakarta.servlet.http.*` |
 | `mysql:mysql-connector-java:5.1.6` + `com.mysql.jdbc.Driver` | `com.mysql:mysql-connector-j` + `com.mysql.cj.jdbc.Driver` |
 
 ## 3. Simplicité & Lisibilité Absolue (Règle Soutenance 20/20)
