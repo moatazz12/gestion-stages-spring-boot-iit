@@ -1,0 +1,115 @@
+package com.iit.stages.service.impl;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
+import com.iit.stages.model.Enseignant;
+import com.iit.stages.model.Entreprise;
+import com.iit.stages.model.EtapeProgression;
+import com.iit.stages.model.Etudiant;
+import com.iit.stages.model.EvaluationStage;
+import com.iit.stages.model.Stage;
+import com.iit.stages.model.enums.StatutStage;
+import com.iit.stages.repository.EnseignantRepository;
+import com.iit.stages.repository.EntrepriseRepository;
+import com.iit.stages.repository.EtudiantRepository;
+import com.iit.stages.repository.StageRepository;
+import com.iit.stages.service.StatistiquesGlobales;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+/**
+ * Tests unitaires JUnit 5 + Mockito pour {@link StatistiqueServiceImpl} et {@link ExportServiceImpl}.
+ */
+@ExtendWith(MockitoExtension.class)
+class ExportAndStatistiqueServiceTest {
+
+    @Mock
+    private EtudiantRepository etudiantRepository;
+
+    @Mock
+    private EnseignantRepository enseignantRepository;
+
+    @Mock
+    private EntrepriseRepository entrepriseRepository;
+
+    @Mock
+    private StageRepository stageRepository;
+
+    @InjectMocks
+    private StatistiqueServiceImpl statistiqueService;
+
+    @InjectMocks
+    private ExportServiceImpl exportService;
+
+    @Test
+    void testObtenirStatistiquesGlobales() {
+        when(etudiantRepository.count()).thenReturn(15L);
+        when(enseignantRepository.count()).thenReturn(4L);
+        when(entrepriseRepository.count()).thenReturn(8L);
+        when(stageRepository.count()).thenReturn(12L);
+        when(stageRepository.countByEnseignantIsNull()).thenReturn(2L);
+        when(stageRepository.calculerProgressionMoyenne()).thenReturn(62.345);
+        when(stageRepository.compterStagesParStatut()).thenReturn(List.<Object[]>of(
+                new Object[]{StatutStage.EN_COURS, 8L},
+                new Object[]{StatutStage.TERMINE, 4L}));
+        when(stageRepository.compterStagesParEntreprise()).thenReturn(List.<Object[]>of(
+                new Object[]{"Vermeg", 5L}));
+        when(stageRepository.compterStagesParFiliere()).thenReturn(List.<Object[]>of(
+                new Object[]{"Génie Logiciel", 10L}));
+
+        StatistiquesGlobales stats = statistiqueService.obtenirStatistiquesGlobales();
+
+        assertEquals(15L, stats.getTotalEtudiants());
+        assertEquals(4L, stats.getTotalEnseignants());
+        assertEquals(8L, stats.getTotalEntreprises());
+        assertEquals(12L, stats.getTotalStages());
+        assertEquals(2L, stats.getStagesSansEncadrant());
+        assertEquals(62.3, stats.getProgressionMoyenne());
+        assertEquals(8L, stats.getStagesParStatut().get("EN_COURS"));
+        assertEquals(5L, stats.getStagesParEntreprise().get("Vermeg"));
+        assertEquals(10L, stats.getStagesParFiliere().get("Génie Logiciel"));
+    }
+
+    @Test
+    void testExporterStagesCsvEtPdf() {
+        Etudiant etudiant = new Etudiant(
+                "Triki", "Moataz", "moataz.triki@iit.tn", "pwd",
+                "55100200", "IIT-2026-001", "Génie Logiciel", "3ème année", "2026-2027");
+        Enseignant enseignant = new Enseignant(
+                "Zayeni", "Mohamed", "mohamed.zayani@iit.tn", "pwd",
+                "74111222", "ENS-01", "Spring Boot", "Professeur", 10);
+        Entreprise entreprise = new Entreprise(
+                "Vermeg", "FinTech", "Lac 2", "Tunis", "rh@vermeg.com", "71111222", "Karim");
+
+        Stage stage = new Stage(
+                "Plateforme Stages IIT", "Description", "Spring Boot, Docker",
+                LocalDate.of(2026, 2, 1), LocalDate.of(2026, 6, 30), etudiant, entreprise);
+        stage.setId(42L);
+        stage.setEnseignant(enseignant);
+        stage.setStatut(StatutStage.EN_COURS);
+        stage.setPourcentageAvancement(80);
+        stage.ajouterEtape(new EtapeProgression(1, "Cahier des charges", "Analyse", LocalDate.of(2026, 2, 20)));
+        stage.definirEvaluation(new EvaluationStage(18.0, "Très bien", LocalDate.of(2026, 6, 29), true));
+
+        byte[] csvBytes = exportService.exporterStagesCsv(List.of(stage));
+        String csv = new String(csvBytes, StandardCharsets.UTF_8);
+        assertTrue(csv.contains("Plateforme Stages IIT"));
+        assertTrue(csv.contains("Vermeg"));
+        assertTrue(csv.contains(",80"));
+
+        when(stageRepository.findById(42L)).thenReturn(Optional.of(stage));
+        byte[] pdfBytes = exportService.exporterFicheStagePdf(42L);
+        assertTrue(pdfBytes.length > 500);
+        String headerPdf = new String(pdfBytes, 0, 4, StandardCharsets.US_ASCII);
+        assertEquals("%PDF", headerPdf);
+    }
+}
