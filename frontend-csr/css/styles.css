@@ -20,3 +20,39 @@ body {
 .demo-chip {
     cursor: pointer;
 }
+
+.kpi-card {
+    border-radius: 0.75rem;
+    transition: transform 0.15s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+    font-size: 1.25rem;
+}
+
+.chart-box {
+    position: relative;
+    height: 270px;
+}
+
+.xml-preview {
+    max-height: 400px;
+    overflow: auto;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.progress {
+    height: 0.85rem;
+}

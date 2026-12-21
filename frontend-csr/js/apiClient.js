@@ -65,6 +65,29 @@ export class ApiClient {
         return this.request('DELETE', endpoint);
     }
 
+    async getXml(endpoint) {
+        const headers = {
+            'Accept': 'application/xml',
+            'Accept-Language': getLanguage()
+        };
+        const token = this.getToken();
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        const response = await fetch(`${this.baseUrl}${endpoint}`, { method: 'GET', headers });
+        if (response.status === 401) {
+            this.logout();
+            if (typeof this.onUnauthorized === 'function') {
+                this.onUnauthorized();
+            }
+        }
+        const text = await response.text();
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return text;
+    }
+
     async request(method, endpoint, body = null, sendAuth = true) {
         const headers = {
             'Accept': 'application/json',
