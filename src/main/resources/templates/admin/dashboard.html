@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{admin.dashboard.title}">Tableau de bord Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 th:text="#{admin.dashboard.title}">Tableau de bord Admin</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/exports/stages.csv}" class="btn btn-outline-success btn-sm" th:text="#{admin.export.csv}">Export CSV</a>
+            <a th:href="@{/admin/etudiants}" class="btn btn-outline-primary btn-sm" th:text="#{admin.nav.etudiants}">Étudiants</a>
+            <a th:href="@{/admin/enseignants}" class="btn btn-outline-primary btn-sm" th:text="#{admin.nav.enseignants}">Enseignants</a>
+            <a th:href="@{/admin/entreprises}" class="btn btn-outline-primary btn-sm" th:text="#{admin.nav.entreprises}">Entreprises</a>
+            <a th:href="@{/admin/stages}" class="btn btn-primary btn-sm" th:text="#{admin.nav.stages}">Stages</a>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2 col-6">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small" th:text="#{admin.kpi.etudiants}">Étudiants</div>
+                    <div class="fs-3 fw-bold text-primary" th:text="${stats.totalEtudiants}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small" th:text="#{admin.kpi.enseignants}">Enseignants</div>
+                    <div class="fs-3 fw-bold text-info" th:text="${stats.totalEnseignants}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small" th:text="#{admin.kpi.entreprises}">Entreprises</div>
+                    <div class="fs-3 fw-bold text-success" th:text="${stats.totalEntreprises}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small" th:text="#{admin.kpi.stages}">Stages</div>
+                    <div class="fs-3 fw-bold text-dark" th:text="${stats.totalStages}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small" th:text="#{admin.kpi.sansEncadrant}">Sans encadrant</div>
+                    <div class="fs-3 fw-bold text-danger" th:text="${stats.stagesSansEncadrant}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small" th:text="#{admin.kpi.progression}">Progression moy.</div>
+                    <div class="fs-3 fw-bold text-warning" th:text="${#numbers.formatDecimal(stats.progressionMoyenne, 1, 1) + '%'}">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques Chart.js -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="#{admin.chart.statut}">Stages par statut</h5>
+                    <canvas id="chartStatut"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="#{admin.chart.entreprise}">Stages par entreprise</h5>
+                    <canvas id="chartEntreprise"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="#{admin.chart.filiere}">Stages par filière</h5>
+                    <canvas id="chartFiliere"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        const parStatut = /*[[${stats.stagesParStatut}]]*/ {};
+        const parEntreprise = /*[[${stats.stagesParEntreprise}]]*/ {};
+        const parFiliere = /*[[${stats.stagesParFiliere}]]*/ {};
+
+        new Chart(document.getElementById('chartStatut'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(parStatut),
+                datasets: [{ data: Object.values(parStatut) }]
+            }
+        });
+
+        new Chart(document.getElementById('chartEntreprise'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(parEntreprise),
+                datasets: [{ label: 'Stages', data: Object.values(parEntreprise), backgroundColor: '#0d6efd' }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+        new Chart(document.getElementById('chartFiliere'), {
+            type: 'pie',
+            data: {
+                labels: Object.keys(parFiliere),
+                datasets: [{ data: Object.values(parFiliere) }]
+            }
+        });
+    </script>
+</div>
+</body>
+</html>
