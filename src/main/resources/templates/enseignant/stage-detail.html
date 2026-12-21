@@ -131,7 +131,22 @@
         </div>
     </div>
 
-    <!-- 4. Évaluation finale -->
+    <!-- 4. Livrables déposés (lecture seule) -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold" th:text="#{enseignant.section.livrables}">Livrables déposés</div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" th:each="l : ${livrables}">
+                <div>
+                    <strong th:text="${l.titre}"></strong>
+                    <span class="badge bg-secondary ms-2" th:text="${l.type}"></span>
+                    <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="ms-2 small" th:text="${l.urlLien}"></a>
+                </div>
+            </li>
+            <li th:if="${livrables.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucun enregistrement.</li>
+        </ul>
+    </div>
+
+    <!-- 5. Évaluation finale -->
     <div class="card shadow-sm">
         <div class="card-header fw-bold" th:text="#{enseignant.section.evaluation}">Évaluation finale</div>
         <div class="card-body">
