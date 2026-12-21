@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{admin.etudiants.title}">Gestion des étudiants</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="#{admin.etudiants.title}">Gestion des étudiants</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm" th:text="#{admin.back.dashboard}">Dashboard</a>
+            <a th:href="@{/admin/etudiants/nouveau}" class="btn btn-primary btn-sm" th:text="#{admin.btn.add}">Ajouter</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <form method="get" th:action="@{/admin/etudiants}" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="motCle" th:value="${motCle}" class="form-control" th:placeholder="#{admin.search.placeholder}">
+        </div>
+        <div class="col-md-4">
+            <select name="filiere" class="form-select">
+                <option value="" th:text="#{admin.filter.all}">Toutes les filières</option>
+                <option th:each="f : ${filieres}" th:value="${f}" th:text="${f}" th:selected="${f == filiere}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-secondary w-100" th:text="#{admin.btn.filter}">Filtrer</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+            <tr>
+                <th th:text="#{admin.col.carte}">Carte</th>
+                <th th:text="#{admin.col.nom}">Nom</th>
+                <th th:text="#{admin.col.email}">Email</th>
+                <th th:text="#{admin.col.filiere}">Filière</th>
+                <th th:text="#{admin.col.niveau}">Niveau</th>
+                <th th:text="#{admin.col.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${etudiants.content}">
+                <td th:text="${e.numeroCarte}"></td>
+                <td th:text="${e.nom + ' ' + e.prenom}"></td>
+                <td th:text="${e.email}"></td>
+                <td th:text="${e.filiere}"></td>
+                <td th:text="${e.niveau}"></td>
+                <td class="d-flex gap-1">
+                    <a th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>
+                    <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post" onsubmit="return confirm('Confirmer la suppression ?');">
+                        <button type="submit" class="btn btn-sm btn-danger" th:text="#{admin.btn.delete}">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${etudiants.empty}">
+                <td colspan="6" class="text-center text-muted" th:text="#{admin.empty}">Aucun enregistrement.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${etudiants.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${etudiants.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/etudiants(page=${etudiants.number - 1}, motCle=${motCle}, filiere=${filiere})}">&laquo;</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, etudiants.totalPages - 1)}"
+                th:classappend="${i == etudiants.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/etudiants(page=${i}, motCle=${motCle}, filiere=${filiere})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${etudiants.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/etudiants(page=${etudiants.number + 1}, motCle=${motCle}, filiere=${filiere})}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

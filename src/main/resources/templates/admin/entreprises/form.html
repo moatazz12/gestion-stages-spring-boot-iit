@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{admin.entreprises.form.title}">Formulaire Entreprise</title>
+</head>
+<body>
+<div layout:fragment="content" class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="mb-3" th:text="#{admin.entreprises.form.title}">Formulaire Entreprise</h3>
+                <form th:action="@{/admin/entreprises/sauvegarder}" th:object="${entreprise}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.nom}">Nom</label>
+                            <input type="text" th:field="*{nom}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{nom}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.secteur}">Secteur</label>
+                            <input type="text" th:field="*{secteur}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.ville}">Ville</label>
+                            <input type="text" th:field="*{ville}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.email}">Email contact</label>
+                            <input type="email" th:field="*{emailContact}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{emailContact}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.telephone}">Téléphone</label>
+                            <input type="text" th:field="*{telephone}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.tuteur}">Tuteur entreprise</label>
+                            <input type="text" th:field="*{tuteurEntreprise}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" th:text="#{admin.col.adresse}">Adresse</label>
+                            <input type="text" th:field="*{adresse}" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" th:text="#{admin.btn.save}">Enregistrer</button>
+                        <a th:href="@{/admin/entreprises}" class="btn btn-secondary" th:text="#{admin.btn.cancel}">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

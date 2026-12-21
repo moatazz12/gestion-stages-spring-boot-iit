@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{admin.etudiants.form.title}">Formulaire Étudiant</title>
+</head>
+<body>
+<div layout:fragment="content" class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="mb-3" th:text="#{admin.etudiants.form.title}">Formulaire Étudiant</h3>
+                <form th:action="@{/admin/etudiants/sauvegarder}" th:object="${etudiant}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.nom}">Nom</label>
+                            <input type="text" th:field="*{nom}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{nom}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.prenom}">Prénom</label>
+                            <input type="text" th:field="*{prenom}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{prenom}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.email}">Email</label>
+                            <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.telephone}">Téléphone</label>
+                            <input type="text" th:field="*{telephone}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.carte}">Numéro de carte</label>
+                            <input type="text" th:field="*{numeroCarte}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{numeroCarte}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.filiere}">Filière</label>
+                            <input type="text" th:field="*{filiere}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{filiere}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.niveau}">Niveau</label>
+                            <input type="text" th:field="*{niveau}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.promotion}">Promotion</label>
+                            <input type="text" th:field="*{promotion}" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" th:text="#{admin.btn.save}">Enregistrer</button>
+                        <a th:href="@{/admin/etudiants}" class="btn btn-secondary" th:text="#{admin.btn.cancel}">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{admin.stages.form.title}">Formulaire Stage</title>
+</head>
+<body>
+<div layout:fragment="content" class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="mb-3" th:text="#{admin.stages.form.title}">Formulaire Stage</h3>
+                <form th:action="@{/admin/stages/sauvegarder}" th:object="${stage}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" th:text="#{admin.col.titre}">Titre</label>
+                            <input type="text" th:field="*{titre}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{titre}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.etudiant}">Étudiant</label>
+                            <select name="etudiantId" class="form-select" required>
+                                <option th:each="et : ${etudiants}" th:value="${et.id}"
+                                        th:text="${et.nom + ' ' + et.prenom}"
+                                        th:selected="${stage.etudiant != null && stage.etudiant.id == et.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.entreprise}">Entreprise</label>
+                            <select name="entrepriseId" class="form-select" required>
+                                <option th:each="ent : ${entreprises}" th:value="${ent.id}"
+                                        th:text="${ent.nom}"
+                                        th:selected="${stage.entreprise != null && stage.entreprise.id == ent.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.enseignant}">Encadrant</label>
+                            <select name="enseignantId" class="form-select">
+                                <option value="">--</option>
+                                <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                        th:text="${ens.nom + ' ' + ens.prenom}"
+                                        th:selected="${stage.enseignant != null && stage.enseignant.id == ens.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.statut}">Statut</label>
+                            <select th:field="*{statut}" class="form-select">
+                                <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" th:text="#{admin.col.dateDebut}">Date début</label>
+                            <input type="date" th:field="*{dateDebut}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{dateDebut}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" th:text="#{admin.col.dateFin}">Date fin</label>
+                            <input type="date" th:field="*{dateFin}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{dateFin}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" th:text="#{admin.col.avancement}">Avancement (%)</label>
+                            <input type="number" min="0" max="100" th:field="*{pourcentageAvancement}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" th:text="#{admin.col.technologies}">Technologies</label>
+                            <input type="text" th:field="*{technologies}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" th:text="#{admin.col.description}">Description</label>
+                            <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" th:text="#{admin.btn.save}">Enregistrer</button>
+                        <a th:href="@{/admin/stages}" class="btn btn-secondary" th:text="#{admin.btn.cancel}">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
