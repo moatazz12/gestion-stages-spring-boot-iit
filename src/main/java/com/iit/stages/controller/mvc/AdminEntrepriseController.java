@@ -1,5 +1,7 @@
 package com.iit.stages.controller.mvc;
 
+import com.iit.stages.exception.BusinessException;
+import com.iit.stages.exception.DuplicateResourceException;
 import com.iit.stages.model.Entreprise;
 import com.iit.stages.service.IEntrepriseService;
 import jakarta.validation.Valid;
@@ -59,14 +61,20 @@ public class AdminEntrepriseController {
     @PostMapping("/sauvegarder")
     public String sauvegarder(@Valid @ModelAttribute("entreprise") Entreprise entreprise,
                               BindingResult result,
+                              Model model,
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             return "admin/entreprises/form";
         }
-        if (entreprise.getId() == null) {
-            entrepriseService.creer(entreprise);
-        } else {
-            entrepriseService.modifier(entreprise.getId(), entreprise);
+        try {
+            if (entreprise.getId() == null) {
+                entrepriseService.creer(entreprise);
+            } else {
+                entrepriseService.modifier(entreprise.getId(), entreprise);
+            }
+        } catch (DuplicateResourceException | BusinessException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "admin/entreprises/form";
         }
         redirectAttributes.addFlashAttribute("successMessage", "Entreprise enregistrée avec succès.");
         return "redirect:/admin/entreprises";
@@ -74,8 +82,12 @@ public class AdminEntrepriseController {
 
     @PostMapping("/{id}/supprimer")
     public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        entrepriseService.supprimer(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Entreprise supprimée avec succès.");
+        try {
+            entrepriseService.supprimer(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Entreprise supprimée avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/entreprises";
     }
 }

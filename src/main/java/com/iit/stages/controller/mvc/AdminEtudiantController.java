@@ -1,5 +1,7 @@
 package com.iit.stages.controller.mvc;
 
+import com.iit.stages.exception.BusinessException;
+import com.iit.stages.exception.DuplicateResourceException;
 import com.iit.stages.model.Etudiant;
 import com.iit.stages.service.IEtudiantService;
 import jakarta.validation.Valid;
@@ -10,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,21 +55,37 @@ public class AdminEtudiantController {
 
     @GetMapping("/{id}/modifier")
     public String modifierForm(@PathVariable Long id, Model model) {
-        model.addAttribute("etudiant", etudiantService.trouverParId(id));
+        Etudiant etudiant = etudiantService.trouverParId(id);
+        etudiant.setMotDePasse("");
+        model.addAttribute("etudiant", etudiant);
         return "admin/etudiants/form";
     }
 
     @PostMapping("/sauvegarder")
     public String sauvegarder(@Valid @ModelAttribute("etudiant") Etudiant etudiant,
                               BindingResult result,
+                              Model model,
                               RedirectAttributes redirectAttributes) {
-        if (result.hasErrors()) {
+        boolean hasBlockingErrors = false;
+        for (FieldError err : result.getFieldErrors()) {
+            if ("motDePasse".equals(err.getField()) && etudiant.getId() != null) {
+                continue;
+            }
+            hasBlockingErrors = true;
+            break;
+        }
+        if (hasBlockingErrors || result.hasGlobalErrors()) {
             return "admin/etudiants/form";
         }
-        if (etudiant.getId() == null) {
-            etudiantService.creer(etudiant);
-        } else {
-            etudiantService.modifier(etudiant.getId(), etudiant);
+        try {
+            if (etudiant.getId() == null) {
+                etudiantService.creer(etudiant);
+            } else {
+                etudiantService.modifier(etudiant.getId(), etudiant);
+            }
+        } catch (DuplicateResourceException | BusinessException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "admin/etudiants/form";
         }
         redirectAttributes.addFlashAttribute("successMessage", "Étudiant enregistré avec succès.");
         return "redirect:/admin/etudiants";
@@ -74,8 +93,12 @@ public class AdminEtudiantController {
 
     @PostMapping("/{id}/supprimer")
     public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        etudiantService.supprimer(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Étudiant supprimé avec succès.");
+        try {
+            etudiantService.supprimer(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Étudiant supprimé avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/etudiants";
     }
 }

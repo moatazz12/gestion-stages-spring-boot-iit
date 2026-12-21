@@ -17,6 +17,7 @@
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <form method="get" th:action="@{/admin/stages}" class="row g-2 mb-3">
         <div class="col-md-3">
@@ -85,14 +86,14 @@
     <nav th:if="${stages.totalPages > 1}">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${stages.first} ? 'disabled'">
-                <a class="page-link" th:href="@{/admin/stages(page=${stages.number - 1}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId})}">&laquo;</a>
+                <a class="page-link" th:href="@{/admin/stages(page=${stages.number - 1}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId}, enseignantId=${enseignantId})}">&laquo;</a>
             </li>
             <li class="page-item" th:each="i : ${#numbers.sequence(0, stages.totalPages - 1)}"
                 th:classappend="${i == stages.number} ? 'active'">
-                <a class="page-link" th:href="@{/admin/stages(page=${i}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId})}" th:text="${i + 1}">1</a>
+                <a class="page-link" th:href="@{/admin/stages(page=${i}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId}, enseignantId=${enseignantId})}" th:text="${i + 1}">1</a>
             </li>
             <li class="page-item" th:classappend="${stages.last} ? 'disabled'">
-                <a class="page-link" th:href="@{/admin/stages(page=${stages.number + 1}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId})}">&raquo;</a>
+                <a class="page-link" th:href="@{/admin/stages(page=${stages.number + 1}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId}, enseignantId=${enseignantId})}">&raquo;</a>
             </li>
         </ul>
     </nav>
