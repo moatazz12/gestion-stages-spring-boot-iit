@@ -11,6 +11,7 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h3 class="mb-3" th:text="#{admin.enseignants.form.title}">Formulaire Enseignant</h3>
+                <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
                 <form th:action="@{/admin/enseignants/sauvegarder}" th:object="${enseignant}" method="post">
                     <input type="hidden" th:field="*{id}">
                     <div class="row g-3">
@@ -46,6 +47,17 @@
                             <label class="form-label" th:text="#{admin.col.capacite}">Capacité max</label>
                             <input type="number" th:field="*{capaciteMaxEtudiants}" class="form-control" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{capaciteMaxEtudiants}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{admin.col.telephone}">Téléphone</label>
+                            <input type="text" th:field="*{telephone}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{login.password}">Mot de passe</label>
+                            <input type="password" th:field="*{motDePasse}" class="form-control"
+                                   th:required="${enseignant.id == null}"
+                                   th:classappend="${#fields.hasErrors('motDePasse') && enseignant.id == null} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${enseignant.id == null}" th:errors="*{motDePasse}"></div>
                         </div>
                     </div>
                     <div class="mt-4 d-flex gap-2">
