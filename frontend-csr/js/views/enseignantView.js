@@ -1,0 +1,480 @@
+import { t } from '../i18n.js';
+import {
+    closeModal,
+    escapeHtml,
+    formatApiError,
+    formatDate,
+    formatDateTime,
+    openModal,
+    renderMeetingBadge,
+    renderStatusBadge,
+    renderStepBadge,
+    safeUrl,
+    showToast
+} from '../ui.js';
+
+/**
+ * Espace Enseignant encadrant :
+ * - Liste des stagiaires affectés (/api/v1/stages/mes-etudiants) & prochaines réunions
+ * - Fiche de suivi complète : étapes (validation), réunions (CRUD), observations, livrables, évaluation finale
+ */
+export async function renderEnseignantTab(api, container, tab) {
+    container.innerHTML = `<div class="text-center py-5 text-body-secondary">${escapeHtml(t('common.loading'))}</div>`;
+    try {
+        if (tab === 'reunions') {
+            await renderProchainesReunions(api, container);
+        } else {
+            await renderMesStagiaires(api, container);
+        }
+    } catch (err) {
+        showToast(formatApiError(err), 'danger');
+        container.innerHTML = `<div class="alert alert-danger">${escapeHtml(formatApiError(err))}</div>`;
+    }
+}
+
+async function renderProchainesReunions(api, container) {
+    const reunions = await api.get('/reunions/prochaines');
+    container.innerHTML = `
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3"><i class="bi bi-calendar-event-fill text-primary me-2"></i>${escapeHtml(t('teacher.upcomingMeetings'))}</h2>
+                ${!reunions || reunions.length === 0
+                    ? `<p class="text-body-secondary mb-0">${escapeHtml(t('teacher.noUpcomingMeetings'))}</p>`
+                    : `<div class="list-group">
+                        ${reunions.map((r) => `
+                            <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <div class="fw-semibold">${escapeHtml(r.sujet)}</div>
+                                    <small class="text-body-secondary">${formatDateTime(r.dateReunion)} — ${escapeHtml(r.lieuOuLien || '-')}</small>
+                                </div>
+                                ${renderMeetingBadge(r.statut)}
+                            </div>
+                        `).join('')}
+                    </div>`}
+            </div>
+        </div>
+    `;
+}
+
+async function renderMesStagiaires(api, container) {
+    const stages = await api.get('/stages/mes-etudiants');
+    container.innerHTML = `
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3"><i class="bi bi-people-fill text-success me-2"></i>${escapeHtml(t('nav.mesEtudiants'))}</h2>
+                ${!stages || stages.length === 0
+                    ? `<div class="alert alert-info mb-0">${escapeHtml(t('teacher.noAssignedStages'))}</div>`
+                    : `<div class="row g-3">
+                        ${stages.map((s) => `
+                            <div class="col-md-6">
+                                <div class="card h-100 border">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                                <h3 class="h6 mb-0">${escapeHtml(s.titre)}</h3>
+                                                ${renderStatusBadge(s.statut)}
+                                            </div>
+                                            <p class="small text-body-secondary mb-2">
+                                                <i class="bi bi-person me-1"></i><strong>${escapeHtml(s.etudiantNomComplet || '-')}</strong>
+                                                (${escapeHtml(s.etudiantFiliere || '-')})<br>
+                                                <i class="bi bi-building me-1"></i>${escapeHtml(s.entrepriseNom || '-')}
+                                            </p>
+                                            <div class="progress mb-3">
+                                                <div class="progress-bar bg-success" style="width:${s.pourcentageAvancement}%">${s.pourcentageAvancement}%</div>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-sm btn-primary btn-open-suivi" data-id="${s.id}">
+                                            <i class="bi bi-clipboard2-check me-1"></i>${escapeHtml(t('action.details'))}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`}
+            </div>
+        </div>
+    `;
+
+    container.querySelectorAll('.btn-open-suivi').forEach((btn) => {
+        btn.addEventListener('click', () => renderSuiviStageDetail(api, container, Number(btn.dataset.id)));
+    });
+}
+
+async function renderSuiviStageDetail(api, container, stageId) {
+    container.innerHTML = `<div class="text-center py-5 text-body-secondary">${escapeHtml(t('common.loading'))}</div>`;
+
+    const [stage, etapes, reunions, observations, livrables, evaluation] = await Promise.all([
+        api.get(`/stages/${stageId}`),
+        api.get(`/stages/${stageId}/etapes`),
+        api.get(`/stages/${stageId}/reunions`),
+        api.get(`/stages/${stageId}/observations`),
+        api.get(`/stages/${stageId}/livrables`),
+        api.get(`/stages/${stageId}/evaluation`)
+    ]);
+
+    container.innerHTML = `
+        <div class="mb-3">
+            <button id="btn-back-stagiaires" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>${escapeHtml(t('action.back'))}
+            </button>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h5 mb-0">${escapeHtml(stage.titre)}</h2>
+                    ${renderStatusBadge(stage.statut)}
+                </div>
+                <p class="small text-body-secondary mb-2">
+                    <strong>${escapeHtml(t('field.etudiant'))} :</strong> ${escapeHtml(stage.etudiantNomComplet || '-')} |
+                    <strong>${escapeHtml(t('field.entreprise'))} :</strong> ${escapeHtml(stage.entrepriseNom || '-')} |
+                    ${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}
+                </p>
+                <div class="progress">
+                    <div class="progress-bar bg-success" style="width:${stage.pourcentageAvancement}%">${stage.pourcentageAvancement}%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Étapes -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.etapes'))}</div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>${escapeHtml(t('field.titre'))}</th>
+                                    <th>${escapeHtml(t('field.echeance'))}</th>
+                                    <th>${escapeHtml(t('field.statut'))}</th>
+                                    <th>${escapeHtml(t('field.commentaire'))}</th>
+                                    <th class="text-end">${escapeHtml(t('common.actions'))}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(etapes || []).map((et) => `
+                                    <tr>
+                                        <td>${et.ordre}</td>
+                                        <td class="fw-semibold">${escapeHtml(et.titre)}</td>
+                                        <td>${formatDate(et.dateEcheance)}</td>
+                                        <td>${renderStepBadge(et.statut)}</td>
+                                        <td class="small">${escapeHtml(et.commentaireValidation || '-')}</td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-success btn-validate-step" data-id="${et.id}">
+                                                <i class="bi bi-check2-circle me-1"></i>${escapeHtml(t('action.validate'))}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Réunions -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">${escapeHtml(t('nav.reunions'))}</span>
+                        <button id="btn-add-reunion" class="btn btn-sm btn-primary">${escapeHtml(t('action.add'))}</button>
+                    </div>
+                    <div class="card-body">
+                        ${!reunions || reunions.length === 0
+                            ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
+                            : reunions.map((r) => `
+                                <div class="border rounded p-2 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong>${escapeHtml(r.sujet)}</strong>
+                                        ${renderMeetingBadge(r.statut)}
+                                    </div>
+                                    <div class="small text-body-secondary">${formatDateTime(r.dateReunion)} • ${escapeHtml(r.lieuOuLien || '-')}</div>
+                                    ${r.compteRendu ? `<p class="small mt-1 mb-1">${escapeHtml(r.compteRendu)}</p>` : ''}
+                                    <div class="mt-2 d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary btn-edit-reunion" data-id="${r.id}">${escapeHtml(t('action.edit'))}</button>
+                                        <button class="btn btn-sm btn-outline-danger btn-del-reunion" data-id="${r.id}">${escapeHtml(t('action.delete'))}</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Observations -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">${escapeHtml(t('nav.observations'))}</span>
+                        <button id="btn-add-obs" class="btn btn-sm btn-primary">${escapeHtml(t('action.add'))}</button>
+                    </div>
+                    <div class="card-body">
+                        ${!observations || observations.length === 0
+                            ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
+                            : observations.map((o) => `
+                                <div class="border rounded p-2 mb-2 ${o.importante ? 'border-warning' : ''}">
+                                    <div class="d-flex justify-content-between">
+                                        <small class="text-body-secondary">${formatDateTime(o.dateCreation)}</small>
+                                        <button class="btn btn-sm btn-link text-danger p-0 btn-del-obs" data-id="${o.id}"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <div class="small fw-semibold">${escapeHtml(o.contenu)}</div>
+                                    ${o.recommandation ? `<div class="small text-primary mt-1">${escapeHtml(o.recommandation)}</div>` : ''}
+                                </div>
+                            `).join('')}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Livrables -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.livrables'))}</div>
+                    <div class="card-body">
+                        ${!livrables || livrables.length === 0
+                            ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
+                            : livrables.map((l) => `
+                                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="fw-semibold small">${escapeHtml(l.titre)} <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span></div>
+                                        <a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small">${escapeHtml(l.urlLien)}</a>
+                                    </div>
+                                    <small class="text-body-secondary">${escapeHtml(l.version || '')}</small>
+                                </div>
+                            `).join('')}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Évaluation finale -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.evaluation'))}</div>
+                    <div class="card-body">
+                        <form id="evaluation-form" class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small">${escapeHtml(t('field.note'))}</label>
+                                <input type="number" step="0.25" min="0" max="20" name="noteEncadrant" class="form-control form-control-sm"
+                                       value="${evaluation?.noteEncadrant ?? ''}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">${escapeHtml(t('field.dateSoutenance'))}</label>
+                                <input type="date" name="dateSoutenance" class="form-control form-control-sm"
+                                       value="${formatDate(evaluation?.dateSoutenance) === '-' ? '' : formatDate(evaluation?.dateSoutenance)}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small">${escapeHtml(t('field.appreciation'))}</label>
+                                <textarea name="appreciationFinale" class="form-control form-control-sm" rows="2">${escapeHtml(evaluation?.appreciationFinale || '')}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="eval-validee" ${evaluation?.validee ? 'checked' : ''}>
+                                    <label class="form-check-label small" for="eval-validee">${escapeHtml(t('field.validee'))}</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-sm btn-success">${escapeHtml(t('action.save'))}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('btn-back-stagiaires').addEventListener('click', () => renderMesStagiaires(api, container));
+
+    container.querySelectorAll('.btn-validate-step').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const body = openModal(t('modal.validateStep'), `
+                <form id="validate-step-form" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">${escapeHtml(t('field.statut'))}</label>
+                        <select name="statut" class="form-select">
+                            <option value="VALIDEE">${escapeHtml(t('etape.VALIDEE'))}</option>
+                            <option value="A_REVOIR">${escapeHtml(t('etape.A_REVOIR'))}</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">${escapeHtml(t('field.commentaire'))}</label>
+                        <textarea name="commentaire" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-12 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
+                        <button type="submit" class="btn btn-success">${escapeHtml(t('action.save'))}</button>
+                    </div>
+                </form>
+            `);
+            body.querySelector('#validate-step-form').addEventListener('submit', async (ev) => {
+                ev.preventDefault();
+                const fd = new FormData(ev.target);
+                try {
+                    await api.patch(`/etapes/${btn.dataset.id}/valider`, {
+                        statut: fd.get('statut'),
+                        commentaire: fd.get('commentaire').trim()
+                    });
+                    closeModal();
+                    showToast(t('action.updated'), 'success');
+                    renderSuiviStageDetail(api, container, stageId);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
+        });
+    });
+
+    document.getElementById('btn-add-reunion').addEventListener('click', () => {
+        openReunionModal(api, stageId, null, () => renderSuiviStageDetail(api, container, stageId));
+    });
+
+    container.querySelectorAll('.btn-edit-reunion').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const item = reunions.find((r) => r.id === Number(btn.dataset.id));
+            openReunionModal(api, stageId, item, () => renderSuiviStageDetail(api, container, stageId));
+        });
+    });
+
+    container.querySelectorAll('.btn-del-reunion').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!window.confirm(t('action.confirmDelete'))) return;
+            try {
+                await api.del(`/reunions/${btn.dataset.id}`);
+                showToast(t('action.deleted'), 'success');
+                renderSuiviStageDetail(api, container, stageId);
+            } catch (err) {
+                showToast(formatApiError(err), 'danger');
+            }
+        });
+    });
+
+    document.getElementById('btn-add-obs').addEventListener('click', () => {
+        const body = openModal(t('modal.newObservation'), `
+            <form id="obs-form" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">${escapeHtml(t('field.contenu'))} *</label>
+                    <textarea name="contenu" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">${escapeHtml(t('field.recommandation'))}</label>
+                    <textarea name="recommandation" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="obs-imp">
+                        <label class="form-check-label" for="obs-imp">${escapeHtml(t('field.importante'))}</label>
+                    </div>
+                </div>
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
+                    <button type="submit" class="btn btn-primary">${escapeHtml(t('action.save'))}</button>
+                </div>
+            </form>
+        `);
+        body.querySelector('#obs-form').addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            try {
+                await api.post(`/stages/${stageId}/observations`, {
+                    contenu: fd.get('contenu').trim(),
+                    recommandation: fd.get('recommandation').trim(),
+                    importante: body.querySelector('#obs-imp').checked
+                });
+                closeModal();
+                showToast(t('action.saved'), 'success');
+                renderSuiviStageDetail(api, container, stageId);
+            } catch (err) {
+                showToast(formatApiError(err), 'danger');
+            }
+        });
+    });
+
+    container.querySelectorAll('.btn-del-obs').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!window.confirm(t('action.confirmDelete'))) return;
+            try {
+                await api.del(`/observations/${btn.dataset.id}`);
+                showToast(t('action.deleted'), 'success');
+                renderSuiviStageDetail(api, container, stageId);
+            } catch (err) {
+                showToast(formatApiError(err), 'danger');
+            }
+        });
+    });
+
+    document.getElementById('evaluation-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        try {
+            await api.put(`/stages/${stageId}/evaluation`, {
+                noteEncadrant: Number(fd.get('noteEncadrant')),
+                dateSoutenance: fd.get('dateSoutenance') || null,
+                appreciationFinale: fd.get('appreciationFinale').trim(),
+                validee: document.getElementById('eval-validee').checked
+            });
+            showToast(t('action.saved'), 'success');
+            renderSuiviStageDetail(api, container, stageId);
+        } catch (err) {
+            showToast(formatApiError(err), 'danger');
+        }
+    });
+}
+
+function openReunionModal(api, stageId, reunion, onSaved) {
+    const isEdit = Boolean(reunion);
+    const statuts = ['PLANIFIEE', 'REALISEE', 'ANNULEE'];
+    const defaultDate = reunion?.dateReunion ? String(reunion.dateReunion).slice(0, 16) : '';
+    const body = openModal(isEdit ? t('modal.editReunion') : t('modal.newReunion'), `
+        <form id="reunion-form" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">${escapeHtml(t('field.date'))} *</label>
+                <input type="datetime-local" name="dateReunion" class="form-control" value="${defaultDate}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">${escapeHtml(t('field.statut'))}</label>
+                <select name="statut" class="form-select">
+                    ${statuts.map((s) => `<option value="${s}" ${(reunion?.statut || 'PLANIFIEE') === s ? 'selected' : ''}>${escapeHtml(t(`reunion.${s}`))}</option>`).join('')}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label">${escapeHtml(t('field.sujet'))} *</label>
+                <input name="sujet" class="form-control" value="${escapeHtml(reunion?.sujet || '')}" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label">${escapeHtml(t('field.lieuOuLien'))}</label>
+                <input name="lieuOuLien" class="form-control" value="${escapeHtml(reunion?.lieuOuLien || '')}">
+            </div>
+            <div class="col-12">
+                <label class="form-label">${escapeHtml(t('field.compteRendu'))}</label>
+                <textarea name="compteRendu" class="form-control" rows="3">${escapeHtml(reunion?.compteRendu || '')}</textarea>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
+                <button type="submit" class="btn btn-primary">${escapeHtml(t('action.save'))}</button>
+            </div>
+        </form>
+    `);
+
+    body.querySelector('#reunion-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const payload = {
+            dateReunion: fd.get('dateReunion'),
+            statut: fd.get('statut'),
+            sujet: fd.get('sujet').trim(),
+            lieuOuLien: fd.get('lieuOuLien').trim(),
+            compteRendu: fd.get('compteRendu').trim()
+        };
+        try {
+            if (isEdit) {
+                await api.put(`/reunions/${reunion.id}`, payload);
+            } else {
+                await api.post(`/stages/${stageId}/reunions`, payload);
+            }
+            closeModal();
+            showToast(t('action.saved'), 'success');
+            onSaved();
+        } catch (err) {
+            showToast(formatApiError(err), 'danger');
+        }
+    });
+}
