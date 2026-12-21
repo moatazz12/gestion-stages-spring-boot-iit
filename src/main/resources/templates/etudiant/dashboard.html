@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{etudiant.dashboard.title}">Espace Étudiant</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2 class="mb-4" th:text="#{etudiant.dashboard.title}">Espace Étudiant</h2>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div th:if="${stage == null}" class="alert alert-info" th:text="#{etudiant.no.stage}">
+        Aucun stage actif trouvé pour votre compte.
+    </div>
+
+    <div th:if="${stage != null}">
+        <!-- 1. Fiche de stage + PDF -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong th:text="#{etudiant.stage.card}">Mon Stage</strong>
+                <a th:href="@{/etudiant/stages/{id}/pdf(id=${stage.id})}" class="btn btn-sm btn-outline-danger"
+                   th:text="#{etudiant.btn.pdf}">Télécharger Fiche PDF</a>
+            </div>
+            <div class="card-body">
+                <h4 th:text="${stage.titre}">Titre</h4>
+                <p class="mb-1"><strong th:text="#{admin.col.entreprise}">Entreprise</strong> : <span th:text="${entrepriseNom}"></span></p>
+                <p class="mb-1"><strong th:text="#{admin.col.enseignant}">Encadrant</strong> : <span th:text="${enseignantNom}"></span></p>
+                <p class="mb-2"><strong th:text="#{admin.col.statut}">Statut</strong> : <span class="badge bg-info text-dark" th:text="${stage.statut}"></span></p>
+                <div class="progress" style="height: 22px;">
+                    <div class="progress-bar" role="progressbar"
+                         th:style="'width: ' + ${stage.pourcentageAvancement} + '%'"
+                         th:text="${stage.pourcentageAvancement} + '%'">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Déclaration d'avancement -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold" th:text="#{etudiant.avancement.title}">Déclarer mon avancement</div>
+            <div class="card-body">
+                <form th:action="@{/etudiant/stages/{id}/avancement(id=${stage.id})}" method="post" class="row g-2">
+                    <div class="col-md-3">
+                        <input type="number" name="pourcentage" min="0" max="100"
+                               th:value="${stage.pourcentageAvancement}" class="form-control" required>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" name="commentaire" th:value="${stage.derniereDeclarationAvancement}"
+                               class="form-control" th:placeholder="#{etudiant.avancement.comment}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100" th:text="#{admin.btn.save}">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. Étapes de progression -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold" th:text="#{enseignant.section.etapes}">Étapes de progression</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center" th:each="etape : ${etapes}">
+                    <div>
+                        <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
+                        <span class="badge bg-secondary ms-2" th:text="${etape.statut}"></span>
+                        <div class="small text-muted" th:if="${etape.commentaireValidation != null}"
+                             th:text="${etape.commentaireValidation}"></div>
+                    </div>
+                    <form th:if="${etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR'}"
+                          th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
+                        <button type="submit" class="btn btn-sm btn-success" th:text="#{etudiant.btn.submitStep}">Soumettre</button>
+                    </form>
+                </li>
+                <li th:if="${etapes.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune étape.</li>
+            </ul>
+        </div>
+
+        <!-- 4. Livrables (Dépôt + Suppression) -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold" th:text="#{etudiant.livrables.title}">Mes Livrables</div>
+            <div class="card-body">
+                <form th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${nouveauLivrable}" method="post" class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <input type="text" th:field="*{titre}" class="form-control form-control-sm" th:placeholder="#{admin.col.titre}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <select th:field="*{type}" class="form-select form-select-sm">
+                            <option th:each="t : ${typesLivrable}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" th:field="*{urlLien}" class="form-control form-control-sm" th:placeholder="#{etudiant.livrable.url}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100" th:text="#{admin.btn.add}">Ajouter</button>
+                    </div>
+                </form>
+
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="l : ${livrables}">
+                        <div>
+                            <strong th:text="${l.titre}"></strong>
+                            <span class="badge bg-secondary ms-2" th:text="${l.type}"></span>
+                            <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="ms-2 small" th:text="${l.urlLien}"></a>
+                        </div>
+                        <form th:action="@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{admin.btn.delete}">Supprimer</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. Réunions & Observations (Lecture) -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header fw-bold" th:text="#{enseignant.section.reunions}">Réunions de suivi</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item" th:each="r : ${reunions}">
+                            <strong th:text="${r.sujet}"></strong>
+                            <div class="small text-muted" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm') + ' — ' + r.statut}"></div>
+                            <div class="small" th:if="${r.compteRendu != null && !r.compteRendu.isEmpty()}" th:text="${r.compteRendu}"></div>
+                        </li>
+                        <li th:if="${reunions.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune réunion.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header fw-bold" th:text="#{enseignant.section.observations}">Observations & Recommandations</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item" th:each="obs : ${observations}">
+                            <strong th:text="${obs.contenu}"></strong>
+                            <div class="small text-muted" th:if="${obs.recommandation != null}" th:text="${obs.recommandation}"></div>
+                        </li>
+                        <li th:if="${observations.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune observation.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
