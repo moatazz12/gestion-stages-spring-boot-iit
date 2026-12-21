@@ -10,6 +10,9 @@ COPY css/ /usr/share/nginx/html/css/
 COPY js/ /usr/share/nginx/html/js/
 COPY locales/ /usr/share/nginx/html/locales/
 
+# En mode Docker Compose, le CSR appelle /api/v1 via le reverse proxy Nginx interne (backend:8080)
+RUN printf 'window.API_BASE_URL = "/api/v1";\n' > /usr/share/nginx/html/config.js
+
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]
