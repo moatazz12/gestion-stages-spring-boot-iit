@@ -10,6 +10,7 @@
     <h2 class="mb-4" th:text="#{etudiant.dashboard.title}">Espace Étudiant</h2>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <div th:if="${stage == null}" class="alert alert-info" th:text="#{etudiant.no.stage}">
         Aucun stage actif trouvé pour votre compte.
@@ -102,7 +103,7 @@
                         <div>
                             <strong th:text="${l.titre}"></strong>
                             <span class="badge bg-secondary ms-2" th:text="${l.type}"></span>
-                            <a th:href="${l.urlLien}" target="_blank" class="ms-2 small" th:text="${l.urlLien}"></a>
+                            <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="ms-2 small" th:text="${l.urlLien}"></a>
                         </div>
                         <form th:action="@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})}" method="post">
                             <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{admin.btn.delete}">Supprimer</button>
@@ -121,6 +122,7 @@
                         <li class="list-group-item" th:each="r : ${reunions}">
                             <strong th:text="${r.sujet}"></strong>
                             <div class="small text-muted" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm') + ' — ' + r.statut}"></div>
+                            <div class="small" th:if="${r.compteRendu != null && !r.compteRendu.isEmpty()}" th:text="${r.compteRendu}"></div>
                         </li>
                         <li th:if="${reunions.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune réunion.</li>
                     </ul>

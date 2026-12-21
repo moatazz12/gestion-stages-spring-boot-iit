@@ -1,5 +1,8 @@
 package com.iit.stages.controller.mvc;
 
+import com.iit.stages.exception.BusinessException;
+import com.iit.stages.exception.ResourceNotFoundException;
+import com.iit.stages.exception.UnauthorizedActionException;
 import com.iit.stages.model.Livrable;
 import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.TypeLivrable;
@@ -42,7 +45,12 @@ public class EtudiantDashboardController {
     @GetMapping("/dashboard")
     @Transactional(readOnly = true)
     public String dashboard(Principal principal, Model model) {
-        Stage stage = stageService.trouverStageActifParEtudiantEmail(principal.getName());
+        Stage stage = null;
+        try {
+            stage = stageService.trouverStageActifParEtudiantEmail(principal.getName());
+        } catch (ResourceNotFoundException ex) {
+            stage = null;
+        }
         if (stage != null) {
             String entrepriseNom = stage.getEntreprise() != null ? stage.getEntreprise().getNom() : "-";
             String enseignantNom = stage.getEnseignant() != null
@@ -62,7 +70,12 @@ public class EtudiantDashboardController {
     }
 
     @GetMapping("/stages/{id}/pdf")
-    public ResponseEntity<byte[]> telechargerFichePdf(@PathVariable Long id) {
+    public ResponseEntity<byte[]> telechargerFichePdf(@PathVariable Long id, Principal principal) {
+        Stage stage = stageService.trouverParId(id);
+        if (stage.getEtudiant() == null
+                || !stage.getEtudiant().getEmail().equalsIgnoreCase(principal.getName())) {
+            throw new UnauthorizedActionException("Vous ne pouvez télécharger que la fiche PDF de votre propre stage.");
+        }
         byte[] pdf = exportService.exporterFicheStagePdf(id);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"fiche-stage-" + id + ".pdf\"")
@@ -76,8 +89,12 @@ public class EtudiantDashboardController {
                                      @RequestParam(required = false) String commentaire,
                                      Principal principal,
                                      RedirectAttributes redirectAttributes) {
-        stageService.declarerAvancement(id, principal.getName(), pourcentage, commentaire);
-        redirectAttributes.addFlashAttribute("successMessage", "Avancement enregistré avec succès.");
+        try {
+            stageService.declarerAvancement(id, principal.getName(), pourcentage, commentaire);
+            redirectAttributes.addFlashAttribute("successMessage", "Avancement enregistré avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/etudiant/dashboard";
     }
 
@@ -85,8 +102,12 @@ public class EtudiantDashboardController {
     public String soumettreEtape(@PathVariable Long etapeId,
                                  Principal principal,
                                  RedirectAttributes redirectAttributes) {
-        suiviStageService.soumettreEtape(etapeId, principal.getName());
-        redirectAttributes.addFlashAttribute("successMessage", "Étape soumise pour validation.");
+        try {
+            suiviStageService.soumettreEtape(etapeId, principal.getName());
+            redirectAttributes.addFlashAttribute("successMessage", "Étape soumise pour validation.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/etudiant/dashboard";
     }
 
@@ -95,8 +116,20 @@ public class EtudiantDashboardController {
                                   @ModelAttribute Livrable livrable,
                                   Principal principal,
                                   RedirectAttributes redirectAttributes) {
-        suiviStageService.deposerLivrable(id, principal.getName(), livrable);
-        redirectAttributes.addFlashAttribute("successMessage", "Livrable déposé avec succès.");
+        String url = livrable.getUrlLien() != null ? livrable.getUrlLien().trim() : "";
+        String urlLower = url.toLowerCase();
+        if (url.isEmpty() || (!urlLower.startsWith("http://") && !urlLower.startsWith("https://"))) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Le lien du livrable doit commencer par http:// ou https://.");
+            return "redirect:/etudiant/dashboard";
+        }
+        livrable.setUrlLien(url);
+        try {
+            suiviStageService.deposerLivrable(id, principal.getName(), livrable);
+            redirectAttributes.addFlashAttribute("successMessage", "Livrable déposé avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/etudiant/dashboard";
     }
 
@@ -104,8 +137,12 @@ public class EtudiantDashboardController {
     public String supprimerLivrable(@PathVariable Long livrableId,
                                     Principal principal,
                                     RedirectAttributes redirectAttributes) {
-        suiviStageService.supprimerLivrable(livrableId, principal.getName());
-        redirectAttributes.addFlashAttribute("successMessage", "Livrable supprimé.");
+        try {
+            suiviStageService.supprimerLivrable(livrableId, principal.getName());
+            redirectAttributes.addFlashAttribute("successMessage", "Livrable supprimé.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/etudiant/dashboard";
     }
 }
