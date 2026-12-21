@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{admin.stages.title}">Gestion des stages</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 th:text="#{admin.stages.title}">Gestion des stages</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/exports/stages.csv}" class="btn btn-outline-success btn-sm" th:text="#{admin.export.csv}">Export CSV</a>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm" th:text="#{admin.back.dashboard}">Dashboard</a>
+            <a th:href="@{/admin/stages/nouveau}" class="btn btn-primary btn-sm" th:text="#{admin.btn.add}">Ajouter</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form method="get" th:action="@{/admin/stages}" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <input type="text" name="motCle" th:value="${motCle}" class="form-control" th:placeholder="#{admin.search.placeholder}">
+        </div>
+        <div class="col-md-3">
+            <select name="statut" class="form-select">
+                <option value="" th:text="#{admin.filter.all}">Tous les statuts</option>
+                <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}" th:selected="${st == statut}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="entrepriseId" class="form-select">
+                <option value="" th:text="#{admin.filter.all}">Toutes les entreprises</option>
+                <option th:each="ent : ${entreprises}" th:value="${ent.id}" th:text="${ent.nom}" th:selected="${ent.id == entrepriseId}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-secondary w-100" th:text="#{admin.btn.filter}">Filtrer</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+            <tr>
+                <th th:text="#{admin.col.titre}">Titre</th>
+                <th th:text="#{admin.col.etudiant}">Étudiant</th>
+                <th th:text="#{admin.col.entreprise}">Entreprise</th>
+                <th th:text="#{admin.col.enseignant}">Encadrant</th>
+                <th th:text="#{admin.col.statut}">Statut</th>
+                <th th:text="#{admin.col.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${stages.content}">
+                <td th:text="${s.titre}"></td>
+                <td th:text="${s.etudiant != null ? s.etudiant.nom + ' ' + s.etudiant.prenom : '-'}"></td>
+                <td th:text="${s.entreprise != null ? s.entreprise.nom : '-'}"></td>
+                <td>
+                    <form th:action="@{/admin/stages/{id}/affecter(id=${s.id})}" method="post" class="d-flex gap-1">
+                        <select name="enseignantId" class="form-select form-select-sm">
+                            <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                    th:text="${ens.nom + ' ' + ens.prenom}"
+                                    th:selected="${s.enseignant != null && s.enseignant.id == ens.id}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary" th:text="#{admin.btn.assign}">OK</button>
+                    </form>
+                </td>
+                <td><span class="badge bg-info text-dark" th:text="${s.statut}"></span></td>
+                <td class="d-flex gap-1">
+                    <a th:href="@{/admin/exports/stages/{id}/pdf(id=${s.id})}" class="btn btn-sm btn-outline-danger">PDF</a>
+                    <a th:href="@{/admin/stages/{id}/modifier(id=${s.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>
+                    <form th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}" method="post" onsubmit="return confirm('Confirmer la suppression ?');">
+                        <button type="submit" class="btn btn-sm btn-danger" th:text="#{admin.btn.delete}">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${stages.empty}">
+                <td colspan="6" class="text-center text-muted" th:text="#{admin.empty}">Aucun enregistrement.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${stages.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${stages.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/stages(page=${stages.number - 1}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId}, enseignantId=${enseignantId})}">&laquo;</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, stages.totalPages - 1)}"
+                th:classappend="${i == stages.number} ? 'active'">
+                <a class="page-link" th:href="@{/admin/stages(page=${i}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId}, enseignantId=${enseignantId})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${stages.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/admin/stages(page=${stages.number + 1}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId}, enseignantId=${enseignantId})}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>
