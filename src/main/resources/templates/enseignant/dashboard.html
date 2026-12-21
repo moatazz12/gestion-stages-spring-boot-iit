@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="#{enseignant.dashboard.title}">Tableau de bord Enseignant</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2 class="mb-4" th:text="#{enseignant.dashboard.title}">Tableau de bord Enseignant</h2>
+
+    <!-- Prochaines réunions -->
+    <div class="card shadow-sm mb-4" th:if="${!prochainesReunions.empty}">
+        <div class="card-header fw-bold" th:text="#{enseignant.reunions.upcoming}">Prochaines réunions</div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center"
+                th:each="r : ${prochainesReunions}">
+                <div>
+                    <strong th:text="${r.sujet}">Sujet</strong>
+                    <small class="text-muted ms-2" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></small>
+                </div>
+                <span class="badge bg-primary" th:text="${r.statut}">PLANIFIEE</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Étudiants affectés & progression -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold" th:text="#{enseignant.stages.assigned}">Étudiants affectés</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th th:text="#{admin.col.etudiant}">Étudiant</th>
+                    <th th:text="#{admin.col.titre}">Stage</th>
+                    <th th:text="#{admin.col.entreprise}">Entreprise</th>
+                    <th th:text="#{admin.col.statut}">Statut</th>
+                    <th th:text="#{admin.col.avancement}">Progression</th>
+                    <th th:text="#{admin.col.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stages}">
+                    <td th:text="${s.etudiant != null ? s.etudiant.nom + ' ' + s.etudiant.prenom : '-'}"></td>
+                    <td th:text="${s.titre}"></td>
+                    <td th:text="${s.entreprise != null ? s.entreprise.nom : '-'}"></td>
+                    <td><span class="badge bg-info text-dark" th:text="${s.statut}"></span></td>
+                    <td style="min-width: 150px;">
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar"
+                                 th:style="'width: ' + ${s.pourcentageAvancement} + '%'"
+                                 th:text="${s.pourcentageAvancement} + '%'">0%</div>
+                        </div>
+                    </td>
+                    <td>
+                        <a th:href="@{/enseignant/stages/{id}(id=${s.id})}" class="btn btn-sm btn-primary"
+                           th:text="#{enseignant.btn.follow}">Suivi</a>
+                    </td>
+                </tr>
+                <tr th:if="${stages.empty}">
+                    <td colspan="6" class="text-center text-muted" th:text="#{admin.empty}">Aucun stage affecté.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
