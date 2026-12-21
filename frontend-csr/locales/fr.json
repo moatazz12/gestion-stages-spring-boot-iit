@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "Gestion des Stages — IIT",
+    "subtitle": "Plateforme de suivi académique des stages (Client CSR)"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "etudiants": "Étudiants",
+    "enseignants": "Enseignants",
+    "entreprises": "Entreprises",
+    "stages": "Stages",
+    "monStage": "Mon stage",
+    "reunions": "Réunions de suivi",
+    "observations": "Observations",
+    "livrables": "Livrables",
+    "statistiques": "Statistiques",
+    "logout": "Déconnexion"
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Accédez à votre espace avec vos identifiants IIT",
+      "submit": "Se connecter",
+      "loading": "Connexion en cours...",
+      "success": "Connexion réussie !",
+      "error": "Email ou mot de passe incorrect.",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
+    },
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "exemple@iit.tn",
+    "password": "Mot de passe",
+    "passwordPlaceholder": "Votre mot de passe",
+    "demoAccounts": "Comptes de démonstration"
+  },
+  "action": {
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "search": "Rechercher",
+    "assign": "Affecter un encadrant",
+    "validate": "Valider l'étape",
+    "exportCsv": "Exporter CSV",
+    "exportPdf": "Fiche PDF"
+  },
+  "statut": {
+    "EN_ATTENTE": "En attente",
+    "EN_COURS": "En cours",
+    "VALIDE": "Validé",
+    "TERMINE": "Terminé",
+    "ANNULE": "Annulé"
+  },
+  "etape": {
+    "A_FAIRE": "À faire",
+    "EN_COURS": "En cours",
+    "SOUMISE": "Soumise",
+    "VALIDEE": "Validée",
+    "A_REVOIR": "À revoir"
+  },
+  "theme": {
+    "dark": "Mode sombre",
+    "light": "Mode clair"
+  },
+  "shell": {
+    "welcome": "Bienvenue",
+    "role": "Rôle",
+    "apiBaseUrl": "API Backend",
+    "readyMessage": "Squelette CSR prêt : authentification JWT, i18n FR/EN/AR (RTL) et thème Clair/Sombre actifs.",
+    "nextStepHint": "Les écrans complets Admin, Enseignant et Étudiant seront branchés dès la disponibilité des endpoints /api/v1/**."
+  }
+}
