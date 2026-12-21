@@ -9,6 +9,7 @@ import {
     renderMeetingBadge,
     renderStatusBadge,
     renderStepBadge,
+    safeUrl,
     showToast
 } from '../ui.js';
 
@@ -236,7 +237,7 @@ async function renderSuiviStageDetail(api, container, stageId) {
                                 <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center gap-2">
                                     <div>
                                         <div class="fw-semibold small">${escapeHtml(l.titre)} <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span></div>
-                                        <a href="${escapeHtml(l.urlLien)}" target="_blank" rel="noopener" class="small">${escapeHtml(l.urlLien)}</a>
+                                        <a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small">${escapeHtml(l.urlLien)}</a>
                                     </div>
                                     <small class="text-body-secondary">${escapeHtml(l.version || '')}</small>
                                 </div>
