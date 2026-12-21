@@ -26,7 +26,6 @@ import com.iit.stages.model.Enseignant;
 import com.iit.stages.model.Entreprise;
 import com.iit.stages.model.Etudiant;
 import com.iit.stages.model.Role;
-import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.StatutStage;
 import com.iit.stages.repository.AdministrateurRepository;
 import com.iit.stages.repository.EnseignantRepository;
@@ -37,7 +36,6 @@ import com.iit.stages.repository.StageRepository;
 import com.iit.stages.service.IEnseignantService;
 import com.iit.stages.service.IEntrepriseService;
 import com.iit.stages.service.IEtudiantService;
-import com.iit.stages.service.IStageService;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,9 +91,6 @@ class CoreRestControllersIntegrationTest {
 
     @Autowired
     private IEntrepriseService entrepriseService;
-
-    @Autowired
-    private IStageService stageService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
