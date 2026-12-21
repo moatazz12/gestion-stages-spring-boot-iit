@@ -16,6 +16,14 @@ export function escapeHtml(value) {
         .replaceAll("'", '&#039;');
 }
 
+export function safeUrl(url) {
+    const trimmed = String(url || '').trim();
+    if (/^https?:\/\//i.test(trimmed)) {
+        return escapeHtml(trimmed);
+    }
+    return '#';
+}
+
 export function showToast(message, variant = 'primary') {
     const toastEl = document.getElementById('app-toast');
     const toastBody = document.getElementById('app-toast-body');

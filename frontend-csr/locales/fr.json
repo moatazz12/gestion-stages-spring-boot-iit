@@ -33,7 +33,10 @@
     "emailPlaceholder": "exemple@iit.tn",
     "password": "Mot de passe",
     "passwordPlaceholder": "Votre mot de passe",
-    "demoAccounts": "Comptes de démonstration"
+    "demoAccounts": "Comptes de démonstration",
+    "demoAdmin": "Admin",
+    "demoEnseignant": "Enseignant",
+    "demoEtudiant": "Étudiant"
   },
   "action": {
     "add": "Ajouter",
