@@ -17,6 +17,7 @@
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <!-- 1. Étapes de progression (Validation VALIDEE / A_REVOIR) -->
     <div class="card shadow-sm mb-4">
@@ -67,14 +68,33 @@
             </form>
 
             <ul class="list-group">
-                <li class="list-group-item d-flex justify-content-between align-items-center" th:each="r : ${reunions}">
-                    <div>
-                        <strong th:text="${r.sujet}"></strong>
-                        <small class="text-muted ms-2" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></small>
-                        <span class="badge bg-info text-dark ms-2" th:text="${r.statut}"></span>
+                <li class="list-group-item" th:each="r : ${reunions}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <strong th:text="${r.sujet}"></strong>
+                            <small class="text-muted ms-2" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></small>
+                            <small class="text-muted ms-2" th:if="${r.lieuOuLien != null && !r.lieuOuLien.isEmpty()}" th:text="${r.lieuOuLien}"></small>
+                            <span class="badge bg-info text-dark ms-2" th:text="${r.statut}"></span>
+                        </div>
+                        <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id}, rid=${r.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{admin.btn.delete}">Supprimer</button>
+                        </form>
                     </div>
-                    <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id}, rid=${r.id})}" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{admin.btn.delete}">Supprimer</button>
+                    <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/statut(sid=${stage.id}, rid=${r.id})}"
+                          method="post" class="row g-2 align-items-center">
+                        <div class="col-md-3">
+                            <select name="statut" class="form-select form-select-sm">
+                                <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="${st}"
+                                        th:selected="${st == r.statut}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="compteRendu" th:value="${r.compteRendu}"
+                                   class="form-control form-control-sm" th:placeholder="#{admin.col.description}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-sm btn-outline-success w-100" th:text="#{admin.btn.save}">Enregistrer</button>
+                        </div>
                     </form>
                 </li>
             </ul>
