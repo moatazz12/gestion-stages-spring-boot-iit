@@ -7,6 +7,7 @@ import com.iit.stages.dto.ObservationDTO;
 import com.iit.stages.dto.ReunionSuiviDTO;
 import com.iit.stages.dto.ValidationEtapeRequestDTO;
 import com.iit.stages.dto.mapper.SuiviMapper;
+import com.iit.stages.exception.BusinessException;
 import com.iit.stages.exception.UnauthorizedActionException;
 import com.iit.stages.model.EtapeProgression;
 import com.iit.stages.model.EvaluationStage;
@@ -140,7 +141,9 @@ public class SuiviStageRestController {
     @PreAuthorize("hasRole('ENSEIGNANT')")
     @Operation(summary = "Modifier une réunion ou saisir son compte-rendu")
     public ResponseEntity<ReunionSuiviDTO> modifierReunion(@PathVariable Long id,
-                                                           @Valid @RequestBody ReunionSuiviDTO request) {
+                                                           @Valid @RequestBody ReunionSuiviDTO request,
+                                                           Authentication authentication) {
+        verifierReunionEncadree(id, authentication);
         ReunionSuivi modifiee = suiviStageService.modifierReunion(id, SuiviMapper.toReunionEntity(request));
         return ResponseEntity.ok(SuiviMapper.toReunionDTO(modifiee));
     }
@@ -148,7 +151,8 @@ public class SuiviStageRestController {
     @DeleteMapping("/reunions/{id}")
     @PreAuthorize("hasRole('ENSEIGNANT')")
     @Operation(summary = "Supprimer une réunion de suivi")
-    public ResponseEntity<Void> supprimerReunion(@PathVariable Long id) {
+    public ResponseEntity<Void> supprimerReunion(@PathVariable Long id, Authentication authentication) {
+        verifierReunionEncadree(id, authentication);
         suiviStageService.supprimerReunion(id);
         return ResponseEntity.noContent().build();
     }
@@ -189,7 +193,8 @@ public class SuiviStageRestController {
     @DeleteMapping("/observations/{id}")
     @PreAuthorize("hasRole('ENSEIGNANT')")
     @Operation(summary = "Supprimer une observation")
-    public ResponseEntity<Void> supprimerObservation(@PathVariable Long id) {
+    public ResponseEntity<Void> supprimerObservation(@PathVariable Long id, Authentication authentication) {
+        verifierObservationEncadree(id, authentication);
         suiviStageService.supprimerObservation(id);
         return ResponseEntity.noContent().build();
     }
@@ -218,6 +223,12 @@ public class SuiviStageRestController {
     public ResponseEntity<LivrableDTO> deposerLivrable(@PathVariable Long stageId,
                                                        @Valid @RequestBody LivrableDTO request,
                                                        Authentication authentication) {
+        String url = request.getUrlLien() != null ? request.getUrlLien().trim() : "";
+        String urlLower = url.toLowerCase();
+        if (!urlLower.startsWith("http://") && !urlLower.startsWith("https://")) {
+            throw new BusinessException("Le lien du livrable doit commencer par http:// ou https://");
+        }
+        request.setUrlLien(url);
         Livrable depose = suiviStageService.deposerLivrable(
                 stageId,
                 authentication.getName(),
@@ -284,6 +295,32 @@ public class SuiviStageRestController {
             throw new UnauthorizedActionException("Vous ne pouvez accéder qu'au suivi de votre propre stage");
         }
         throw new UnauthorizedActionException("Accès non autorisé à ce stage");
+    }
+
+    private void verifierReunionEncadree(Long reunionId, Authentication authentication) {
+        List<Stage> stagesEncadres = stageService.trouverParEnseignantEmail(authentication.getName());
+        for (Stage stage : stagesEncadres) {
+            List<ReunionSuivi> reunions = suiviStageService.listerReunions(stage.getId());
+            for (ReunionSuivi reunion : reunions) {
+                if (reunion.getId() != null && reunion.getId().equals(reunionId)) {
+                    return;
+                }
+            }
+        }
+        throw new UnauthorizedActionException("Vous ne pouvez gérer que les réunions des stages que vous encadrez");
+    }
+
+    private void verifierObservationEncadree(Long observationId, Authentication authentication) {
+        List<Stage> stagesEncadres = stageService.trouverParEnseignantEmail(authentication.getName());
+        for (Stage stage : stagesEncadres) {
+            List<Observation> observations = suiviStageService.listerObservations(stage.getId());
+            for (Observation observation : observations) {
+                if (observation.getId() != null && observation.getId().equals(observationId)) {
+                    return;
+                }
+            }
+        }
+        throw new UnauthorizedActionException("Vous ne pouvez supprimer que les observations des stages que vous encadrez");
     }
 
     private boolean hasRole(Authentication authentication, String role) {
