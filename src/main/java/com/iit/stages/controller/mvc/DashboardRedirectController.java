@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class DashboardRedirectController {
 
-    @GetMapping("/dashboard")
+    @GetMapping({"/", "/dashboard"})
     public String redirectDashboard(Authentication authentication) {
         if (authentication == null) {
             return "redirect:/login";

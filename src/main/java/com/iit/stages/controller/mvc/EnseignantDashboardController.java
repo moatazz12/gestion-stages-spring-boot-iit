@@ -1,5 +1,8 @@
 package com.iit.stages.controller.mvc;
 
+import com.iit.stages.exception.BusinessException;
+import com.iit.stages.exception.ResourceNotFoundException;
+import com.iit.stages.exception.UnauthorizedActionException;
 import com.iit.stages.model.EvaluationStage;
 import com.iit.stages.model.Observation;
 import com.iit.stages.model.ReunionSuivi;
@@ -49,8 +52,8 @@ public class EnseignantDashboardController {
 
     @GetMapping("/stages/{id}")
     @Transactional(readOnly = true)
-    public String detailStage(@PathVariable Long id, Model model) {
-        Stage stage = stageService.trouverParId(id);
+    public String detailStage(@PathVariable Long id, Principal principal, Model model) {
+        Stage stage = verifierStageEncadre(id, principal);
         String etudiantNom = stage.getEtudiant() != null
                 ? stage.getEtudiant().getNom() + " " + stage.getEtudiant().getPrenom()
                 : "-";
@@ -76,9 +79,15 @@ public class EnseignantDashboardController {
     @PostMapping("/stages/{id}/reunions")
     public String creerReunion(@PathVariable Long id,
                                @ModelAttribute ReunionSuivi reunion,
+                               Principal principal,
                                RedirectAttributes redirectAttributes) {
-        suiviStageService.creerReunion(id, reunion);
-        redirectAttributes.addFlashAttribute("successMessage", "Réunion ajoutée avec succès.");
+        verifierStageEncadre(id, principal);
+        try {
+            suiviStageService.creerReunion(id, reunion);
+            redirectAttributes.addFlashAttribute("successMessage", "Réunion ajoutée avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + id;
     }
 
@@ -87,21 +96,38 @@ public class EnseignantDashboardController {
                                         @PathVariable Long reunionId,
                                         @RequestParam StatutReunion statut,
                                         @RequestParam(required = false) String compteRendu,
+                                        Principal principal,
                                         RedirectAttributes redirectAttributes) {
+        verifierStageEncadre(stageId, principal);
+        ReunionSuivi existante = trouverReunionDuStage(stageId, reunionId);
         ReunionSuivi maj = new ReunionSuivi();
+        maj.setDateReunion(existante.getDateReunion());
+        maj.setSujet(existante.getSujet());
+        maj.setLieuOuLien(existante.getLieuOuLien());
         maj.setStatut(statut);
         maj.setCompteRendu(compteRendu);
-        suiviStageService.modifierReunion(reunionId, maj);
-        redirectAttributes.addFlashAttribute("successMessage", "Réunion mise à jour.");
+        try {
+            suiviStageService.modifierReunion(reunionId, maj);
+            redirectAttributes.addFlashAttribute("successMessage", "Réunion mise à jour.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + stageId;
     }
 
     @PostMapping("/stages/{stageId}/reunions/{reunionId}/supprimer")
     public String supprimerReunion(@PathVariable Long stageId,
                                    @PathVariable Long reunionId,
+                                   Principal principal,
                                    RedirectAttributes redirectAttributes) {
-        suiviStageService.supprimerReunion(reunionId);
-        redirectAttributes.addFlashAttribute("successMessage", "Réunion supprimée.");
+        verifierStageEncadre(stageId, principal);
+        trouverReunionDuStage(stageId, reunionId);
+        try {
+            suiviStageService.supprimerReunion(reunionId);
+            redirectAttributes.addFlashAttribute("successMessage", "Réunion supprimée.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + stageId;
     }
 
@@ -110,17 +136,29 @@ public class EnseignantDashboardController {
                                      @ModelAttribute Observation observation,
                                      Principal principal,
                                      RedirectAttributes redirectAttributes) {
-        suiviStageService.ajouterObservation(id, principal.getName(), observation);
-        redirectAttributes.addFlashAttribute("successMessage", "Observation ajoutée.");
+        verifierStageEncadre(id, principal);
+        try {
+            suiviStageService.ajouterObservation(id, principal.getName(), observation);
+            redirectAttributes.addFlashAttribute("successMessage", "Observation ajoutée.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + id;
     }
 
     @PostMapping("/stages/{stageId}/observations/{obsId}/supprimer")
     public String supprimerObservation(@PathVariable Long stageId,
                                        @PathVariable Long obsId,
+                                       Principal principal,
                                        RedirectAttributes redirectAttributes) {
-        suiviStageService.supprimerObservation(obsId);
-        redirectAttributes.addFlashAttribute("successMessage", "Observation supprimée.");
+        verifierStageEncadre(stageId, principal);
+        verifierObservationDuStage(stageId, obsId);
+        try {
+            suiviStageService.supprimerObservation(obsId);
+            redirectAttributes.addFlashAttribute("successMessage", "Observation supprimée.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + stageId;
     }
 
@@ -131,17 +169,57 @@ public class EnseignantDashboardController {
                                @RequestParam(required = false) String commentaire,
                                Principal principal,
                                RedirectAttributes redirectAttributes) {
-        suiviStageService.validerEtape(etapeId, principal.getName(), statut, commentaire);
-        redirectAttributes.addFlashAttribute("successMessage", "Étape mise à jour.");
+        verifierStageEncadre(stageId, principal);
+        try {
+            suiviStageService.validerEtape(etapeId, principal.getName(), statut, commentaire);
+            redirectAttributes.addFlashAttribute("successMessage", "Étape mise à jour.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + stageId;
     }
 
     @PostMapping("/stages/{id}/evaluation")
     public String enregistrerEvaluation(@PathVariable Long id,
                                         @ModelAttribute EvaluationStage evaluation,
+                                        Principal principal,
                                         RedirectAttributes redirectAttributes) {
-        suiviStageService.enregistrerEvaluation(id, evaluation);
-        redirectAttributes.addFlashAttribute("successMessage", "Évaluation enregistrée.");
+        verifierStageEncadre(id, principal);
+        try {
+            suiviStageService.enregistrerEvaluation(id, evaluation);
+            redirectAttributes.addFlashAttribute("successMessage", "Évaluation enregistrée.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/enseignant/stages/" + id;
+    }
+
+    private Stage verifierStageEncadre(Long stageId, Principal principal) {
+        Stage stage = stageService.trouverParId(stageId);
+        if (stage.getEnseignant() == null
+                || !stage.getEnseignant().getEmail().equalsIgnoreCase(principal.getName())) {
+            throw new UnauthorizedActionException("Vous n'êtes pas l'encadrant affecté à ce stage.");
+        }
+        return stage;
+    }
+
+    private ReunionSuivi trouverReunionDuStage(Long stageId, Long reunionId) {
+        List<ReunionSuivi> reunions = suiviStageService.listerReunions(stageId);
+        for (ReunionSuivi reunion : reunions) {
+            if (reunion.getId() != null && reunion.getId().equals(reunionId)) {
+                return reunion;
+            }
+        }
+        throw new ResourceNotFoundException("Réunion de suivi", reunionId);
+    }
+
+    private void verifierObservationDuStage(Long stageId, Long obsId) {
+        List<Observation> observations = suiviStageService.listerObservations(stageId);
+        for (Observation obs : observations) {
+            if (obs.getId() != null && obs.getId().equals(obsId)) {
+                return;
+            }
+        }
+        throw new ResourceNotFoundException("Observation", obsId);
     }
 }

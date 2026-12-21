@@ -1,0 +1,22 @@
+:root {
+    --iit-primary: #0d6efd;
+}
+
+body {
+    min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.login-card {
+    max-width: 440px;
+    width: 100%;
+    border-radius: 1rem;
+}
+
+.navbar-brand {
+    font-weight: 600;
+}
+
+.demo-chip {
+    cursor: pointer;
+}

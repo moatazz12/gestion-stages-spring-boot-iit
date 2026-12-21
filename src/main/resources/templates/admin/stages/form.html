@@ -11,6 +11,7 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h3 class="mb-3" th:text="#{admin.stages.form.title}">Formulaire Stage</h3>
+                <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
                 <form th:action="@{/admin/stages/sauvegarder}" th:object="${stage}" method="post">
                     <input type="hidden" th:field="*{id}">
                     <div class="row g-3">

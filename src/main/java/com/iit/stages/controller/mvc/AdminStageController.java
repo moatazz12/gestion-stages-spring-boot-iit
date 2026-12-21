@@ -1,5 +1,7 @@
 package com.iit.stages.controller.mvc;
 
+import com.iit.stages.exception.BusinessException;
+import com.iit.stages.exception.DuplicateResourceException;
 import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.StatutStage;
 import com.iit.stages.service.IEnseignantService;
@@ -86,21 +88,31 @@ public class AdminStageController {
                               @RequestParam(required = false) Long enseignantId,
                               Model model,
                               RedirectAttributes redirectAttributes) {
-        if (result.hasErrors()) {
-            chargerListes(model);
-            return "admin/stages/form";
+        if (etudiantId != null) {
+            stage.setEtudiant(etudiantService.trouverParId(etudiantId));
         }
-        stage.setEtudiant(etudiantService.trouverParId(etudiantId));
-        stage.setEntreprise(entrepriseService.trouverParId(entrepriseId));
+        if (entrepriseId != null) {
+            stage.setEntreprise(entrepriseService.trouverParId(entrepriseId));
+        }
         if (enseignantId != null) {
             stage.setEnseignant(enseignantService.trouverParId(enseignantId));
         } else {
             stage.setEnseignant(null);
         }
-        if (stage.getId() == null) {
-            stageService.creer(stage);
-        } else {
-            stageService.modifier(stage.getId(), stage);
+        if (result.hasErrors()) {
+            chargerListes(model);
+            return "admin/stages/form";
+        }
+        try {
+            if (stage.getId() == null) {
+                stageService.creer(stage);
+            } else {
+                stageService.modifier(stage.getId(), stage);
+            }
+        } catch (DuplicateResourceException | BusinessException ex) {
+            chargerListes(model);
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "admin/stages/form";
         }
         redirectAttributes.addFlashAttribute("successMessage", "Stage enregistré avec succès.");
         return "redirect:/admin/stages";
@@ -110,15 +122,23 @@ public class AdminStageController {
     public String affecterEnseignant(@PathVariable Long id,
                                      @RequestParam Long enseignantId,
                                      RedirectAttributes redirectAttributes) {
-        stageService.affecterEnseignant(id, enseignantId);
-        redirectAttributes.addFlashAttribute("successMessage", "Enseignant affecté avec succès.");
+        try {
+            stageService.affecterEnseignant(id, enseignantId);
+            redirectAttributes.addFlashAttribute("successMessage", "Enseignant affecté avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/stages";
     }
 
     @PostMapping("/{id}/supprimer")
     public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        stageService.supprimer(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Stage supprimé avec succès.");
+        try {
+            stageService.supprimer(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Stage supprimé avec succès.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/stages";
     }
 

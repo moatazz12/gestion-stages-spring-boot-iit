@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "Internship Management — IIT",
+    "subtitle": "Academic internship tracking platform (CSR Client)"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "etudiants": "Students",
+    "enseignants": "Supervisors",
+    "entreprises": "Host Companies",
+    "stages": "Internships",
+    "monStage": "My Internship",
+    "reunions": "Follow-up Meetings",
+    "observations": "Observations & Feedback",
+    "livrables": "Deliverables",
+    "statistiques": "Statistics",
+    "logout": "Logout"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign In",
+      "subtitle": "Access your workspace with your IIT credentials",
+      "submit": "Sign In",
+      "loading": "Signing in...",
+      "success": "Signed in successfully!",
+      "error": "Invalid email or password.",
+      "sessionExpired": "Your session has expired. Please sign in again."
+    },
+    "email": "Email address",
+    "emailPlaceholder": "example@iit.tn",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "demoAccounts": "Demo accounts"
+  },
+  "action": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search",
+    "assign": "Assign Supervisor",
+    "validate": "Validate Milestone",
+    "exportCsv": "Export CSV",
+    "exportPdf": "Download PDF"
+  },
+  "statut": {
+    "EN_ATTENTE": "Pending",
+    "EN_COURS": "In Progress",
+    "VALIDE": "Validated",
+    "TERMINE": "Completed",
+    "ANNULE": "Cancelled"
+  },
+  "etape": {
+    "A_FAIRE": "To Do",
+    "EN_COURS": "In Progress",
+    "SOUMISE": "Submitted",
+    "VALIDEE": "Approved",
+    "A_REVOIR": "Needs Revision"
+  },
+  "theme": {
+    "dark": "Dark mode",
+    "light": "Light mode"
+  },
+  "shell": {
+    "welcome": "Welcome",
+    "role": "Role",
+    "apiBaseUrl": "Backend API",
+    "readyMessage": "CSR shell ready: JWT authentication, FR/EN/AR (RTL) i18n and Light/Dark theme active.",
+    "nextStepHint": "Full Admin, Supervisor and Student views will be connected as soon as /api/v1/** endpoints are available."
+  }
+}

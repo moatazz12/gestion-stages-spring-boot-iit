@@ -11,6 +11,7 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h3 class="mb-3" th:text="#{admin.etudiants.form.title}">Formulaire Étudiant</h3>
+                <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
                 <form th:action="@{/admin/etudiants/sauvegarder}" th:object="${etudiant}" method="post">
                     <input type="hidden" th:field="*{id}">
                     <div class="row g-3">
@@ -50,6 +51,13 @@
                         <div class="col-md-6">
                             <label class="form-label" th:text="#{admin.col.promotion}">Promotion</label>
                             <input type="text" th:field="*{promotion}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" th:text="#{login.password}">Mot de passe</label>
+                            <input type="password" th:field="*{motDePasse}" class="form-control"
+                                   th:required="${etudiant.id == null}"
+                                   th:classappend="${#fields.hasErrors('motDePasse') && etudiant.id == null} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${etudiant.id == null}" th:errors="*{motDePasse}"></div>
                         </div>
                     </div>
                     <div class="mt-4 d-flex gap-2">
