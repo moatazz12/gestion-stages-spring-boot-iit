@@ -6,33 +6,81 @@
     <title th:text="#{login.title}">Connexion</title>
 </head>
 <body>
-<div layout:fragment="content" class="row justify-content-center">
-    <div class="col-md-5 col-lg-4">
-        <div class="card shadow-sm mt-4">
-            <div class="card-body">
-                <h3 class="card-title text-center mb-3" th:text="#{login.title}">Connexion</h3>
-
-                <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.error}">
-                    Identifiants invalides.
+<div layout:fragment="content" class="d-flex align-items-center justify-content-center py-3 py-lg-5">
+    <div class="ssr-login-card row g-0">
+        <!-- Panneau visuel académique Bleu Nuit & Or -->
+        <div class="col-lg-6 ssr-hero-panel p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <img th:src="@{/images/iit-logo-mark.jpg}" alt="IIT" class="ssr-brand-logo">
+                    <span class="badge rounded-pill ssr-role-badge">PORTAIL SSR &bull; THYMELEAF</span>
                 </div>
-                <div th:if="${param.logout}" class="alert alert-success" th:text="#{login.logout}">
-                    Déconnecté.
-                </div>
+                <h1 class="h3 fw-bold mb-2" th:text="#{app.title}">Gestion des Stages - IIT</h1>
+                <p class="text-white-50 small mb-4">
+                    Institut International de Technologie &bull; Suivi académique &amp; encadrement pédagogique
+                </p>
+            </div>
+            <img th:src="@{/images/iit-ssr-hero.jpg}" alt="Illustration stages académiques IIT" class="img-fluid">
+        </div>
 
-                <form th:action="@{/login}" method="post">
-                    <div class="mb-3">
-                        <label for="username" class="form-label" th:text="#{login.username}">Nom d'utilisateur</label>
-                        <input type="text" id="username" name="username" class="form-control" required autofocus>
+        <!-- Panneau formulaire de connexion -->
+        <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
+            <div class="mb-4">
+                <span class="text-uppercase small fw-semibold" style="color: var(--ssr-gold);">Espace sécurisé</span>
+                <h2 class="h4 fw-bold mt-1 mb-0" th:text="#{login.title}">Connexion</h2>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger d-flex align-items-center gap-2" th:text="#{login.error}">
+                Identifiants invalides.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success d-flex align-items-center gap-2" th:text="#{login.logout}">
+                Déconnecté.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label fw-medium" th:text="#{login.username}">Nom d'utilisateur</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input type="text" id="username" name="username" class="form-control"
+                               placeholder="exemple@iit.tn" required autofocus>
                     </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label" th:text="#{login.password}">Mot de passe</label>
-                        <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-medium" th:text="#{login.password}">Mot de passe</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" id="password" name="password" class="form-control"
+                               placeholder="••••••••" required>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100" th:text="#{login.submit}">Se connecter</button>
-                </form>
+                </div>
+                <button type="submit" class="btn ssr-btn-navy w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>
+                    <span th:text="#{login.submit}">Se connecter</span>
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <div class="small text-body-secondary">
+                <div class="fw-semibold mb-2"><i class="bi bi-lightning-charge text-warning me-1"></i>Accès rapide démo</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary ssr-demo-chip"
+                            onclick="fillDemo('admin@iit.tn','Admin123!')">Admin</button>
+                    <button type="button" class="btn btn-sm btn-outline-success ssr-demo-chip"
+                            onclick="fillDemo('mohamed.zayani@iit.tn','Enseignant123!')" th:text="#{admin.col.enseignant}">Encadrant</button>
+                    <button type="button" class="btn btn-sm btn-outline-info ssr-demo-chip"
+                            onclick="fillDemo('yassin.abida@iit.tn','Etudiant123!')" th:text="#{admin.col.etudiant}">Étudiant</button>
+                </div>
             </div>
         </div>
     </div>
+
+    <script>
+        function fillDemo(email, password) {
+            document.getElementById('username').value = email;
+            document.getElementById('password').value = password;
+        }
+    </script>
 </div>
 </body>
 </html>

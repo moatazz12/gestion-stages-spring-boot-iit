@@ -104,9 +104,9 @@ async function renderDashboard(api, container) {
             type: 'doughnut',
             data: {
                 labels: statutEntries.map(([k]) => t(`statut.${k}`)),
-                datasets: [{ data: statutEntries.map(([, v]) => v), backgroundColor: ['#6c757d', '#0d6efd', '#0dcaf0', '#198754', '#dc3545'] }]
+                datasets: [{ data: statutEntries.map(([, v]) => v), backgroundColor: ['#4f46e5', '#10b981', '#06b6d4', '#f59e0b', '#f43f5e'], borderWidth: 0 }]
             },
-            options: { responsive: true, maintainAspectRatio: false }
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         }));
 
         const entEntries = Object.entries(stats.stagesParEntreprise || {});
@@ -114,7 +114,7 @@ async function renderDashboard(api, container) {
             type: 'bar',
             data: {
                 labels: entEntries.map(([k]) => k),
-                datasets: [{ label: t('nav.stages'), data: entEntries.map(([, v]) => v), backgroundColor: '#0d6efd' }]
+                datasets: [{ label: t('nav.stages'), data: entEntries.map(([, v]) => v), backgroundColor: '#4f46e5', borderRadius: 6 }]
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         }));
@@ -124,7 +124,7 @@ async function renderDashboard(api, container) {
             type: 'bar',
             data: {
                 labels: filEntries.map(([k]) => k),
-                datasets: [{ label: t('nav.stages'), data: filEntries.map(([, v]) => v), backgroundColor: '#198754' }]
+                datasets: [{ label: t('nav.stages'), data: filEntries.map(([, v]) => v), backgroundColor: '#10b981', borderRadius: 6 }]
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         }));
