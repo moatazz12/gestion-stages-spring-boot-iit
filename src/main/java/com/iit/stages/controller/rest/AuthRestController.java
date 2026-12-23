@@ -2,7 +2,10 @@ package com.iit.stages.controller.rest;
 
 import com.iit.stages.dto.AuthRequestDTO;
 import com.iit.stages.dto.AuthResponseDTO;
+import com.iit.stages.dto.EtudiantRequestDTO;
 import com.iit.stages.dto.UserInfoDTO;
+import com.iit.stages.dto.mapper.UtilisateurMapper;
+import com.iit.stages.exception.BusinessException;
 import com.iit.stages.model.Enseignant;
 import com.iit.stages.model.Etudiant;
 import com.iit.stages.security.JwtUtil;
@@ -13,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -60,6 +64,28 @@ public class AuthRestController {
         UserInfoDTO userInfo = buildUserInfo(userDetails.getUsername(), extractRoles(userDetails));
 
         return ResponseEntity.ok(new AuthResponseDTO(token, jwtUtil.getExpirationMs(), userInfo));
+    }
+
+    @PostMapping("/register")
+    @Operation(summary = "Inscrire un nouvel étudiant (ROLE_ETUDIANT uniquement) et retourner un jeton JWT")
+    public ResponseEntity<AuthResponseDTO> register(@Valid @RequestBody EtudiantRequestDTO request) {
+        if (request.getMotDePasse() == null || request.getMotDePasse().isBlank()) {
+            throw new BusinessException("Le mot de passe est obligatoire (minimum 6 caractères)");
+        }
+
+        Etudiant etudiant = UtilisateurMapper.toEtudiantEntity(request);
+        etudiantService.creer(etudiant);
+
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getMotDePasse())
+        );
+
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String token = jwtUtil.generateToken(userDetails);
+        UserInfoDTO userInfo = buildUserInfo(userDetails.getUsername(), extractRoles(userDetails));
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new AuthResponseDTO(token, jwtUtil.getExpirationMs(), userInfo));
     }
 
     @GetMapping("/me")

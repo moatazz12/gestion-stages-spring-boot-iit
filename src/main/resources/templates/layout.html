@@ -24,30 +24,31 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <!-- Thème SSR institutionnel (Bleu Nuit & Or) -->
+    <!-- Thème institutionnel IIT (Bleu Royal & Or) -->
     <link th:href="@{/css/ssr-theme.css}" rel="stylesheet">
 </head>
 <body class="ssr-body">
 
 <nav class="navbar navbar-expand-lg navbar-dark ssr-navbar sticky-top">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" th:href="@{/}">
-            <img th:src="@{/images/iit-logo-mark.jpg}" alt="IIT" class="ssr-brand-logo">
-            <span th:text="#{app.title}">IIT Stages</span>
-            <span class="badge rounded-pill ssr-role-badge d-none d-sm-inline-block">SSR</span>
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" th:href="@{/}">
+            <span class="iit-logo-pill">
+                <img th:src="@{/images/iit-logo-officiel.png}" alt="Institut International de Technologie">
+            </span>
+            <span class="d-none d-md-inline fs-6" th:text="#{app.title}">Gestion des Stages - IIT</span>
         </a>
 
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ssrNavbar">
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="ssrNavbar">
+        <div class="collapse navbar-collapse" id="mainNavbar">
             <!-- Navigation contextuelle par rôle -->
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1" sec:authorize="isAuthenticated()">
                 <th:block sec:authorize="hasRole('ADMIN')">
                     <li class="nav-item">
                         <a class="nav-link ssr-nav-link" th:href="@{/admin/dashboard}">
-                            <i class="bi bi-speedometer2 me-1"></i><span th:text="#{nav.dashboard}">Dashboard</span>
+                            <i class="bi bi-speedometer2 me-1"></i><span th:text="#{nav.dashboard}">Tableau de bord</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -74,7 +75,7 @@
 
                 <li class="nav-item" sec:authorize="hasRole('ENSEIGNANT')">
                     <a class="nav-link ssr-nav-link" th:href="@{/enseignant/dashboard}">
-                        <i class="bi bi-speedometer2 me-1"></i><span th:text="#{nav.dashboard}">Dashboard</span>
+                        <i class="bi bi-speedometer2 me-1"></i><span th:text="#{nav.dashboard}">Tableau de bord</span>
                     </a>
                 </li>
 
@@ -86,7 +87,7 @@
             </ul>
 
             <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
-                <span class="ssr-user-pill d-none d-md-inline-flex align-items-center gap-1" sec:authorize="isAuthenticated()">
+                <span class="ssr-user-pill d-none d-lg-inline-flex align-items-center gap-1" sec:authorize="isAuthenticated()">
                     <i class="bi bi-person-circle"></i>
                     <span sec:authentication="name">user</span>
                 </span>
@@ -121,14 +122,14 @@
     </div>
 </nav>
 
-<main class="container my-4 flex-grow-1" layout:fragment="content">
+<main class="container my-2 my-lg-3 flex-grow-1" layout:fragment="content">
     <!-- Contenu spécifique à chaque page -->
 </main>
 
-<footer class="ssr-footer py-3 mt-auto">
+<footer class="ssr-footer py-2 mt-auto">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-body-secondary">
-        <span><i class="bi bi-mortarboard-fill text-warning me-1"></i><strong th:text="#{app.title}">Gestion des Stages - IIT</strong></span>
-        <span class="small">IIT — Groupe 1 &bull; Portail SSR Spring Boot &amp; Thymeleaf</span>
+        <span><i class="bi bi-mortarboard-fill text-warning me-1"></i><strong th:text="#{footer.copyright}">Institut International de Technologie (IIT) — Gestion des Stages</strong></span>
+        <span class="small" th:text="#{app.institution}">Institut International de Technologie</span>
     </div>
 </footer>
 
@@ -137,7 +138,7 @@
     const html = document.documentElement;
     const savedTheme = localStorage.getItem('theme') || 'light';
 
-    function applySsrTheme(theme) {
+    function applySiteTheme(theme) {
         html.setAttribute('data-bs-theme', theme);
         localStorage.setItem('theme', theme);
         const icon = document.getElementById('themeIcon');
@@ -148,10 +149,21 @@
 
     function toggleTheme() {
         const next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
-        applySsrTheme(next);
+        applySiteTheme(next);
     }
 
-    applySsrTheme(savedTheme);
+    function highlightActiveNav() {
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.ssr-nav-link').forEach((link) => {
+            const href = link.getAttribute('href');
+            if (href && (currentPath === href || currentPath.startsWith(href + '/'))) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    applySiteTheme(savedTheme);
+    highlightActiveNav();
 </script>
 </body>
 </html>
