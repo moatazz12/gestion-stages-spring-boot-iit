@@ -60,9 +60,21 @@ async function renderDashboard(api, container) {
     ];
 
     container.innerHTML = `
+        <div class="role-banner animate-in mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">${escapeHtml(t('nav.dashboard'))}</h2>
+                    <p class="banner-subtitle small mb-0">${escapeHtml(t('admin.dashboardSubtitle'))}</p>
+                </div>
+                <span class="role-banner-pill">
+                    <i class="bi bi-briefcase-fill me-1"></i>${escapeHtml(stats.totalStages)} ${escapeHtml(t('nav.stages'))}
+                </span>
+            </div>
+        </div>
+
         <div class="row g-3 mb-4">
-            ${kpis.map((k) => `
-                <div class="col-6 col-md-4 col-lg-2">
+            ${kpis.map((k, idx) => `
+                <div class="col-6 col-md-4 col-lg-2 animate-in delay-${Math.min(4, Math.floor(idx / 2) + 1)}">
                     <div class="card kpi-card border-0 shadow-sm h-100">
                         <div class="card-body d-flex flex-column justify-content-between">
                             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -76,7 +88,7 @@ async function renderDashboard(api, container) {
             `).join('')}
         </div>
 
-        <div class="row g-3">
+        <div class="row g-3 animate-in delay-3">
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('kpi.chartStatuts'))}</div>

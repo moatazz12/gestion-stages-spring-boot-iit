@@ -15,9 +15,10 @@ import {
 
 /**
  * Espace Étudiant stagiaire :
- * - Consultation de son stage actif (/api/v1/stages/mon-stage)
- * - Déclaration d'avancement, soumission d'étapes, dépôt/suppression de livrables,
- *   lecture des réunions, observations et évaluation finale.
+ * - Bannière synthétique du stage + barre de progression animée
+ * - Déclaration d'avancement intuitive (curseur + raccourcis 25/50/75/100% + aide)
+ * - Timeline visuelle des 5 étapes avec bouton « Soumettre pour validation » uniquement quand actionnable
+ * - Livrables, réunions, observations et évaluation finale
  */
 export async function renderEtudiantView(api, container) {
     container.innerHTML = `<div class="text-center py-5 text-body-secondary">${escapeHtml(t('common.loading'))}</div>`;
@@ -27,7 +28,14 @@ export async function renderEtudiantView(api, container) {
         stage = await api.get('/stages/mon-stage');
     } catch (err) {
         if (err.status === 404) {
-            container.innerHTML = `<div class="alert alert-info">${escapeHtml(t('student.noStage'))}</div>`;
+            container.innerHTML = `
+                <div class="card border-0 shadow-sm animate-in">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-mortarboard text-primary fs-1 mb-2 d-block"></i>
+                        <h2 class="h5 fw-bold mb-2">${escapeHtml(t('nav.monStage'))}</h2>
+                        <p class="text-body-secondary mb-0">${escapeHtml(t('student.noStage'))}</p>
+                    </div>
+                </div>`;
             return;
         }
         showToast(formatApiError(err), 'danger');
@@ -43,108 +51,160 @@ export async function renderEtudiantView(api, container) {
         api.get(`/stages/${stage.id}/evaluation`)
     ]);
 
+    const stepClass = (statut) => {
+        if (statut === 'VALIDEE') return 'step-validated';
+        if (statut === 'SOUMISE') return 'step-submitted';
+        if (statut === 'A_REVOIR') return 'step-rework';
+        if (statut === 'EN_COURS') return 'step-active';
+        return '';
+    };
+
+    const rowClass = (statut) => {
+        if (statut === 'VALIDEE') return 'is-validated';
+        if (statut === 'SOUMISE') return 'is-submitted';
+        if (statut === 'A_REVOIR') return 'is-rework';
+        return '';
+    };
+
+    const stepCircleContent = (et) => {
+        if (et.statut === 'VALIDEE') return '<i class="bi bi-check-lg"></i>';
+        if (et.statut === 'SOUMISE') return '<i class="bi bi-hourglass-split"></i>';
+        if (et.statut === 'A_REVOIR') return '<i class="bi bi-arrow-repeat"></i>';
+        return escapeHtml(et.ordre);
+    };
+
+    const stepActionHtml = (et) => {
+        if (et.statut === 'A_FAIRE' || et.statut === 'EN_COURS' || et.statut === 'A_REVOIR') {
+            return `<button class="btn btn-sm btn-portal-primary btn-submit-step" data-id="${et.id}">
+                        <i class="bi bi-send me-1"></i>${escapeHtml(t('student.submitForValidation'))}
+                    </button>`;
+        }
+        if (et.statut === 'SOUMISE') {
+            return `<span class="badge rounded-pill bg-amber-soft px-3 py-2">
+                        <i class="bi bi-hourglass-split me-1"></i>${escapeHtml(t('student.pendingReview'))}
+                    </span>`;
+        }
+        return `<span class="badge rounded-pill bg-emerald-soft px-3 py-2">
+                    <i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(t('student.stepValidated'))}
+                </span>`;
+    };
+
     container.innerHTML = `
-        <!-- Fiche synthétique du stage + Déclaration d'avancement -->
-        <div class="row g-4 mb-4">
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h2 class="h5 mb-0">${escapeHtml(stage.titre)}</h2>
-                            ${renderStatusBadge(stage.statut)}
-                        </div>
-                        <p class="text-body-secondary small mb-3">${escapeHtml(stage.description || '')}</p>
-                        <div class="row g-2 small mb-3">
-                            <div class="col-md-6"><strong>${escapeHtml(t('field.entreprise'))} :</strong> ${escapeHtml(stage.entrepriseNom || '-')}</div>
-                            <div class="col-md-6"><strong>${escapeHtml(t('field.enseignant'))} :</strong> ${escapeHtml(stage.enseignantNomComplet || t('common.unassigned'))}</div>
-                            <div class="col-md-6"><strong>${escapeHtml(t('field.technologies'))} :</strong> ${escapeHtml(stage.technologies || '-')}</div>
-                            <div class="col-md-6"><strong>${escapeHtml(t('field.date'))} :</strong> ${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}</div>
-                        </div>
-                        <label class="form-label small fw-semibold">${escapeHtml(t('field.avancement'))} : ${stage.pourcentageAvancement}%</label>
-                        <div class="progress mb-2">
-                            <div class="progress-bar bg-success" style="width:${stage.pourcentageAvancement}%">${stage.pourcentageAvancement}%</div>
-                        </div>
-                        ${stage.derniereDeclarationAvancement
-                            ? `<small class="text-body-secondary"><strong>${escapeHtml(t('student.lastDeclaration'))} :</strong> ${escapeHtml(stage.derniereDeclarationAvancement)}</small>`
-                            : ''}
+        <!-- 1. Bannière synthétique du stage -->
+        <div class="role-banner animate-in mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 position-relative">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="role-banner-pill">${escapeHtml(t('nav.monStage'))}</span>
+                        ${renderStatusBadge(stage.statut)}
+                    </div>
+                    <h2 class="h4 fw-bold mb-1">${escapeHtml(stage.titre)}</h2>
+                    <p class="banner-subtitle small mb-2">${escapeHtml(stage.description || '')}</p>
+                    <div class="banner-subtitle small d-flex flex-wrap gap-3">
+                        <span><i class="bi bi-building me-1"></i><strong>${escapeHtml(t('field.entreprise'))} :</strong> ${escapeHtml(stage.entrepriseNom || '-')}</span>
+                        <span><i class="bi bi-person-badge me-1"></i><strong>${escapeHtml(t('field.enseignant'))} :</strong> ${escapeHtml(stage.enseignantNomComplet || t('common.unassigned'))}</span>
+                        <span><i class="bi bi-calendar3 me-1"></i>${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}</span>
                     </div>
                 </div>
+                <span class="role-banner-pill fs-6">${stage.pourcentageAvancement}%</span>
             </div>
-
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('student.declareProgress'))}</div>
-                    <div class="card-body">
-                        <form id="avancement-form" class="row g-3">
-                            <div class="col-12">
-                                <label class="form-label small">${escapeHtml(t('field.avancement'))} (<span id="av-val">${stage.pourcentageAvancement}</span>%)</label>
-                                <input type="range" min="0" max="100" step="5" name="pourcentage" id="av-range"
-                                       class="form-range" value="${stage.pourcentageAvancement}">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small">${escapeHtml(t('field.commentaire'))}</label>
-                                <textarea name="commentaire" class="form-control form-control-sm" rows="2">${escapeHtml(stage.derniereDeclarationAvancement || '')}</textarea>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-sm btn-primary w-100">${escapeHtml(t('action.save'))}</button>
-                            </div>
-                        </form>
-                    </div>
+            <div class="mt-3 position-relative">
+                <div class="progress portal-progress-lg bg-white bg-opacity-25">
+                    <div class="progress-bar bg-success fw-bold" style="width:${stage.pourcentageAvancement}%">${stage.pourcentageAvancement}%</div>
                 </div>
             </div>
         </div>
 
-        <!-- Étapes de progression -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.etapes'))}</div>
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>${escapeHtml(t('field.titre'))}</th>
-                            <th>${escapeHtml(t('field.echeance'))}</th>
-                            <th>${escapeHtml(t('field.statut'))}</th>
-                            <th>${escapeHtml(t('field.commentaire'))}</th>
-                            <th class="text-end">${escapeHtml(t('common.actions'))}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${(etapes || []).map((et) => `
-                            <tr>
-                                <td>${et.ordre}</td>
-                                <td class="fw-semibold">${escapeHtml(et.titre)}</td>
-                                <td>${formatDate(et.dateEcheance)}</td>
-                                <td>${renderStepBadge(et.statut)}</td>
-                                <td class="small">${escapeHtml(et.commentaireValidation || '-')}</td>
-                                <td class="text-end">
-                                    ${et.statut !== 'VALIDEE'
-                                        ? `<button class="btn btn-sm btn-outline-primary btn-submit-step" data-id="${et.id}">${escapeHtml(t('action.submitStep'))}</button>`
-                                        : '<i class="bi bi-check-circle-fill text-success"></i>'}
-                                </td>
-                            </tr>
+        <!-- 2. Déclaration d'avancement intuitive -->
+        <div class="card border-0 shadow-sm mb-4 animate-in delay-1">
+            <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">
+                    <i class="bi bi-sliders text-primary me-2"></i>${escapeHtml(t('student.declareProgress'))}
+                </span>
+                <span id="av-badge" class="badge rounded-pill text-bg-primary fs-6 px-3 py-1">${stage.pourcentageAvancement}%</span>
+            </div>
+            <div class="card-body pt-1">
+                <p class="small text-body-secondary mb-3">${escapeHtml(t('student.progressHelp'))}</p>
+                <form id="avancement-form" class="row g-3 align-items-end">
+                    <div class="col-lg-5">
+                        <input type="range" min="0" max="100" step="5" name="pourcentage" id="av-range"
+                               class="form-range mb-2" value="${stage.pourcentageAvancement}">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="preset-pill" data-pct="25">25%</button>
+                            <button type="button" class="preset-pill" data-pct="50">50%</button>
+                            <button type="button" class="preset-pill" data-pct="75">75%</button>
+                            <button type="button" class="preset-pill" data-pct="100">100%</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <label class="form-label small fw-semibold mb-1">${escapeHtml(t('field.commentaire'))}</label>
+                        <input type="text" name="commentaire" class="form-control form-control-sm"
+                               value="${escapeHtml(stage.derniereDeclarationAvancement || '')}"
+                               placeholder="${escapeHtml(t('student.lastDeclaration'))}">
+                    </div>
+                    <div class="col-lg-2">
+                        <button type="submit" class="btn btn-sm btn-portal-primary w-100 py-2">${escapeHtml(t('action.save'))}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. Timeline visuelle des 5 étapes + Actions sans ambiguïté -->
+        <div class="card border-0 shadow-sm mb-4 animate-in delay-2">
+            <div class="card-header bg-transparent border-0 pt-3">
+                <div class="fw-semibold">
+                    <i class="bi bi-diagram-2-fill text-success me-2"></i>${escapeHtml(t('nav.etapes'))}
+                </div>
+                <p class="small text-body-secondary mb-0 mt-1">${escapeHtml(t('student.stepsHelp'))}</p>
+            </div>
+            <div class="card-body pt-2">
+                ${(etapes || []).length > 0 ? `
+                    <div class="step-timeline mb-3">
+                        ${etapes.map((et) => `
+                            <div class="step-node ${stepClass(et.statut)}">
+                                <div class="step-circle">${stepCircleContent(et)}</div>
+                                <div class="step-node-label">${escapeHtml(et.titre)}</div>
+                            </div>
                         `).join('')}
-                    </tbody>
-                </table>
+                    </div>
+                ` : ''}
+
+                ${(etapes || []).map((et) => `
+                    <div class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2 ${rowClass(et.statut)}">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <strong>${et.ordre}. ${escapeHtml(et.titre)}</strong>
+                                ${renderStepBadge(et.statut)}
+                            </div>
+                            <div class="small text-body-secondary mt-1">
+                                <i class="bi bi-calendar-event me-1"></i>${escapeHtml(t('field.echeance'))} : ${formatDate(et.dateEcheance)}
+                                ${et.commentaireValidation ? `<span class="ms-2">• ${escapeHtml(et.commentaireValidation)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div>${stepActionHtml(et)}</div>
+                    </div>
+                `).join('')}
             </div>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 animate-in delay-3">
             <!-- Livrables -->
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold">${escapeHtml(t('nav.livrables'))}</span>
-                        <button id="btn-add-livrable" class="btn btn-sm btn-primary">${escapeHtml(t('action.add'))}</button>
+                    <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold"><i class="bi bi-folder2-open text-primary me-2"></i>${escapeHtml(t('nav.livrables'))}</span>
+                        <button id="btn-add-livrable" class="btn btn-sm btn-portal-primary">
+                            <i class="bi bi-plus-lg me-1"></i>${escapeHtml(t('action.add'))}
+                        </button>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body pt-2">
                         ${!livrables || livrables.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
                             : livrables.map((l) => `
-                                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center gap-2">
+                                <div class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
                                     <div>
-                                        <div class="fw-semibold small">${escapeHtml(l.titre)} <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span></div>
-                                        <a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small">${escapeHtml(l.urlLien)}</a>
+                                        <div class="fw-semibold small">${escapeHtml(l.titre)} <span class="badge text-bg-light border text-body ms-1">${escapeHtml(t(`livrableType.${l.type}`))}</span></div>
+                                        <a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small text-break">${escapeHtml(l.urlLien)}</a>
                                     </div>
                                     <button class="btn btn-sm btn-outline-danger btn-del-livrable" data-id="${l.id}"><i class="bi bi-trash"></i></button>
                                 </div>
@@ -156,28 +216,32 @@ export async function renderEtudiantView(api, container) {
             <!-- Observations & Réunions & Évaluation -->
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.observations'))}</div>
-                    <div class="card-body">
+                    <div class="card-header bg-transparent border-0 pt-3 fw-semibold">
+                        <i class="bi bi-chat-left-text-fill text-info me-2"></i>${escapeHtml(t('nav.observations'))}
+                    </div>
+                    <div class="card-body pt-2">
                         ${!observations || observations.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
                             : observations.map((o) => `
-                                <div class="border rounded p-2 mb-2 ${o.importante ? 'border-warning' : ''}">
+                                <div class="milestone-row mb-2 ${o.importante ? 'is-submitted' : ''}">
                                     <small class="text-body-secondary">${escapeHtml(o.auteurNomComplet || '')} • ${formatDateTime(o.dateCreation)}</small>
                                     <div class="small fw-semibold">${escapeHtml(o.contenu)}</div>
-                                    ${o.recommandation ? `<div class="small text-primary">${escapeHtml(o.recommandation)}</div>` : ''}
+                                    ${o.recommandation ? `<div class="small text-primary mt-1">${escapeHtml(o.recommandation)}</div>` : ''}
                                 </div>
                             `).join('')}
                     </div>
                 </div>
 
                 <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.reunions'))}</div>
-                    <div class="card-body">
+                    <div class="card-header bg-transparent border-0 pt-3 fw-semibold">
+                        <i class="bi bi-calendar-event-fill text-warning me-2"></i>${escapeHtml(t('nav.reunions'))}
+                    </div>
+                    <div class="card-body pt-2">
                         ${!reunions || reunions.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
                             : reunions.map((r) => `
-                                <div class="border rounded p-2 mb-2">
-                                    <div class="d-flex justify-content-between">
+                                <div class="milestone-row mb-2">
+                                    <div class="d-flex justify-content-between align-items-center">
                                         <strong class="small">${escapeHtml(r.sujet)}</strong>
                                         ${renderMeetingBadge(r.statut)}
                                     </div>
@@ -188,11 +252,13 @@ export async function renderEtudiantView(api, container) {
                 </div>
 
                 <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.evaluation'))}</div>
-                    <div class="card-body">
+                    <div class="card-header bg-transparent border-0 pt-3 fw-semibold">
+                        <i class="bi bi-award-fill text-success me-2"></i>${escapeHtml(t('nav.evaluation'))}
+                    </div>
+                    <div class="card-body pt-2">
                         ${!evaluation
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('student.noEvaluation'))}</p>`
-                            : `<div class="fs-5 fw-bold text-success mb-1">${evaluation.noteEncadrant} / 20</div>
+                            : `<div class="fs-4 fw-bold text-success mb-1">${evaluation.noteEncadrant} / 20</div>
                                <div class="small mb-1">${escapeHtml(evaluation.appreciationFinale || '')}</div>
                                <small class="text-body-secondary">${escapeHtml(t('field.dateSoutenance'))} : ${formatDate(evaluation.dateSoutenance)}</small>`}
                     </div>
@@ -202,8 +268,19 @@ export async function renderEtudiantView(api, container) {
     `;
 
     const range = document.getElementById('av-range');
-    const avVal = document.getElementById('av-val');
-    range.addEventListener('input', () => { avVal.textContent = range.value; });
+    const avBadge = document.getElementById('av-badge');
+    const syncPct = (val) => {
+        range.value = val;
+        avBadge.textContent = `${val}%`;
+        container.querySelectorAll('.preset-pill').forEach((pill) => {
+            pill.classList.toggle('active', Number(pill.dataset.pct) === Number(val));
+        });
+    };
+    range.addEventListener('input', () => syncPct(range.value));
+    container.querySelectorAll('.preset-pill').forEach((pill) => {
+        pill.addEventListener('click', () => syncPct(pill.dataset.pct));
+    });
+    syncPct(range.value);
 
     document.getElementById('avancement-form').addEventListener('submit', async (ev) => {
         ev.preventDefault();
@@ -222,11 +299,13 @@ export async function renderEtudiantView(api, container) {
 
     container.querySelectorAll('.btn-submit-step').forEach((btn) => {
         btn.addEventListener('click', async () => {
+            btn.disabled = true;
             try {
                 await api.patch(`/etapes/${btn.dataset.id}/soumettre`, {});
                 showToast(t('action.updated'), 'success');
                 renderEtudiantView(api, container);
             } catch (err) {
+                btn.disabled = false;
                 showToast(formatApiError(err), 'danger');
             }
         });
@@ -260,7 +339,7 @@ export async function renderEtudiantView(api, container) {
                 </div>
                 <div class="col-12 d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
-                    <button type="submit" class="btn btn-primary">${escapeHtml(t('action.save'))}</button>
+                    <button type="submit" class="btn btn-portal-primary">${escapeHtml(t('action.save'))}</button>
                 </div>
             </form>
         `);

@@ -198,11 +198,23 @@
     "noStage": "Aucun stage ne vous est encore affecté.",
     "declareProgress": "Déclarer mon avancement",
     "lastDeclaration": "Dernière déclaration",
-    "noEvaluation": "Évaluation finale non encore saisie par l'encadrant."
+    "noEvaluation": "Évaluation finale non encore saisie par l'encadrant.",
+    "progressHelp": "Déplacez le curseur selon votre progression globale et résumez brièvement vos avancées pour votre encadrant.",
+    "stepsHelp": "Soumettez chaque étape terminée afin que votre encadrant puisse la consulter et la valider.",
+    "submitForValidation": "Soumettre pour validation",
+    "pendingReview": "En attente de validation",
+    "stepValidated": "Validée"
   },
   "teacher": {
     "upcomingMeetings": "Prochaines réunions planifiées",
     "noUpcomingMeetings": "Aucune réunion planifiée à venir.",
-    "noAssignedStages": "Aucun étudiant ne vous est actuellement affecté."
+    "noAssignedStages": "Aucun étudiant ne vous est actuellement affecté.",
+    "dashboardSubtitle": "Suivez l'avancement de vos stagiaires, validez leurs étapes et planifiez vos réunions.",
+    "kpiInterns": "Stagiaires encadrés",
+    "kpiAvgProgress": "Progression moyenne",
+    "kpiUpcoming": "Réunions à venir"
+  },
+  "admin": {
+    "dashboardSubtitle": "Vue d'ensemble des étudiants, encadrants, entreprises partenaires et stages en cours."
   }
 }

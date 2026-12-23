@@ -322,3 +322,237 @@ html[dir="rtl"] .navbar-brand {
         max-height: 150px;
     }
 }
+
+/* ============================================================================
+   Animations fluides, bannières de rôle, timeline des étapes & raccourcis %
+   Identité Indigo (#4F46E5) & Émeraude (#10B981)
+   ============================================================================ */
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-in {
+    animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-1 { animation-delay: 0.05s; }
+.delay-2 { animation-delay: 0.1s; }
+.delay-3 { animation-delay: 0.15s; }
+.delay-4 { animation-delay: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-in {
+        animation: none;
+    }
+}
+
+.role-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #065f46 100%);
+    color: #ffffff;
+    border-radius: 1.2rem;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 12px 28px rgba(49, 46, 129, 0.22);
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid #10b981;
+}
+
+.role-banner::before {
+    content: "";
+    position: absolute;
+    inset-inline-end: -40px;
+    top: -40px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.role-banner .banner-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.role-banner-pill {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 0.3rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* Timeline horizontale visuelle des 5 étapes */
+.step-timeline {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem 0.25rem 0.75rem;
+}
+
+.step-node {
+    flex: 1 1 0;
+    min-width: 110px;
+    text-align: center;
+    position: relative;
+}
+
+.step-node:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    inset-inline-start: calc(50% + 22px);
+    inset-inline-end: calc(-50% + 22px);
+    height: 3px;
+    background: var(--portal-border);
+    z-index: 0;
+}
+
+.step-node.step-validated:not(:last-child)::after {
+    background: #10b981;
+}
+
+.step-node.step-submitted:not(:last-child)::after {
+    background: #f59e0b;
+}
+
+.step-circle {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 0.45rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: var(--portal-bg);
+    color: var(--bs-secondary-color);
+    border: 2px solid var(--portal-border);
+    position: relative;
+    z-index: 1;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-node.step-validated .step-circle {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.step-node.step-submitted .step-circle {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+.step-node.step-rework .step-circle {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.step-node.step-active .step-circle {
+    background: var(--portal-indigo-bright);
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.32);
+}
+
+.step-node-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+/* Boutons rapides 25% / 50% / 75% / 100% */
+.preset-pill {
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.78rem;
+    border: 1px solid var(--portal-border);
+    background: var(--portal-surface);
+    color: var(--portal-indigo-bright);
+    transition: all 0.15s ease;
+}
+
+[data-bs-theme="dark"] .preset-pill {
+    color: #a5b4fc;
+}
+
+.preset-pill:hover,
+.preset-pill.active {
+    background: linear-gradient(135deg, var(--portal-indigo-bright), var(--portal-emerald));
+    border-color: transparent;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.milestone-row {
+    border-radius: 0.85rem;
+    border: 1px solid var(--portal-border);
+    padding: 0.9rem 1rem;
+    background: var(--portal-surface);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.milestone-row:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.09);
+}
+
+.milestone-row.is-validated {
+    border-inline-start: 4px solid #10b981;
+}
+
+.milestone-row.is-submitted {
+    border-inline-start: 4px solid #f59e0b;
+}
+
+.milestone-row.is-rework {
+    border-inline-start: 4px solid #ef4444;
+}
+
+.portal-progress-lg {
+    height: 1.15rem;
+    border-radius: 999px;
+}
+
+.portal-progress-bar {
+    background: linear-gradient(90deg, var(--portal-indigo-bright), var(--portal-emerald));
+    transition: width 0.5s ease;
+}
+
+.bg-amber-soft {
+    background: rgba(245, 158, 11, 0.16);
+    color: #92400e;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+[data-bs-theme="dark"] .bg-amber-soft {
+    color: #fde68a;
+}
+
+.bg-emerald-soft {
+    background: rgba(16, 185, 129, 0.16);
+    color: #065f46;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+[data-bs-theme="dark"] .bg-emerald-soft {
+    color: #6ee7b7;
+}
