@@ -15,12 +15,27 @@ const workspaceContent = document.getElementById('workspace-content');
 const navUserPill = document.getElementById('nav-user-pill');
 const logoutBtn = document.getElementById('logout-btn');
 const loginForm = document.getElementById('login-form');
+const registerForm = document.getElementById('register-form');
+const loginPanel = document.getElementById('login-panel');
+const registerPanel = document.getElementById('register-panel');
+const authTabLogin = document.getElementById('auth-tab-login');
+const authTabRegister = document.getElementById('auth-tab-register');
+const goToRegisterBtn = document.getElementById('go-to-register-btn');
+const goToLoginBtn = document.getElementById('go-to-login-btn');
 const emailInput = document.getElementById('email-input');
 const passwordInput = document.getElementById('password-input');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const themeIcon = document.getElementById('theme-icon');
 
 let activeTab = null;
+
+function switchAuthMode(mode) {
+    const isRegister = mode === 'register';
+    loginPanel.classList.toggle('d-none', isRegister);
+    registerPanel.classList.toggle('d-none', !isRegister);
+    authTabLogin.classList.toggle('active', !isRegister);
+    authTabRegister.classList.toggle('active', isRegister);
+}
 
 function getUserRole(user) {
     const roles = Array.isArray(user?.roles) ? user.roles : [];
@@ -111,6 +126,7 @@ async function renderApp() {
         logoutBtn.classList.add('d-none');
         navUserPill.classList.add('d-none');
         workspaceContent.innerHTML = '';
+        switchAuthMode('login');
     }
 }
 
@@ -141,12 +157,10 @@ async function init() {
         updateThemeIcon(nextTheme);
     });
 
-    document.querySelectorAll('.demo-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-            emailInput.value = chip.dataset.email;
-            passwordInput.value = chip.dataset.pass;
-        });
-    });
+    authTabLogin.addEventListener('click', () => switchAuthMode('login'));
+    authTabRegister.addEventListener('click', () => switchAuthMode('register'));
+    goToRegisterBtn.addEventListener('click', () => switchAuthMode('register'));
+    goToLoginBtn.addEventListener('click', () => switchAuthMode('login'));
 
     logoutBtn.addEventListener('click', () => {
         api.logout();
@@ -161,6 +175,29 @@ async function init() {
             await renderApp();
         } catch (err) {
             showToast(formatApiError(err) || t('auth.login.error'), 'danger');
+        }
+    });
+
+    registerForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+            nom: document.getElementById('reg-nom').value.trim(),
+            prenom: document.getElementById('reg-prenom').value.trim(),
+            email: document.getElementById('reg-email').value.trim(),
+            motDePasse: document.getElementById('reg-password').value,
+            numeroCarte: document.getElementById('reg-carte').value.trim(),
+            filiere: document.getElementById('reg-filiere').value.trim(),
+            niveau: document.getElementById('reg-niveau').value.trim(),
+            promotion: document.getElementById('reg-promotion').value.trim(),
+            telephone: document.getElementById('reg-telephone').value.trim()
+        };
+        try {
+            await api.register(payload);
+            registerForm.reset();
+            showToast(t('auth.register.success'), 'success');
+            await renderApp();
+        } catch (err) {
+            showToast(formatApiError(err), 'danger');
         }
     });
 

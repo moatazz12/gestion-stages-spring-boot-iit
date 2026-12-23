@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "Internship Management — IIT",
-    "subtitle": "Academic internship tracking platform (CSR Client)"
+    "subtitle": "University platform for internship tracking and supervision",
+    "institution": "International Institute of Technology",
+    "footerRight": "International Institute of Technology — Internship Portal"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -20,6 +22,9 @@
     "logout": "Logout"
   },
   "auth": {
+    "secureSpace": "University workspace",
+    "tabLogin": "Sign In",
+    "tabRegister": "Student Sign Up",
     "login": {
       "title": "Sign In",
       "subtitle": "Access your workspace with your IIT credentials",
@@ -29,14 +34,21 @@
       "error": "Invalid email or password.",
       "sessionExpired": "Your session has expired. Please sign in again."
     },
+    "register": {
+      "title": "Student Sign Up",
+      "subtitle": "Create your account to track your academic internship",
+      "submit": "Create my account",
+      "success": "Student account created successfully! Welcome.",
+      "passwordHint": "Minimum 6 characters"
+    },
     "email": "Email address",
     "emailPlaceholder": "example@iit.tn",
     "password": "Password",
     "passwordPlaceholder": "Your password",
-    "demoAccounts": "Demo accounts",
-    "demoAdmin": "Admin",
-    "demoEnseignant": "Supervisor",
-    "demoEtudiant": "Student"
+    "noAccount": "New to the platform?",
+    "createAccount": "Create a student account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in"
   },
   "action": {
     "add": "Add",
@@ -180,7 +192,7 @@
     "newObservation": "New observation",
     "newLivrable": "Submit deliverable",
     "validateStep": "Validate / Request revision",
-    "xmlPreview": "XML Preview (Accept: application/xml negotiation)"
+    "xmlPreview": "XML Preview"
   },
   "student": {
     "noStage": "No internship has been assigned to you yet.",

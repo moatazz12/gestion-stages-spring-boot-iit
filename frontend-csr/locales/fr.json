@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "Gestion des Stages — IIT",
-    "subtitle": "Plateforme de suivi académique des stages (Client CSR)"
+    "subtitle": "Plateforme universitaire de suivi et d'encadrement des stages",
+    "institution": "Institut International de Technologie",
+    "footerRight": "Institut International de Technologie — Gestion des Stages"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -20,6 +22,9 @@
     "logout": "Déconnexion"
   },
   "auth": {
+    "secureSpace": "Espace universitaire",
+    "tabLogin": "Connexion",
+    "tabRegister": "Inscription étudiant",
     "login": {
       "title": "Connexion",
       "subtitle": "Accédez à votre espace avec vos identifiants IIT",
@@ -29,14 +34,21 @@
       "error": "Email ou mot de passe incorrect.",
       "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
     },
+    "register": {
+      "title": "Inscription étudiant",
+      "subtitle": "Créez votre compte pour suivre votre stage académique",
+      "submit": "Créer mon compte",
+      "success": "Compte étudiant créé avec succès ! Bienvenue.",
+      "passwordHint": "Minimum 6 caractères"
+    },
     "email": "Adresse e-mail",
     "emailPlaceholder": "exemple@iit.tn",
     "password": "Mot de passe",
     "passwordPlaceholder": "Votre mot de passe",
-    "demoAccounts": "Comptes de démonstration",
-    "demoAdmin": "Admin",
-    "demoEnseignant": "Enseignant",
-    "demoEtudiant": "Étudiant"
+    "noAccount": "Nouveau sur la plateforme ?",
+    "createAccount": "Créer un compte étudiant",
+    "haveAccount": "Déjà inscrit ?",
+    "signInLink": "Se connecter"
   },
   "action": {
     "add": "Ajouter",
@@ -180,7 +192,7 @@
     "newObservation": "Nouvelle observation",
     "newLivrable": "Déposer un livrable",
     "validateStep": "Valider / Renvoyer l'étape",
-    "xmlPreview": "Aperçu XML (Négociation Accept: application/xml)"
+    "xmlPreview": "Aperçu XML"
   },
   "student": {
     "noStage": "Aucun stage ne vous est encore affecté.",

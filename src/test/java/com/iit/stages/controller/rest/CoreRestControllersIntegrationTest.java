@@ -368,4 +368,34 @@ class CoreRestControllersIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.fieldErrors.titre", notNullValue()));
     }
+
+    @Test
+    void publicStudentRegisterReturns201WithJwtAndRejectsDuplicateEmail() throws Exception {
+        EtudiantRequestDTO inscription = new EtudiantRequestDTO();
+        inscription.setNom("Ben Ali");
+        inscription.setPrenom("Salma");
+        inscription.setEmail("salma.signup@iit.tn");
+        inscription.setMotDePasse("Signup123!");
+        inscription.setTelephone("55112233");
+        inscription.setNumeroCarte("ETU-SIGNUP-01");
+        inscription.setFiliere("Génie Logiciel");
+        inscription.setNiveau("3ème année");
+        inscription.setPromotion("2026-2027");
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inscription)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token", notNullValue()))
+                .andExpect(jsonPath("$.type").value("Bearer"))
+                .andExpect(jsonPath("$.user.email").value("salma.signup@iit.tn"))
+                .andExpect(jsonPath("$.user.roles", hasSize(1)))
+                .andExpect(jsonPath("$.user.roles[0]").value("ROLE_ETUDIANT"));
+
+        // Même email : 409 Conflict
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inscription)))
+                .andExpect(status().isConflict());
+    }
 }

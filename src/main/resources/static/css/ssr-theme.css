@@ -1,27 +1,27 @@
 /* ============================================================================
-   Portail SSR Thymeleaf (Melek Rekik) — Identité « Académique Bleu Nuit & Or »
-   Palette distincte de l'application CSR (Indigo & Émeraude).
+   Portail Institutionnel IIT — Identité « Bleu Royal & Or IIT »
    Support complet Clair/Sombre ([data-bs-theme="dark"]) et RTL ([dir="rtl"]).
    ============================================================================ */
 
 :root {
-    --ssr-navy: #0f2942;
-    --ssr-navy-dark: #091a2b;
-    --ssr-royal: #1d4ed8;
-    --ssr-gold: #d97706;
-    --ssr-gold-soft: #fef3c7;
-    --ssr-bg: #f4f6fa;
+    --ssr-navy: #0b3b82;
+    --ssr-navy-dark: #07285a;
+    --ssr-royal: #1a56b0;
+    --ssr-gold: #d99b00;
+    --ssr-gold-bright: #f5b800;
+    --ssr-gold-soft: #fef6d8;
+    --ssr-bg: #f3f6fb;
     --ssr-surface: #ffffff;
-    --ssr-border: rgba(15, 41, 66, 0.08);
-    --ssr-shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
-    --ssr-shadow-hover: 0 14px 36px rgba(15, 41, 66, 0.14);
+    --ssr-border: rgba(11, 59, 130, 0.1);
+    --ssr-shadow: 0 10px 28px rgba(7, 40, 90, 0.08);
+    --ssr-shadow-hover: 0 14px 36px rgba(7, 40, 90, 0.14);
 }
 
 [data-bs-theme="dark"] {
-    --ssr-bg: #0b1420;
-    --ssr-surface: #111f30;
+    --ssr-bg: #0a1322;
+    --ssr-surface: #111e33;
     --ssr-border: rgba(148, 163, 184, 0.16);
-    --ssr-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --ssr-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
     --ssr-shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 
@@ -38,91 +38,140 @@ html[dir="rtl"] body.ssr-body {
     font-family: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
-/* Navbar institutionnelle Bleu Nuit */
+/* Navbar institutionnelle Bleu Royal IIT */
 .ssr-navbar {
-    background: linear-gradient(135deg, var(--ssr-navy-dark) 0%, var(--ssr-navy) 65%, #163a5f 100%);
-    border-bottom: 3px solid var(--ssr-gold);
-    box-shadow: 0 4px 20px rgba(9, 26, 43, 0.22);
+    background: linear-gradient(135deg, var(--ssr-navy-dark) 0%, var(--ssr-navy) 65%, #124899 100%);
+    border-bottom: 3px solid var(--ssr-gold-bright);
+    box-shadow: 0 4px 18px rgba(7, 40, 90, 0.22);
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
 }
 
-.ssr-brand-logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 0.5rem;
-    object-fit: cover;
+/* Conteneur blanc net pour le logo officiel IIT (Clair & Sombre) */
+.iit-logo-pill {
     background: #ffffff;
-    padding: 2px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    line-height: 0;
+}
+
+.iit-logo-pill img {
+    height: 36px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.iit-logo-pill-lg {
+    padding: 7px 14px;
+    border-radius: 12px;
+}
+
+.iit-logo-pill-lg img {
+    height: 52px;
+    width: auto;
 }
 
 .ssr-nav-link {
-    color: rgba(255, 255, 255, 0.85) !important;
+    color: rgba(255, 255, 255, 0.86) !important;
     font-weight: 500;
-    font-size: 0.9rem;
-    padding: 0.45rem 0.75rem !important;
-    border-radius: 0.5rem;
+    font-size: 0.88rem;
+    padding: 0.42rem 0.78rem !important;
+    border-radius: 0.55rem;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ssr-nav-link:hover {
     color: #ffffff !important;
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.13);
 }
 
-.ssr-role-badge {
-    background: rgba(217, 119, 6, 0.2);
-    color: #fcd34d;
-    border: 1px solid rgba(252, 211, 77, 0.4);
+.ssr-nav-link.active {
+    color: #07285a !important;
+    background-color: var(--ssr-gold-bright);
     font-weight: 600;
-    font-size: 0.7rem;
-    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
 .ssr-user-pill {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.13);
     color: #f8fafc;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    font-size: 0.82rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 0.8rem;
     font-weight: 500;
-    padding: 0.35rem 0.7rem;
+    padding: 0.32rem 0.72rem;
     border-radius: 999px;
-    max-width: 210px;
+    max-width: 220px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .ssr-lang-btn.active {
-    background-color: var(--ssr-gold) !important;
-    border-color: var(--ssr-gold) !important;
-    color: #ffffff !important;
-    font-weight: 600;
+    background-color: var(--ssr-gold-bright) !important;
+    border-color: var(--ssr-gold-bright) !important;
+    color: var(--ssr-navy-dark) !important;
+    font-weight: 700;
 }
 
-/* Split-screen Login SSR */
+/* Zone d'authentification plein écran sans scroll sur desktop */
+.ssr-auth-viewport {
+    min-height: calc(100vh - 134px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0;
+}
+
 .ssr-login-card {
     background: var(--ssr-surface);
     border: 1px solid var(--ssr-border);
-    border-radius: 1.25rem;
+    border-radius: 1.2rem;
     box-shadow: var(--ssr-shadow);
     overflow: hidden;
     max-width: 960px;
     width: 100%;
 }
 
+.ssr-register-card {
+    max-width: 1060px;
+}
+
 .ssr-hero-panel {
     position: relative;
-    background: linear-gradient(155deg, var(--ssr-navy-dark) 0%, var(--ssr-navy) 60%, #1e40af 100%);
+    background: linear-gradient(155deg, var(--ssr-navy-dark) 0%, var(--ssr-navy) 62%, var(--ssr-royal) 100%);
     color: #ffffff;
     overflow: hidden;
 }
 
-.ssr-hero-panel img {
+.ssr-hero-panel::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    bottom: 0;
+    height: 4px;
+    background: var(--ssr-gold-bright);
+}
+
+.ssr-hero-img {
     width: 100%;
-    height: 280px;
+    max-height: 210px;
     object-fit: cover;
-    border-radius: 0.9rem;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    border-radius: 0.85rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ssr-eyebrow {
+    color: var(--ssr-gold);
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 700;
 }
 
 .ssr-btn-navy {
@@ -136,23 +185,35 @@ html[dir="rtl"] body.ssr-body {
 .ssr-btn-navy:hover {
     color: #ffffff;
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(15, 41, 66, 0.28);
+    box-shadow: 0 6px 18px rgba(11, 59, 130, 0.3);
 }
 
-.ssr-demo-chip {
-    cursor: pointer;
-    font-weight: 500;
-    transition: transform 0.15s ease;
+.ssr-auth-switch-link {
+    color: var(--ssr-navy);
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.ssr-demo-chip:hover {
-    transform: translateY(-1px);
+[data-bs-theme="dark"] .ssr-auth-switch-link {
+    color: var(--ssr-gold-bright);
 }
 
-/* Cartes KPI & contenu */
+.ssr-auth-switch-link:hover {
+    text-decoration: underline;
+}
+
+/* Cartes KPI & contenu connecté */
 .card {
     border-color: var(--ssr-border);
     border-radius: 1rem;
+    box-shadow: var(--ssr-shadow);
+}
+
+.ssr-page-header {
+    background: var(--ssr-surface);
+    border: 1px solid var(--ssr-border);
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
     box-shadow: var(--ssr-shadow);
 }
 
@@ -205,7 +266,7 @@ html[dir="rtl"] body.ssr-body {
 .progress {
     height: 0.95rem;
     border-radius: 999px;
-    background-color: rgba(15, 41, 66, 0.08);
+    background-color: rgba(11, 59, 130, 0.08);
 }
 
 [data-bs-theme="dark"] .progress {
@@ -222,5 +283,16 @@ html[dir="rtl"] body.ssr-body {
 .ssr-footer {
     border-top: 1px solid var(--ssr-border);
     background-color: var(--ssr-surface);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 991.98px) {
+    .ssr-auth-viewport {
+        min-height: auto;
+        padding: 1rem 0;
+    }
+
+    .ssr-hero-img {
+        max-height: 150px;
+    }
 }

@@ -45,6 +45,15 @@ export class ApiClient {
         return data;
     }
 
+    async register(etudiantPayload) {
+        const data = await this.request('POST', '/auth/register', etudiantPayload, false);
+        if (data && data.token) {
+            localStorage.setItem('jwt_token', data.token);
+            localStorage.setItem('jwt_user', JSON.stringify(data.user || {}));
+        }
+        return data;
+    }
+
     get(endpoint) {
         return this.request('GET', endpoint);
     }

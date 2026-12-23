@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "إدارة التربصات — IIT",
-    "subtitle": "منصة المتابعة الأكاديمية للتربصات (واجهة CSR)"
+    "subtitle": "المنصة الجامعية لمتابعة وتأطير التربصات الأكاديمية",
+    "institution": "المعهد الدولي للتكنولوجيا",
+    "footerRight": "المعهد الدولي للتكنولوجيا — بوابة إدارة التربصات"
   },
   "nav": {
     "dashboard": "لوحة القيادة",
@@ -20,6 +22,9 @@
     "logout": "تسجيل الخروج"
   },
   "auth": {
+    "secureSpace": "الفضاء الجامعي",
+    "tabLogin": "تسجيل الدخول",
+    "tabRegister": "تسجيل طالب جديد",
     "login": {
       "title": "تسجيل الدخول",
       "subtitle": "ادخل إلى فضائك باستخدام بيانات IIT",
@@ -29,14 +34,21 @@
       "error": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       "sessionExpired": "انتهت صلاحية الجلسة. يرجى إعادة تسجيل الدخول."
     },
+    "register": {
+      "title": "تسجيل طالب جديد",
+      "subtitle": "أنشئ حسابك لمتابعة تربصك الأكاديمي",
+      "submit": "إنشاء حسابي",
+      "success": "تم إنشاء حساب الطالب بنجاح! مرحبا بك.",
+      "passwordHint": "6 أحرف على الأقل"
+    },
     "email": "البريد الإلكتروني",
     "emailPlaceholder": "exemple@iit.tn",
     "password": "كلمة المرور",
     "passwordPlaceholder": "أدخل كلمة المرور",
-    "demoAccounts": "حسابات تجريبية",
-    "demoAdmin": "مدير",
-    "demoEnseignant": "أستاذ مؤطر",
-    "demoEtudiant": "طالب"
+    "noAccount": "جديد على المنصة؟",
+    "createAccount": "إنشاء حساب طالب",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "signInLink": "تسجيل الدخول"
   },
   "action": {
     "add": "إضافة",
@@ -180,7 +192,7 @@
     "newObservation": "إضافة ملاحظة",
     "newLivrable": "إيداع مخرج",
     "validateStep": "المصادقة أو مراجعة المرحلة",
-    "xmlPreview": "معاينة XML (تفاوض المحتوى Accept: application/xml)"
+    "xmlPreview": "معاينة XML"
   },
   "student": {
     "noStage": "لم يتم تعيين أي تربص لك بعد.",

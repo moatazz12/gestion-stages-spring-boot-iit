@@ -15,13 +15,14 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-    <!-- Barre de navigation glassmorphism SaaS -->
-    <nav class="navbar navbar-expand-lg csr-navbar sticky-top">
+    <!-- Barre de navigation institutionnelle moderne -->
+    <nav class="navbar navbar-expand-lg portal-navbar sticky-top">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-                <img src="./images/iit-logo-mark.jpg" alt="IIT" class="csr-brand-logo">
-                <span data-i18n="app.title">Gestion des Stages — IIT</span>
-                <span class="badge rounded-pill csr-badge-jwt d-none d-sm-inline-block">CSR &bull; JWT</span>
+            <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="#">
+                <span class="iit-logo-pill">
+                    <img src="./images/iit-logo-officiel.png" alt="Institut International de Technologie">
+                </span>
+                <span class="d-none d-md-inline fs-6" data-i18n="app.title">Gestion des Stages — IIT</span>
             </a>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -50,78 +51,149 @@
     </nav>
 
     <!-- Contenu principal -->
-    <main id="main-container" class="container flex-grow-1 py-4">
+    <main id="main-container" class="container flex-grow-1 py-2 py-lg-3">
 
-        <!-- Écran de connexion JWT (Split-Screen Moderne Indigo & Émeraude) -->
-        <section id="login-section" class="d-flex align-items-center justify-content-center py-3 py-lg-5">
-            <div class="csr-login-wrapper row g-0">
-                <!-- Colonne visuel SaaS -->
-                <div class="col-lg-6 csr-hero-side p-4 p-lg-5 d-flex flex-column justify-content-between">
+        <!-- Écran d'authentification plein écran sans scroll (Connexion / Inscription étudiant) -->
+        <section id="login-section" class="auth-viewport">
+            <div class="auth-wrapper row g-0">
+                <!-- Colonne visuel institutionnel -->
+                <div class="col-lg-5 auth-hero-side p-4 d-flex flex-column justify-content-between gap-3">
                     <div>
-                        <div class="d-flex align-items-center gap-2 mb-3">
-                            <img src="./images/iit-logo-mark.jpg" alt="IIT" class="csr-brand-logo">
-                            <span class="badge rounded-pill csr-badge-jwt">SPA &bull; REST API / JSON &amp; XML</span>
+                        <div class="mb-3">
+                            <span class="iit-logo-pill iit-logo-pill-lg">
+                                <img src="./images/iit-logo-officiel.png" alt="Institut International de Technologie">
+                            </span>
                         </div>
-                        <h2 class="h3 fw-bold mb-2" data-i18n="app.title">Gestion des Stages — IIT</h2>
-                        <p class="text-white-50 small mb-4" data-i18n="app.subtitle">
-                            Plateforme de suivi académique des stages (Client CSR)
+                        <h2 class="h4 fw-bold mb-2" data-i18n="app.title">Gestion des Stages — IIT</h2>
+                        <p class="text-white-50 small mb-0" data-i18n="app.subtitle">
+                            Plateforme universitaire de suivi et d'encadrement des stages
                         </p>
                     </div>
-                    <img src="./images/iit-csr-hero.jpg" alt="Workspace analytique CSR JWT" class="img-fluid">
+                    <img src="./images/iit-csr-hero.jpg" alt="Institut International de Technologie" class="auth-hero-img">
                 </div>
 
-                <!-- Colonne formulaire JWT -->
-                <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
-                    <div class="mb-4">
-                        <span class="text-uppercase small fw-semibold" style="color: var(--csr-emerald);">
-                            <i class="bi bi-shield-check me-1"></i>JWT Stateless
-                        </span>
-                        <h1 class="h4 fw-bold mt-1 mb-1" data-i18n="auth.login.title">Connexion</h1>
-                        <p class="text-body-secondary small mb-0" data-i18n="auth.login.subtitle">
-                            Accédez à votre espace avec vos identifiants IIT
-                        </p>
+                <!-- Colonne formulaires Connexion / Inscription étudiant -->
+                <div class="col-lg-7 p-4 d-flex flex-column justify-content-center">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <span class="text-uppercase auth-eyebrow" data-i18n="auth.secureSpace">Espace universitaire</span>
+                        <div class="auth-mode-switch" role="tablist">
+                            <button type="button" id="auth-tab-login" class="auth-mode-btn active" role="tab"
+                                    data-i18n="auth.tabLogin">Connexion</button>
+                            <button type="button" id="auth-tab-register" class="auth-mode-btn" role="tab"
+                                    data-i18n="auth.tabRegister">Inscription étudiant</button>
+                        </div>
                     </div>
 
-                    <form id="login-form" novalidate>
+                    <!-- Panneau Connexion -->
+                    <div id="login-panel">
                         <div class="mb-3">
-                            <label for="email-input" class="form-label fw-medium" data-i18n="auth.email">Adresse e-mail</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                                <input type="email" id="email-input" class="form-control"
-                                       data-i18n-placeholder="auth.emailPlaceholder"
-                                       placeholder="exemple@iit.tn" required>
+                            <h1 class="h4 fw-bold mb-1" data-i18n="auth.login.title">Connexion</h1>
+                            <p class="text-body-secondary small mb-0" data-i18n="auth.login.subtitle">
+                                Accédez à votre espace avec vos identifiants IIT
+                            </p>
+                        </div>
+
+                        <form id="login-form" novalidate>
+                            <div class="mb-3">
+                                <label for="email-input" class="form-label small fw-semibold mb-1" data-i18n="auth.email">Adresse e-mail</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" id="email-input" class="form-control"
+                                           data-i18n-placeholder="auth.emailPlaceholder"
+                                           placeholder="exemple@iit.tn" required>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="mb-4">
-                            <label for="password-input" class="form-label fw-medium" data-i18n="auth.password">Mot de passe</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-key"></i></span>
-                                <input type="password" id="password-input" class="form-control"
-                                       data-i18n-placeholder="auth.passwordPlaceholder"
-                                       placeholder="Votre mot de passe" required>
+                            <div class="mb-3">
+                                <label for="password-input" class="form-label small fw-semibold mb-1" data-i18n="auth.password">Mot de passe</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                    <input type="password" id="password-input" class="form-control"
+                                           data-i18n-placeholder="auth.passwordPlaceholder"
+                                           placeholder="Votre mot de passe" required>
+                                </div>
                             </div>
+
+                            <button id="login-submit-btn" type="submit" class="btn btn-portal-primary w-100 py-2 mt-1">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>
+                                <span data-i18n="auth.login.submit">Se connecter</span>
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-3 pt-3 border-top small">
+                            <span class="text-body-secondary" data-i18n="auth.noAccount">Nouveau sur la plateforme ?</span>
+                            <button type="button" id="go-to-register-btn" class="btn btn-link btn-sm auth-switch-link p-0 ms-1"
+                                    data-i18n="auth.createAccount">Créer un compte étudiant</button>
+                        </div>
+                    </div>
+
+                    <!-- Panneau Inscription étudiant -->
+                    <div id="register-panel" class="d-none">
+                        <div class="mb-2">
+                            <h1 class="h5 fw-bold mb-1" data-i18n="auth.register.title">Inscription étudiant</h1>
+                            <p class="text-body-secondary small mb-0" data-i18n="auth.register.subtitle">
+                                Créez votre compte pour suivre votre stage académique
+                            </p>
                         </div>
 
-                        <button id="login-submit-btn" type="submit" class="btn csr-btn-indigo w-100 py-2">
-                            <i class="bi bi-box-arrow-in-right me-1"></i>
-                            <span data-i18n="auth.login.submit">Se connecter</span>
-                        </button>
-                    </form>
+                        <form id="register-form" novalidate>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label for="reg-nom" class="form-label small fw-semibold mb-1" data-i18n="field.nom">Nom</label>
+                                    <input type="text" id="reg-nom" class="form-control form-control-sm" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="reg-prenom" class="form-label small fw-semibold mb-1" data-i18n="field.prenom">Prénom</label>
+                                    <input type="text" id="reg-prenom" class="form-control form-control-sm" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="reg-email" class="form-label small fw-semibold mb-1" data-i18n="auth.email">Adresse e-mail</label>
+                                    <input type="email" id="reg-email" class="form-control form-control-sm"
+                                           data-i18n-placeholder="auth.emailPlaceholder" placeholder="exemple@iit.tn" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="reg-password" class="form-label small fw-semibold mb-1" data-i18n="auth.password">Mot de passe</label>
+                                    <input type="password" id="reg-password" class="form-control form-control-sm"
+                                           data-i18n-placeholder="auth.register.passwordHint" placeholder="Minimum 6 caractères"
+                                           minlength="6" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="reg-carte" class="form-label small fw-semibold mb-1" data-i18n="field.numeroCarte">N° Carte</label>
+                                    <input type="text" id="reg-carte" class="form-control form-control-sm"
+                                           placeholder="ETU-2026-..." required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="reg-filiere" class="form-label small fw-semibold mb-1" data-i18n="field.filiere">Filière</label>
+                                    <input type="text" id="reg-filiere" class="form-control form-control-sm"
+                                           placeholder="Génie Logiciel" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="reg-niveau" class="form-label small fw-semibold mb-1" data-i18n="field.niveau">Niveau</label>
+                                    <input type="text" id="reg-niveau" class="form-control form-control-sm"
+                                           placeholder="3ème année">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="reg-promotion" class="form-label small fw-semibold mb-1" data-i18n="field.promotion">Promotion</label>
+                                    <input type="text" id="reg-promotion" class="form-control form-control-sm"
+                                           placeholder="2026-2027">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="reg-telephone" class="form-label small fw-semibold mb-1" data-i18n="field.telephone">Téléphone</label>
+                                    <input type="text" id="reg-telephone" class="form-control form-control-sm"
+                                           placeholder="55 000 000">
+                                </div>
+                            </div>
 
-                    <hr class="my-4">
-                    <div class="small text-body-secondary">
-                        <div class="fw-semibold mb-2">
-                            <i class="bi bi-lightning-charge text-success me-1"></i>
-                            <span data-i18n="auth.demoAccounts">Comptes de démonstration</span>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary demo-chip"
-                                    data-email="admin@iit.tn" data-pass="Admin123!" data-i18n="auth.demoAdmin">Admin</button>
-                            <button type="button" class="btn btn-sm btn-outline-success demo-chip"
-                                    data-email="mohamed.zayani@iit.tn" data-pass="Enseignant123!" data-i18n="auth.demoEnseignant">Enseignant</button>
-                            <button type="button" class="btn btn-sm btn-outline-info demo-chip"
-                                    data-email="yassin.abida@iit.tn" data-pass="Etudiant123!" data-i18n="auth.demoEtudiant">Étudiant</button>
+                            <button id="register-submit-btn" type="submit" class="btn btn-portal-primary w-100 py-2 mt-3">
+                                <i class="bi bi-person-plus me-1"></i>
+                                <span data-i18n="auth.register.submit">Créer mon compte</span>
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-2 pt-2 border-top small">
+                            <span class="text-body-secondary" data-i18n="auth.haveAccount">Déjà inscrit ?</span>
+                            <button type="button" id="go-to-login-btn" class="btn btn-link btn-sm auth-switch-link p-0 ms-1"
+                                    data-i18n="auth.signInLink">Se connecter</button>
                         </div>
                     </div>
                 </div>
@@ -130,17 +202,19 @@
 
         <!-- Espace Applicatif Connecté (Admin / Enseignant / Étudiant) -->
         <section id="app-shell-section" class="d-none">
-            <ul id="role-nav-tabs" class="nav nav-pills gap-2 mb-4 flex-wrap"></ul>
+            <div class="workspace-bar mb-4">
+                <ul id="role-nav-tabs" class="nav nav-pills gap-2 flex-wrap"></ul>
+            </div>
             <div id="workspace-content"></div>
         </section>
 
     </main>
 
-    <!-- Footer discret SaaS -->
-    <footer class="csr-footer py-3 mt-auto">
+    <!-- Footer institutionnel discret -->
+    <footer class="portal-footer py-2 mt-auto">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-body-secondary">
-            <span><i class="bi bi-code-square text-primary me-1"></i><strong data-i18n="app.title">Gestion des Stages — IIT</strong></span>
-            <span class="small">IIT — Groupe 1 &bull; Client CSR découplé + API REST JWT</span>
+            <span><i class="bi bi-mortarboard-fill text-primary me-1"></i><strong data-i18n="app.footerRight">Institut International de Technologie — Gestion des Stages</strong></span>
+            <span class="small" data-i18n="app.institution">Institut International de Technologie</span>
         </div>
     </footer>
 
