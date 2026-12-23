@@ -142,9 +142,16 @@ html[dir="rtl"] .navbar-brand {
     width: 100%;
     max-height: 205px;
     object-fit: cover;
+    object-position: center 42%;
     border-radius: 0.85rem;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    filter: contrast(1.04) saturate(1.08);
+    transition: transform 0.35s ease;
+}
+
+.auth-hero-img:hover {
+    transform: scale(1.02);
 }
 
 .auth-eyebrow {

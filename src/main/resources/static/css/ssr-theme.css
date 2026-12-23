@@ -162,9 +162,16 @@ html[dir="rtl"] body.ssr-body {
     width: 100%;
     max-height: 210px;
     object-fit: cover;
+    object-position: center 42%;
     border-radius: 0.85rem;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    filter: contrast(1.04) saturate(1.08);
+    transition: transform 0.35s ease;
+}
+
+.ssr-hero-img:hover {
+    transform: scale(1.02);
 }
 
 .ssr-eyebrow {
