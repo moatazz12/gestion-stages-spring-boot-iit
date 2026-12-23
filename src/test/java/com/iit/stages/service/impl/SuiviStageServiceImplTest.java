@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import com.iit.stages.exception.BusinessException;
 import com.iit.stages.exception.UnauthorizedActionException;
 import com.iit.stages.model.Enseignant;
 import com.iit.stages.model.Entreprise;
@@ -130,6 +131,11 @@ class SuiviStageServiceImplTest {
     void testSoumettreEtapeEtDeposerLivrableOwnership() {
         when(etapeRepository.findById(100L)).thenReturn(Optional.of(etape));
         when(etapeRepository.save(any(EtapeProgression.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        stage.setEnseignant(null);
+        assertThrows(BusinessException.class,
+                () -> suiviStageService.soumettreEtape(100L, "moataz.triki@iit.tn"));
+        stage.setEnseignant(enseignant);
 
         EtapeProgression soumise = suiviStageService.soumettreEtape(100L, "moataz.triki@iit.tn");
         assertEquals(StatutEtape.SOUMISE, soumise.getStatut());

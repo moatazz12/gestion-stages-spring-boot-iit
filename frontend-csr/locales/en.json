@@ -203,7 +203,10 @@
     "stepsHelp": "Submit each completed milestone so your supervisor can review and validate it.",
     "submitForValidation": "Submit for review",
     "pendingReview": "Awaiting review",
-    "stepValidated": "Validated"
+    "stepValidated": "Validated",
+    "unassignedTitle": "Awaiting supervisor assignment",
+    "unassignedMessage": "No academic supervisor has been assigned to you yet. Progress reporting and milestone submission will unlock once assigned by the administration.",
+    "stepLocked": "Awaiting assignment"
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",

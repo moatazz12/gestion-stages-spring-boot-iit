@@ -21,7 +21,12 @@
                     Créez votre compte pour suivre votre stage académique
                 </p>
             </div>
-            <img th:src="@{/images/iit-ssr-hero.jpg(v='3')}" alt="Campus Institut International de Technologie" class="ssr-hero-img">
+            <div class="ssr-hero-media">
+                <video class="ssr-hero-video" autoplay muted loop playsinline
+                       th:poster="@{/images/iit-ssr-hero.jpg(v='3')}">
+                    <source th:src="@{/videos/iitt.mp4}" type="video/mp4">
+                </video>
+            </div>
         </div>
 
         <!-- Formulaire d'inscription étudiant compact (2 colonnes) -->

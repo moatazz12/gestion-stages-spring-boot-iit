@@ -91,9 +91,13 @@ public class DataInitializer implements CommandLineRunner {
                 "Zayeni", "Mohamed", "mohamed.zayani@iit.tn", "Enseignant123!",
                 "74111222", "ENS-IIT-01", "Spring Boot & Architectures Logicielles", "Professeur", 10));
 
-        Enseignant ensKarray = enseignantService.creer(new Enseignant(
-                "Karray", "Sami", "sami.karray@iit.tn", "Enseignant123!",
+        Enseignant ensLouati = enseignantService.creer(new Enseignant(
+                "Louati", "Mahdi", "mahdi.louati@iit.tn", "Enseignant123!",
                 "74333444", "ENS-IIT-02", "Data Science & Cloud", "Maître Assistant", 8));
+
+        enseignantService.creer(new Enseignant(
+                "Manaa", "Mohamed", "mohamed.manaa@iit.tn", "Enseignant123!",
+                "74555666", "ENS-IIT-03", "Génie Logiciel & Systèmes Distribués", "Maître de Conférences", 8));
 
         Etudiant etuMoataz = etudiantService.creer(new Etudiant(
                 "Triki", "Moataz", "moataz.triki@iit.tn", "Etudiant123!",
@@ -167,13 +171,13 @@ public class DataInitializer implements CommandLineRunner {
                 "Spring MVC, Thymeleaf, Bootstrap 5, OpenPDF",
                 LocalDate.of(2026, 2, 10), LocalDate.of(2026, 6, 20),
                 etuMelek, telnet);
-        stage2.setEnseignant(ensKarray);
+        stage2.setEnseignant(ensLouati);
         stage2 = stageService.creer(stage2);
 
         List<EtapeProgression> etapesStage2 = suiviStageService.listerEtapes(stage2.getId());
         for (EtapeProgression etape : etapesStage2) {
             suiviStageService.soumettreEtape(etape.getId(), etuMelek.getEmail());
-            suiviStageService.validerEtape(etape.getId(), ensKarray.getEmail(),
+            suiviStageService.validerEtape(etape.getId(), ensLouati.getEmail(),
                     StatutEtape.VALIDEE, "Étape validée avec succès.");
         }
         suiviStageService.enregistrerEvaluation(stage2.getId(),

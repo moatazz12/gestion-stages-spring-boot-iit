@@ -73,6 +73,9 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
         if (stage.getEtudiant() == null || !stage.getEtudiant().getEmail().equalsIgnoreCase(etudiantEmail)) {
             throw new UnauthorizedActionException("Vous ne pouvez soumettre que les étapes de votre propre stage");
         }
+        if (stage.getEnseignant() == null) {
+            throw new BusinessException("Aucun enseignant encadrant n'est encore affecté à ce stage. Veuillez attendre l'affectation par l'administration.");
+        }
         if (etape.getStatut() == StatutEtape.VALIDEE) {
             throw new BusinessException("Cette étape a déjà été validée par l'encadrant");
         }
