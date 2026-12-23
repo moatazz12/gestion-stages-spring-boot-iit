@@ -53,6 +53,17 @@
             </div>
         </div>
 
+        <!-- Alerte encadrant non affecté -->
+        <div th:if="${stage.enseignant == null}" class="alert alert-warning d-flex align-items-start gap-3 animate-in mb-4">
+            <i class="bi bi-lock-fill fs-4 mt-1"></i>
+            <div>
+                <div class="fw-bold" th:text="#{etudiant.unassigned.title}">En attente d'affectation d'un encadrant</div>
+                <div class="small" th:text="#{etudiant.unassigned.message}">
+                    Aucun enseignant encadrant ne vous est encore affecté.
+                </div>
+            </div>
+        </div>
+
         <!-- 2. Déclaration d'avancement intuitive (Curseur + Raccourcis %) -->
         <div class="card mb-4 animate-in delay-1">
             <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
@@ -63,7 +74,7 @@
                 <span id="avLiveBadge" class="badge rounded-pill bg-primary fs-6 px-3 py-1"
                       th:text="${stage.pourcentageAvancement} + '%'">0%</span>
             </div>
-            <div class="card-body pt-1">
+            <div class="card-body pt-1" th:if="${stage.enseignant != null}">
                 <p class="small text-body-secondary mb-3" th:text="#{etudiant.avancement.help}">
                     Déplacez le curseur selon votre progression globale et résumez brièvement vos avancées pour votre encadrant.
                 </p>
@@ -87,6 +98,12 @@
                         <button type="submit" class="btn btn-sm ssr-btn-navy w-100 py-2" th:text="#{admin.btn.save}">Enregistrer</button>
                     </div>
                 </form>
+            </div>
+            <div class="card-body pt-1" th:if="${stage.enseignant == null}">
+                <div class="small text-body-secondary d-flex align-items-center gap-2">
+                    <i class="bi bi-lock-fill text-warning"></i>
+                    <span th:text="#{etudiant.unassigned.message}">Aucun enseignant encadrant ne vous est encore affecté.</span>
+                </div>
             </div>
         </div>
 
@@ -126,18 +143,22 @@
                              th:text="${etape.commentaireValidation}"></div>
                     </div>
                     <div>
-                        <form th:if="${etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR'}"
+                        <span th:if="${stage.enseignant == null}" class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
+                            <i class="bi bi-lock-fill me-1"></i>
+                            <span th:text="#{etudiant.step.locked}">En attente d'affectation</span>
+                        </span>
+                        <form th:if="${stage.enseignant != null && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
                               th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
                             <button type="submit" class="btn btn-sm ssr-btn-navy">
                                 <i class="bi bi-send me-1"></i>
                                 <span th:text="#{etudiant.btn.submitForValidation}">Soumettre pour validation</span>
                             </button>
                         </form>
-                        <span th:if="${etape.statut.name() == 'SOUMISE'}" class="badge rounded-pill bg-gold-soft px-3 py-2">
+                        <span th:if="${stage.enseignant != null && etape.statut.name() == 'SOUMISE'}" class="badge rounded-pill bg-gold-soft px-3 py-2">
                             <i class="bi bi-hourglass-split me-1"></i>
                             <span th:text="#{etudiant.step.pendingReview}">En attente de validation</span>
                         </span>
-                        <span th:if="${etape.statut.name() == 'VALIDEE'}" class="badge rounded-pill bg-emerald-soft px-3 py-2">
+                        <span th:if="${stage.enseignant != null && etape.statut.name() == 'VALIDEE'}" class="badge rounded-pill bg-emerald-soft px-3 py-2">
                             <i class="bi bi-check-circle-fill me-1"></i>
                             <span th:text="#{etudiant.step.validated}">Validée</span>
                         </span>

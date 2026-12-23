@@ -277,6 +277,9 @@ public class StageServiceImpl implements IStageService {
         if (stage.getEtudiant() == null || !stage.getEtudiant().getEmail().equalsIgnoreCase(etudiantEmail)) {
             throw new UnauthorizedActionException("Vous ne pouvez déclarer l'avancement que pour votre propre stage");
         }
+        if (stage.getEnseignant() == null) {
+            throw new BusinessException("Aucun enseignant encadrant n'est encore affecté à ce stage. Veuillez attendre l'affectation par l'administration.");
+        }
 
         stage.setPourcentageAvancement(pourcentage);
         stage.setDerniereDeclarationAvancement(commentaire);

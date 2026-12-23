@@ -126,6 +126,11 @@ class StageServiceImplTest {
         stage.setId(15L);
 
         when(stageRepository.findById(15L)).thenReturn(Optional.of(stage));
+
+        assertThrows(BusinessException.class,
+                () -> stageService.declarerAvancement(15L, "moataz.triki@iit.tn", 65, "Sans encadrant"));
+
+        stage.setEnseignant(enseignant);
         when(stageRepository.save(any(Stage.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Stage maj = stageService.declarerAvancement(15L, "moataz.triki@iit.tn", 65, "Module REST terminé");
