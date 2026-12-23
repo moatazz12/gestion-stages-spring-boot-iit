@@ -8,62 +8,81 @@
 <body>
 <div layout:fragment="content">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <h2 th:text="#{admin.dashboard.title}">Tableau de bord Admin</h2>
-        <div class="d-flex gap-2">
-            <a th:href="@{/admin/exports/stages.csv}" class="btn btn-outline-success btn-sm" th:text="#{admin.export.csv}">Export CSV</a>
-            <a th:href="@{/admin/etudiants}" class="btn btn-outline-primary btn-sm" th:text="#{admin.nav.etudiants}">Étudiants</a>
-            <a th:href="@{/admin/enseignants}" class="btn btn-outline-primary btn-sm" th:text="#{admin.nav.enseignants}">Enseignants</a>
-            <a th:href="@{/admin/entreprises}" class="btn btn-outline-primary btn-sm" th:text="#{admin.nav.entreprises}">Entreprises</a>
-            <a th:href="@{/admin/stages}" class="btn btn-primary btn-sm" th:text="#{admin.nav.stages}">Stages</a>
+        <div>
+            <h2 class="fw-bold mb-1" th:text="#{admin.dashboard.title}">Tableau de bord Admin</h2>
+            <p class="text-body-secondary small mb-0" th:text="#{app.title}">Gestion des Stages - IIT</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/admin/exports/stages.csv}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i><span th:text="#{admin.export.csv}">Export CSV</span>
+            </a>
+            <a th:href="@{/admin/etudiants}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-people me-1"></i><span th:text="#{admin.nav.etudiants}">Étudiants</span>
+            </a>
+            <a th:href="@{/admin/enseignants}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-person-badge me-1"></i><span th:text="#{admin.nav.enseignants}">Enseignants</span>
+            </a>
+            <a th:href="@{/admin/entreprises}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-building me-1"></i><span th:text="#{admin.nav.entreprises}">Entreprises</span>
+            </a>
+            <a th:href="@{/admin/stages}" class="btn ssr-btn-navy btn-sm">
+                <i class="bi bi-briefcase me-1"></i><span th:text="#{admin.nav.stages}">Stages</span>
+            </a>
         </div>
     </div>
 
     <!-- KPI Cards -->
     <div class="row g-3 mb-4">
         <div class="col-md-2 col-6">
-            <div class="card text-center shadow-sm h-100">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #1d4ed8;">
                 <div class="card-body">
-                    <div class="text-muted small" th:text="#{admin.kpi.etudiants}">Étudiants</div>
+                    <div class="ssr-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
+                    <div class="text-body-secondary small" th:text="#{admin.kpi.etudiants}">Étudiants</div>
                     <div class="fs-3 fw-bold text-primary" th:text="${stats.totalEtudiants}">0</div>
                 </div>
             </div>
         </div>
         <div class="col-md-2 col-6">
-            <div class="card text-center shadow-sm h-100">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #0ea5e9;">
                 <div class="card-body">
-                    <div class="text-muted small" th:text="#{admin.kpi.enseignants}">Enseignants</div>
+                    <div class="ssr-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-badge-fill"></i></div>
+                    <div class="text-body-secondary small" th:text="#{admin.kpi.enseignants}">Enseignants</div>
                     <div class="fs-3 fw-bold text-info" th:text="${stats.totalEnseignants}">0</div>
                 </div>
             </div>
         </div>
         <div class="col-md-2 col-6">
-            <div class="card text-center shadow-sm h-100">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #10b981;">
                 <div class="card-body">
-                    <div class="text-muted small" th:text="#{admin.kpi.entreprises}">Entreprises</div>
+                    <div class="ssr-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-building-fill"></i></div>
+                    <div class="text-body-secondary small" th:text="#{admin.kpi.entreprises}">Entreprises</div>
                     <div class="fs-3 fw-bold text-success" th:text="${stats.totalEntreprises}">0</div>
                 </div>
             </div>
         </div>
         <div class="col-md-2 col-6">
-            <div class="card text-center shadow-sm h-100">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #0f2942;">
                 <div class="card-body">
-                    <div class="text-muted small" th:text="#{admin.kpi.stages}">Stages</div>
-                    <div class="fs-3 fw-bold text-dark" th:text="${stats.totalStages}">0</div>
+                    <div class="ssr-kpi-icon bg-secondary bg-opacity-10 text-body"><i class="bi bi-briefcase-fill"></i></div>
+                    <div class="text-body-secondary small" th:text="#{admin.kpi.stages}">Stages</div>
+                    <div class="fs-3 fw-bold text-body" th:text="${stats.totalStages}">0</div>
                 </div>
             </div>
         </div>
         <div class="col-md-2 col-6">
-            <div class="card text-center shadow-sm h-100">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #ef4444;">
                 <div class="card-body">
-                    <div class="text-muted small" th:text="#{admin.kpi.sansEncadrant}">Sans encadrant</div>
+                    <div class="ssr-kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <div class="text-body-secondary small" th:text="#{admin.kpi.sansEncadrant}">Sans encadrant</div>
                     <div class="fs-3 fw-bold text-danger" th:text="${stats.stagesSansEncadrant}">0</div>
                 </div>
             </div>
         </div>
         <div class="col-md-2 col-6">
-            <div class="card text-center shadow-sm h-100">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #d97706;">
                 <div class="card-body">
-                    <div class="text-muted small" th:text="#{admin.kpi.progression}">Progression moy.</div>
+                    <div class="ssr-kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="text-body-secondary small" th:text="#{admin.kpi.progression}">Progression moy.</div>
                     <div class="fs-3 fw-bold text-warning" th:text="${#numbers.formatDecimal(stats.progressionMoyenne, 1, 1) + '%'}">0%</div>
                 </div>
             </div>
@@ -73,26 +92,35 @@
     <!-- Graphiques Chart.js -->
     <div class="row g-4">
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
+            <div class="card h-100">
+                <div class="card-header bg-transparent fw-semibold border-0 pt-3">
+                    <i class="bi bi-pie-chart-fill text-primary me-1"></i>
+                    <span th:text="#{admin.chart.statut}">Stages par statut</span>
+                </div>
                 <div class="card-body">
-                    <h5 class="card-title" th:text="#{admin.chart.statut}">Stages par statut</h5>
-                    <canvas id="chartStatut"></canvas>
+                    <div class="ssr-chart-box"><canvas id="chartStatut"></canvas></div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
+            <div class="card h-100">
+                <div class="card-header bg-transparent fw-semibold border-0 pt-3">
+                    <i class="bi bi-bar-chart-fill text-warning me-1"></i>
+                    <span th:text="#{admin.chart.entreprise}">Stages par entreprise</span>
+                </div>
                 <div class="card-body">
-                    <h5 class="card-title" th:text="#{admin.chart.entreprise}">Stages par entreprise</h5>
-                    <canvas id="chartEntreprise"></canvas>
+                    <div class="ssr-chart-box"><canvas id="chartEntreprise"></canvas></div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card shadow-sm h-100">
+            <div class="card h-100">
+                <div class="card-header bg-transparent fw-semibold border-0 pt-3">
+                    <i class="bi bi-diagram-3-fill text-success me-1"></i>
+                    <span th:text="#{admin.chart.filiere}">Stages par filière</span>
+                </div>
                 <div class="card-body">
-                    <h5 class="card-title" th:text="#{admin.chart.filiere}">Stages par filière</h5>
-                    <canvas id="chartFiliere"></canvas>
+                    <div class="ssr-chart-box"><canvas id="chartFiliere"></canvas></div>
                 </div>
             </div>
         </div>
@@ -103,30 +131,33 @@
         const parStatut = /*[[${stats.stagesParStatut}]]*/ {};
         const parEntreprise = /*[[${stats.stagesParEntreprise}]]*/ {};
         const parFiliere = /*[[${stats.stagesParFiliere}]]*/ {};
+        const ssrPalette = ['#0f2942', '#1d4ed8', '#0ea5e9', '#10b981', '#d97706', '#ef4444'];
 
         new Chart(document.getElementById('chartStatut'), {
             type: 'doughnut',
             data: {
                 labels: Object.keys(parStatut),
-                datasets: [{ data: Object.values(parStatut) }]
-            }
+                datasets: [{ data: Object.values(parStatut), backgroundColor: ssrPalette, borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
 
         new Chart(document.getElementById('chartEntreprise'), {
             type: 'bar',
             data: {
                 labels: Object.keys(parEntreprise),
-                datasets: [{ label: 'Stages', data: Object.values(parEntreprise), backgroundColor: '#0d6efd' }]
+                datasets: [{ label: 'Stages', data: Object.values(parEntreprise), backgroundColor: '#1d4ed8', borderRadius: 6 }]
             },
-            options: { scales: { y: { beginAtZero: true } } }
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         });
 
         new Chart(document.getElementById('chartFiliere'), {
             type: 'pie',
             data: {
                 labels: Object.keys(parFiliere),
-                datasets: [{ data: Object.values(parFiliere) }]
-            }
+                datasets: [{ data: Object.values(parFiliere), backgroundColor: ['#d97706', '#0f2942', '#10b981', '#0ea5e9', '#1d4ed8'], borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
     </script>
 </div>
