@@ -198,11 +198,23 @@
     "noStage": "No internship has been assigned to you yet.",
     "declareProgress": "Report my progress",
     "lastDeclaration": "Latest progress note",
-    "noEvaluation": "Final evaluation has not been entered yet."
+    "noEvaluation": "Final evaluation has not been entered yet.",
+    "progressHelp": "Move the slider to reflect your overall progress and briefly summarize your work for your supervisor.",
+    "stepsHelp": "Submit each completed milestone so your supervisor can review and validate it.",
+    "submitForValidation": "Submit for review",
+    "pendingReview": "Awaiting review",
+    "stepValidated": "Validated"
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",
     "noUpcomingMeetings": "No upcoming scheduled meetings.",
-    "noAssignedStages": "No students are currently assigned to you."
+    "noAssignedStages": "No students are currently assigned to you.",
+    "dashboardSubtitle": "Track your interns' progress, validate milestones, and schedule follow-up meetings.",
+    "kpiInterns": "Assigned interns",
+    "kpiAvgProgress": "Average progress",
+    "kpiUpcoming": "Upcoming meetings"
+  },
+  "admin": {
+    "dashboardSubtitle": "Overview of students, supervisors, partner companies, and active internships."
   }
 }

@@ -7,80 +7,153 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <h2 class="mb-4" th:text="#{etudiant.dashboard.title}">Espace Étudiant</h2>
+    <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 animate-in">
+        <i class="bi bi-check-circle-fill"></i><span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 animate-in">
+        <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${errorMessage}"></span>
+    </div>
 
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
-
-    <div th:if="${stage == null}" class="alert alert-info" th:text="#{etudiant.no.stage}">
-        Aucun stage actif trouvé pour votre compte.
+    <div th:if="${stage == null}" class="card animate-in">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-mortarboard text-primary fs-1 mb-2 d-block"></i>
+            <h2 class="h5 fw-bold mb-2" th:text="#{etudiant.dashboard.title}">Espace Étudiant</h2>
+            <p class="text-body-secondary mb-0" th:text="#{etudiant.no.stage}">
+                Aucun stage actif trouvé pour votre compte.
+            </p>
+        </div>
     </div>
 
     <div th:if="${stage != null}">
-        <!-- 1. Fiche de stage + PDF -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <strong th:text="#{etudiant.stage.card}">Mon Stage</strong>
-                <a th:href="@{/etudiant/stages/{id}/pdf(id=${stage.id})}" class="btn btn-sm btn-outline-danger"
-                   th:text="#{etudiant.btn.pdf}">Télécharger Fiche PDF</a>
+        <!-- 1. Bannière Fiche de stage + PDF -->
+        <div class="role-banner animate-in mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 position-relative">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="role-banner-pill" th:text="#{etudiant.stage.card}">Mon Stage</span>
+                        <span class="badge rounded-pill bg-warning text-dark px-3 py-1" th:text="${stage.statut}"></span>
+                    </div>
+                    <h2 class="h4 fw-bold mb-2" th:text="${stage.titre}">Titre</h2>
+                    <div class="banner-subtitle small d-flex flex-wrap gap-3">
+                        <span><i class="bi bi-building me-1"></i><strong th:text="#{admin.col.entreprise}">Entreprise</strong> : <span th:text="${entrepriseNom}"></span></span>
+                        <span><i class="bi bi-person-badge me-1"></i><strong th:text="#{admin.col.enseignant}">Encadrant</strong> : <span th:text="${enseignantNom}"></span></span>
+                    </div>
+                </div>
+                <a th:href="@{/etudiant/stages/{id}/pdf(id=${stage.id})}" class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>
+                    <span th:text="#{etudiant.btn.pdf}">Télécharger Fiche PDF</span>
+                </a>
             </div>
-            <div class="card-body">
-                <h4 th:text="${stage.titre}">Titre</h4>
-                <p class="mb-1"><strong th:text="#{admin.col.entreprise}">Entreprise</strong> : <span th:text="${entrepriseNom}"></span></p>
-                <p class="mb-1"><strong th:text="#{admin.col.enseignant}">Encadrant</strong> : <span th:text="${enseignantNom}"></span></p>
-                <p class="mb-2"><strong th:text="#{admin.col.statut}">Statut</strong> : <span class="badge bg-info text-dark" th:text="${stage.statut}"></span></p>
-                <div class="progress" style="height: 22px;">
-                    <div class="progress-bar" role="progressbar"
+            <div class="mt-3 position-relative">
+                <div class="progress ssr-progress-lg bg-white bg-opacity-25">
+                    <div class="progress-bar bg-warning text-dark fw-bold" role="progressbar"
                          th:style="'width: ' + ${stage.pourcentageAvancement} + '%'"
                          th:text="${stage.pourcentageAvancement} + '%'">0%</div>
                 </div>
             </div>
         </div>
 
-        <!-- 2. Déclaration d'avancement -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header fw-bold" th:text="#{etudiant.avancement.title}">Déclarer mon avancement</div>
-            <div class="card-body">
-                <form th:action="@{/etudiant/stages/{id}/avancement(id=${stage.id})}" method="post" class="row g-2">
-                    <div class="col-md-3">
-                        <input type="number" name="pourcentage" min="0" max="100"
-                               th:value="${stage.pourcentageAvancement}" class="form-control" required>
+        <!-- 2. Déclaration d'avancement intuitive (Curseur + Raccourcis %) -->
+        <div class="card mb-4 animate-in delay-1">
+            <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">
+                    <i class="bi bi-sliders text-primary me-2"></i>
+                    <span th:text="#{etudiant.avancement.title}">Déclarer mon avancement</span>
+                </span>
+                <span id="avLiveBadge" class="badge rounded-pill bg-primary fs-6 px-3 py-1"
+                      th:text="${stage.pourcentageAvancement} + '%'">0%</span>
+            </div>
+            <div class="card-body pt-1">
+                <p class="small text-body-secondary mb-3" th:text="#{etudiant.avancement.help}">
+                    Déplacez le curseur selon votre progression globale et résumez brièvement vos avancées pour votre encadrant.
+                </p>
+                <form th:action="@{/etudiant/stages/{id}/avancement(id=${stage.id})}" method="post" class="row g-3 align-items-end">
+                    <div class="col-lg-5">
+                        <input type="range" id="avRange" name="pourcentage" min="0" max="100" step="5"
+                               th:value="${stage.pourcentageAvancement}" class="form-range mb-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="preset-pill" data-pct="25">25%</button>
+                            <button type="button" class="preset-pill" data-pct="50">50%</button>
+                            <button type="button" class="preset-pill" data-pct="75">75%</button>
+                            <button type="button" class="preset-pill" data-pct="100">100%</button>
+                        </div>
                     </div>
-                    <div class="col-md-7">
+                    <div class="col-lg-5">
+                        <label class="form-label small fw-semibold mb-1" th:text="#{etudiant.avancement.comment}">Commentaire sur l'avancement</label>
                         <input type="text" name="commentaire" th:value="${stage.derniereDeclarationAvancement}"
-                               class="form-control" th:placeholder="#{etudiant.avancement.comment}">
+                               class="form-control form-control-sm" th:placeholder="#{etudiant.avancement.comment}">
                     </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary w-100" th:text="#{admin.btn.save}">Enregistrer</button>
+                    <div class="col-lg-2">
+                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100 py-2" th:text="#{admin.btn.save}">Enregistrer</button>
                     </div>
                 </form>
             </div>
         </div>
 
-        <!-- 3. Étapes de progression -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header fw-bold" th:text="#{enseignant.section.etapes}">Étapes de progression</div>
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item d-flex justify-content-between align-items-center" th:each="etape : ${etapes}">
+        <!-- 3. Timeline visuelle des 5 étapes + Actions claires -->
+        <div class="card mb-4 animate-in delay-2">
+            <div class="card-header bg-transparent border-0 pt-3">
+                <div class="fw-semibold">
+                    <i class="bi bi-diagram-2-fill text-success me-2"></i>
+                    <span th:text="#{enseignant.section.etapes}">Étapes de progression</span>
+                </div>
+                <p class="small text-body-secondary mb-0 mt-1" th:text="#{etudiant.etapes.help}">
+                    Soumettez chaque étape terminée afin que votre encadrant puisse la consulter et la valider.
+                </p>
+            </div>
+            <div class="card-body pt-2">
+                <!-- Timeline horizontale -->
+                <div class="step-timeline mb-3" th:if="${!etapes.empty}">
+                    <div class="step-node" th:each="etape : ${etapes}"
+                         th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'step-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'step-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'step-rework' : (${etape.statut.name() == 'EN_COURS'} ? 'step-active' : '')))">
+                        <div class="step-circle">
+                            <i th:if="${etape.statut.name() == 'VALIDEE'}" class="bi bi-check-lg"></i>
+                            <i th:if="${etape.statut.name() == 'SOUMISE'}" class="bi bi-hourglass-split"></i>
+                            <i th:if="${etape.statut.name() == 'A_REVOIR'}" class="bi bi-arrow-repeat"></i>
+                            <span th:if="${etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS'}"
+                                  th:text="${etape.ordre}">1</span>
+                        </div>
+                        <div class="step-node-label" th:text="${etape.titre}">Étape</div>
+                    </div>
+                </div>
+
+                <!-- Liste détaillée avec boutons sans ambiguïté -->
+                <div th:each="etape : ${etapes}" class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"
+                     th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'is-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'is-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'is-rework' : ''))">
                     <div>
                         <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
-                        <span class="badge bg-secondary ms-2" th:text="${etape.statut}"></span>
-                        <div class="small text-muted" th:if="${etape.commentaireValidation != null}"
+                        <div class="small text-body-secondary mt-1" th:if="${etape.commentaireValidation != null}"
                              th:text="${etape.commentaireValidation}"></div>
                     </div>
-                    <form th:if="${etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR'}"
-                          th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
-                        <button type="submit" class="btn btn-sm btn-success" th:text="#{etudiant.btn.submitStep}">Soumettre</button>
-                    </form>
-                </li>
-                <li th:if="${etapes.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune étape.</li>
-            </ul>
+                    <div>
+                        <form th:if="${etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR'}"
+                              th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
+                            <button type="submit" class="btn btn-sm ssr-btn-navy">
+                                <i class="bi bi-send me-1"></i>
+                                <span th:text="#{etudiant.btn.submitForValidation}">Soumettre pour validation</span>
+                            </button>
+                        </form>
+                        <span th:if="${etape.statut.name() == 'SOUMISE'}" class="badge rounded-pill bg-gold-soft px-3 py-2">
+                            <i class="bi bi-hourglass-split me-1"></i>
+                            <span th:text="#{etudiant.step.pendingReview}">En attente de validation</span>
+                        </span>
+                        <span th:if="${etape.statut.name() == 'VALIDEE'}" class="badge rounded-pill bg-emerald-soft px-3 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            <span th:text="#{etudiant.step.validated}">Validée</span>
+                        </span>
+                    </div>
+                </div>
+                <p th:if="${etapes.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucune étape.</p>
+            </div>
         </div>
 
         <!-- 4. Livrables (Dépôt + Suppression) -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header fw-bold" th:text="#{etudiant.livrables.title}">Mes Livrables</div>
-            <div class="card-body">
+        <div class="card mb-4 animate-in delay-3">
+            <div class="card-header bg-transparent fw-semibold border-0 pt-3">
+                <i class="bi bi-folder2-open text-primary me-2"></i>
+                <span th:text="#{etudiant.livrables.title}">Mes Livrables</span>
+            </div>
+            <div class="card-body pt-2">
                 <form th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${nouveauLivrable}" method="post" class="row g-2 mb-3">
                     <div class="col-md-3">
                         <input type="text" th:field="*{titre}" class="form-control form-control-sm" th:placeholder="#{admin.col.titre}" required>
@@ -94,54 +167,81 @@
                         <input type="text" th:field="*{urlLien}" class="form-control form-control-sm" th:placeholder="#{etudiant.livrable.url}" required>
                     </div>
                     <div class="col-md-2">
-                        <button type="submit" class="btn btn-sm btn-primary w-100" th:text="#{admin.btn.add}">Ajouter</button>
+                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100" th:text="#{admin.btn.add}">Ajouter</button>
                     </div>
                 </form>
 
-                <ul class="list-group">
-                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="l : ${livrables}">
-                        <div>
-                            <strong th:text="${l.titre}"></strong>
-                            <span class="badge bg-secondary ms-2" th:text="${l.type}"></span>
-                            <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="ms-2 small" th:text="${l.urlLien}"></a>
-                        </div>
-                        <form th:action="@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{admin.btn.delete}">Supprimer</button>
-                        </form>
-                    </li>
-                </ul>
+                <div th:each="l : ${livrables}" class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong class="small" th:text="${l.titre}"></strong>
+                        <span class="badge bg-light border text-body ms-1" th:text="${l.type}"></span>
+                        <div><a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a></div>
+                    </div>
+                    <form th:action="@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})}" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+                <p th:if="${livrables.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucun livrable.</p>
             </div>
         </div>
 
         <!-- 5. Réunions & Observations (Lecture) -->
-        <div class="row g-4">
+        <div class="row g-4 animate-in delay-4">
             <div class="col-md-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header fw-bold" th:text="#{enseignant.section.reunions}">Réunions de suivi</div>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item" th:each="r : ${reunions}">
-                            <strong th:text="${r.sujet}"></strong>
-                            <div class="small text-muted" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm') + ' — ' + r.statut}"></div>
-                            <div class="small" th:if="${r.compteRendu != null && !r.compteRendu.isEmpty()}" th:text="${r.compteRendu}"></div>
-                        </li>
-                        <li th:if="${reunions.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune réunion.</li>
-                    </ul>
+                <div class="card h-100">
+                    <div class="card-header bg-transparent fw-semibold border-0 pt-3">
+                        <i class="bi bi-calendar-event-fill text-warning me-2"></i>
+                        <span th:text="#{enseignant.section.reunions}">Réunions de suivi</span>
+                    </div>
+                    <div class="card-body pt-2">
+                        <div th:each="r : ${reunions}" class="milestone-row mb-2">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <strong class="small" th:text="${r.sujet}"></strong>
+                                <span class="badge rounded-pill bg-gold-soft" th:text="${r.statut}"></span>
+                            </div>
+                            <div class="small text-body-secondary mt-1" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div class="small mt-1" th:if="${r.compteRendu != null && !r.compteRendu.isEmpty()}" th:text="${r.compteRendu}"></div>
+                        </div>
+                        <p th:if="${reunions.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucune réunion.</p>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header fw-bold" th:text="#{enseignant.section.observations}">Observations & Recommandations</div>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item" th:each="obs : ${observations}">
-                            <strong th:text="${obs.contenu}"></strong>
-                            <div class="small text-muted" th:if="${obs.recommandation != null}" th:text="${obs.recommandation}"></div>
-                        </li>
-                        <li th:if="${observations.empty}" class="list-group-item text-muted" th:text="#{admin.empty}">Aucune observation.</li>
-                    </ul>
+                <div class="card h-100">
+                    <div class="card-header bg-transparent fw-semibold border-0 pt-3">
+                        <i class="bi bi-chat-left-text-fill text-info me-2"></i>
+                        <span th:text="#{enseignant.section.observations}">Observations & Recommandations</span>
+                    </div>
+                    <div class="card-body pt-2">
+                        <div th:each="obs : ${observations}" class="milestone-row mb-2">
+                            <strong class="small" th:text="${obs.contenu}"></strong>
+                            <div class="small text-primary mt-1" th:if="${obs.recommandation != null}" th:text="${obs.recommandation}"></div>
+                        </div>
+                        <p th:if="${observations.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucune observation.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        const avRange = document.getElementById('avRange');
+        const avLiveBadge = document.getElementById('avLiveBadge');
+        if (avRange && avLiveBadge) {
+            const syncPct = (val) => {
+                avRange.value = val;
+                avLiveBadge.textContent = val + '%';
+                document.querySelectorAll('.preset-pill').forEach((btn) => {
+                    btn.classList.toggle('active', Number(btn.dataset.pct) === Number(val));
+                });
+            };
+            avRange.addEventListener('input', () => syncPct(avRange.value));
+            document.querySelectorAll('.preset-pill').forEach((btn) => {
+                btn.addEventListener('click', () => syncPct(btn.dataset.pct));
+            });
+            syncPct(avRange.value);
+        }
+    </script>
 </div>
 </body>
 </html>

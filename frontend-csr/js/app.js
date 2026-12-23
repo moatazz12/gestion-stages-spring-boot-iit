@@ -22,6 +22,8 @@ const authTabLogin = document.getElementById('auth-tab-login');
 const authTabRegister = document.getElementById('auth-tab-register');
 const goToRegisterBtn = document.getElementById('go-to-register-btn');
 const goToLoginBtn = document.getElementById('go-to-login-btn');
+const loginSubmitBtn = document.getElementById('login-submit-btn');
+const registerSubmitBtn = document.getElementById('register-submit-btn');
 const emailInput = document.getElementById('email-input');
 const passwordInput = document.getElementById('password-input');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -29,12 +31,35 @@ const themeIcon = document.getElementById('theme-icon');
 
 let activeTab = null;
 
+function setButtonLoading(button, isLoading) {
+    if (!button) return;
+    if (isLoading) {
+        if (!button.dataset.originalHtml) {
+            button.dataset.originalHtml = button.innerHTML;
+        }
+        button.disabled = true;
+        button.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${escapeHtml(t('common.loading'))}`;
+    } else {
+        button.disabled = false;
+        if (button.dataset.originalHtml) {
+            button.innerHTML = button.dataset.originalHtml;
+            delete button.dataset.originalHtml;
+        }
+    }
+}
+
 function switchAuthMode(mode) {
     const isRegister = mode === 'register';
-    loginPanel.classList.toggle('d-none', isRegister);
-    registerPanel.classList.toggle('d-none', !isRegister);
-    authTabLogin.classList.toggle('active', !isRegister);
-    authTabRegister.classList.toggle('active', isRegister);
+    if (loginPanel) loginPanel.classList.toggle('d-none', isRegister);
+    if (registerPanel) registerPanel.classList.toggle('d-none', !isRegister);
+    if (authTabLogin) authTabLogin.classList.toggle('active', !isRegister);
+    if (authTabRegister) authTabRegister.classList.toggle('active', isRegister);
+    if (isRegister) {
+        const regNom = document.getElementById('reg-nom');
+        if (regNom) regNom.focus();
+    } else if (emailInput) {
+        emailInput.focus();
+    }
 }
 
 function getUserRole(user) {
@@ -157,10 +182,10 @@ async function init() {
         updateThemeIcon(nextTheme);
     });
 
-    authTabLogin.addEventListener('click', () => switchAuthMode('login'));
-    authTabRegister.addEventListener('click', () => switchAuthMode('register'));
-    goToRegisterBtn.addEventListener('click', () => switchAuthMode('register'));
-    goToLoginBtn.addEventListener('click', () => switchAuthMode('login'));
+    if (authTabLogin) authTabLogin.addEventListener('click', () => switchAuthMode('login'));
+    if (authTabRegister) authTabRegister.addEventListener('click', () => switchAuthMode('register'));
+    if (goToRegisterBtn) goToRegisterBtn.addEventListener('click', () => switchAuthMode('register'));
+    if (goToLoginBtn) goToLoginBtn.addEventListener('click', () => switchAuthMode('login'));
 
     logoutBtn.addEventListener('click', () => {
         api.logout();
@@ -169,17 +194,31 @@ async function init() {
 
     loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        loginForm.classList.add('was-validated');
+        if (!loginForm.checkValidity()) {
+            loginForm.reportValidity();
+            return;
+        }
+        setButtonLoading(loginSubmitBtn, true);
         try {
             await api.authenticate(emailInput.value.trim(), passwordInput.value);
+            loginForm.classList.remove('was-validated');
             showToast(t('auth.login.success'), 'success');
             await renderApp();
         } catch (err) {
             showToast(formatApiError(err) || t('auth.login.error'), 'danger');
+        } finally {
+            setButtonLoading(loginSubmitBtn, false);
         }
     });
 
     registerForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        registerForm.classList.add('was-validated');
+        if (!registerForm.checkValidity()) {
+            registerForm.reportValidity();
+            return;
+        }
         const payload = {
             nom: document.getElementById('reg-nom').value.trim(),
             prenom: document.getElementById('reg-prenom').value.trim(),
@@ -191,13 +230,17 @@ async function init() {
             promotion: document.getElementById('reg-promotion').value.trim(),
             telephone: document.getElementById('reg-telephone').value.trim()
         };
+        setButtonLoading(registerSubmitBtn, true);
         try {
             await api.register(payload);
             registerForm.reset();
+            registerForm.classList.remove('was-validated');
             showToast(t('auth.register.success'), 'success');
             await renderApp();
         } catch (err) {
             showToast(formatApiError(err), 'danger');
+        } finally {
+            setButtonLoading(registerSubmitBtn, false);
         }
     });
 

@@ -57,36 +57,91 @@ async function renderProchainesReunions(api, container) {
 }
 
 async function renderMesStagiaires(api, container) {
-    const stages = await api.get('/stages/mes-etudiants');
+    const [stages, reunions] = await Promise.all([
+        api.get('/stages/mes-etudiants'),
+        api.get('/reunions/prochaines')
+    ]);
+    const list = stages || [];
+    const upcoming = reunions || [];
+    const avgProgress = list.length === 0
+        ? 0
+        : Math.round(list.reduce((sum, s) => sum + (Number(s.pourcentageAvancement) || 0), 0) / list.length);
+
     container.innerHTML = `
-        <div class="card border-0 shadow-sm">
+        <div class="role-banner animate-in mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">${escapeHtml(t('nav.mesEtudiants'))}</h2>
+                    <p class="banner-subtitle small mb-0">${escapeHtml(t('teacher.dashboardSubtitle'))}</p>
+                </div>
+                <span class="role-banner-pill">
+                    <i class="bi bi-people-fill me-1"></i>${list.length} ${escapeHtml(t('teacher.kpiInterns'))}
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4 animate-in delay-1">
+                <div class="card kpi-card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="kpi-icon text-bg-primary bg-opacity-75"><i class="bi bi-people-fill"></i></span>
+                        <div>
+                            <div class="fs-4 fw-bold mb-0">${list.length}</div>
+                            <div class="small text-body-secondary">${escapeHtml(t('teacher.kpiInterns'))}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 animate-in delay-2">
+                <div class="card kpi-card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="kpi-icon text-bg-success bg-opacity-75"><i class="bi bi-graph-up-arrow"></i></span>
+                        <div>
+                            <div class="fs-4 fw-bold mb-0">${avgProgress} %</div>
+                            <div class="small text-body-secondary">${escapeHtml(t('teacher.kpiAvgProgress'))}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 animate-in delay-3">
+                <div class="card kpi-card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <span class="kpi-icon text-bg-warning bg-opacity-75"><i class="bi bi-calendar-event-fill"></i></span>
+                        <div>
+                            <div class="fs-4 fw-bold mb-0">${upcoming.length}</div>
+                            <div class="small text-body-secondary">${escapeHtml(t('teacher.kpiUpcoming'))}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm animate-in delay-2">
             <div class="card-body">
-                <h2 class="h5 mb-3"><i class="bi bi-people-fill text-success me-2"></i>${escapeHtml(t('nav.mesEtudiants'))}</h2>
-                ${!stages || stages.length === 0
+                <h3 class="h6 fw-semibold mb-3"><i class="bi bi-mortarboard-fill text-primary me-2"></i>${escapeHtml(t('nav.mesEtudiants'))}</h3>
+                ${list.length === 0
                     ? `<div class="alert alert-info mb-0">${escapeHtml(t('teacher.noAssignedStages'))}</div>`
                     : `<div class="row g-3">
-                        ${stages.map((s) => `
+                        ${list.map((s) => `
                             <div class="col-md-6">
-                                <div class="card h-100 border">
-                                    <div class="card-body d-flex flex-column justify-content-between">
-                                        <div>
-                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                                <h3 class="h6 mb-0">${escapeHtml(s.titre)}</h3>
-                                                ${renderStatusBadge(s.statut)}
-                                            </div>
-                                            <p class="small text-body-secondary mb-2">
-                                                <i class="bi bi-person me-1"></i><strong>${escapeHtml(s.etudiantNomComplet || '-')}</strong>
-                                                (${escapeHtml(s.etudiantFiliere || '-')})<br>
-                                                <i class="bi bi-building me-1"></i>${escapeHtml(s.entrepriseNom || '-')}
-                                            </p>
-                                            <div class="progress mb-3">
-                                                <div class="progress-bar bg-success" style="width:${s.pourcentageAvancement}%">${s.pourcentageAvancement}%</div>
-                                            </div>
+                                <div class="milestone-row h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                            <h4 class="h6 fw-bold mb-0">${escapeHtml(s.titre)}</h4>
+                                            ${renderStatusBadge(s.statut)}
                                         </div>
-                                        <button class="btn btn-sm btn-primary btn-open-suivi" data-id="${s.id}">
-                                            <i class="bi bi-clipboard2-check me-1"></i>${escapeHtml(t('action.details'))}
-                                        </button>
+                                        <p class="small text-body-secondary mb-2">
+                                            <i class="bi bi-person me-1"></i><strong>${escapeHtml(s.etudiantNomComplet || '-')}</strong>
+                                            (${escapeHtml(s.etudiantFiliere || '-')})<br>
+                                            <i class="bi bi-building me-1"></i>${escapeHtml(s.entrepriseNom || '-')}
+                                        </p>
+                                        <div class="progress portal-progress-lg mb-3">
+                                            <div class="progress-bar portal-progress-bar" style="width:${s.pourcentageAvancement}%">${s.pourcentageAvancement}%</div>
+                                        </div>
                                     </div>
+                                    <button class="btn btn-sm btn-portal-primary btn-open-suivi" data-id="${s.id}">
+                                        <i class="bi bi-clipboard2-check me-1"></i>${escapeHtml(t('action.details'))}
+                                    </button>
                                 </div>
                             </div>
                         `).join('')}
@@ -113,26 +168,26 @@ async function renderSuiviStageDetail(api, container, stageId) {
     ]);
 
     container.innerHTML = `
-        <div class="mb-3">
-            <button id="btn-back-stagiaires" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-arrow-left me-1"></i>${escapeHtml(t('action.back'))}
-            </button>
-        </div>
-
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <h2 class="h5 mb-0">${escapeHtml(stage.titre)}</h2>
-                    ${renderStatusBadge(stage.statut)}
+        <div class="role-banner animate-in mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 position-relative">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        ${renderStatusBadge(stage.statut)}
+                        <span class="role-banner-pill">${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}</span>
+                    </div>
+                    <h2 class="h4 fw-bold mb-1">${escapeHtml(stage.titre)}</h2>
+                    <p class="banner-subtitle small mb-2">
+                        <i class="bi bi-person me-1"></i><strong>${escapeHtml(stage.etudiantNomComplet || '-')}</strong>
+                        <span class="mx-2">&bull;</span>
+                        <i class="bi bi-building me-1"></i>${escapeHtml(stage.entrepriseNom || '-')}
+                    </p>
+                    <div class="progress portal-progress-lg bg-white bg-opacity-25" style="max-width: 380px;">
+                        <div class="progress-bar bg-success fw-bold" style="width:${stage.pourcentageAvancement}%">${stage.pourcentageAvancement}%</div>
+                    </div>
                 </div>
-                <p class="small text-body-secondary mb-2">
-                    <strong>${escapeHtml(t('field.etudiant'))} :</strong> ${escapeHtml(stage.etudiantNomComplet || '-')} |
-                    <strong>${escapeHtml(t('field.entreprise'))} :</strong> ${escapeHtml(stage.entrepriseNom || '-')} |
-                    ${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}
-                </p>
-                <div class="progress">
-                    <div class="progress-bar bg-success" style="width:${stage.pourcentageAvancement}%">${stage.pourcentageAvancement}%</div>
-                </div>
+                <button id="btn-back-stagiaires" class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i>${escapeHtml(t('action.back'))}
+                </button>
             </div>
         </div>
 

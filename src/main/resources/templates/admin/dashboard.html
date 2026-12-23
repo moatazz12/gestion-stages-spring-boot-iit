@@ -7,34 +7,30 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <div>
-            <h2 class="fw-bold mb-1" th:text="#{admin.dashboard.title}">Tableau de bord Admin</h2>
-            <p class="text-body-secondary small mb-0" th:text="#{app.title}">Gestion des Stages - IIT</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a th:href="@{/admin/exports/stages.csv}" class="btn btn-outline-success btn-sm">
-                <i class="bi bi-file-earmark-spreadsheet me-1"></i><span th:text="#{admin.export.csv}">Export CSV</span>
-            </a>
-            <a th:href="@{/admin/etudiants}" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-people me-1"></i><span th:text="#{admin.nav.etudiants}">Étudiants</span>
-            </a>
-            <a th:href="@{/admin/enseignants}" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-person-badge me-1"></i><span th:text="#{admin.nav.enseignants}">Enseignants</span>
-            </a>
-            <a th:href="@{/admin/entreprises}" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-building me-1"></i><span th:text="#{admin.nav.entreprises}">Entreprises</span>
-            </a>
-            <a th:href="@{/admin/stages}" class="btn ssr-btn-navy btn-sm">
-                <i class="bi bi-briefcase me-1"></i><span th:text="#{admin.nav.stages}">Stages</span>
-            </a>
+    <!-- Bannière Administrateur -->
+    <div class="role-banner animate-in mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+            <div>
+                <h2 class="h4 fw-bold mb-1" th:text="#{admin.dashboard.title}">Tableau de bord Admin</h2>
+                <p class="banner-subtitle small mb-0" th:text="#{admin.dashboard.subtitle}">
+                    Vue d'ensemble des étudiants, encadrants, entreprises partenaires et stages en cours.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/exports/stages.csv}" class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i><span th:text="#{admin.export.csv}">Export CSV</span>
+                </a>
+                <a th:href="@{/admin/stages}" class="btn btn-warning btn-sm fw-semibold text-dark">
+                    <i class="bi bi-briefcase-fill me-1"></i><span th:text="#{admin.nav.stages}">Stages</span>
+                </a>
+            </div>
         </div>
     </div>
 
     <!-- KPI Cards -->
     <div class="row g-3 mb-4">
-        <div class="col-md-2 col-6">
-            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #1d4ed8;">
+        <div class="col-md-2 col-6 animate-in delay-1">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #0b3b82;">
                 <div class="card-body">
                     <div class="ssr-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
                     <div class="text-body-secondary small" th:text="#{admin.kpi.etudiants}">Étudiants</div>
@@ -42,8 +38,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #0ea5e9;">
+        <div class="col-md-2 col-6 animate-in delay-1">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #1a56b0;">
                 <div class="card-body">
                     <div class="ssr-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-badge-fill"></i></div>
                     <div class="text-body-secondary small" th:text="#{admin.kpi.enseignants}">Enseignants</div>
@@ -51,7 +47,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-6">
+        <div class="col-md-2 col-6 animate-in delay-2">
             <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #10b981;">
                 <div class="card-body">
                     <div class="ssr-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-building-fill"></i></div>
@@ -60,8 +56,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #0f2942;">
+        <div class="col-md-2 col-6 animate-in delay-2">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #07285a;">
                 <div class="card-body">
                     <div class="ssr-kpi-icon bg-secondary bg-opacity-10 text-body"><i class="bi bi-briefcase-fill"></i></div>
                     <div class="text-body-secondary small" th:text="#{admin.kpi.stages}">Stages</div>
@@ -69,7 +65,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-6">
+        <div class="col-md-2 col-6 animate-in delay-3">
             <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #ef4444;">
                 <div class="card-body">
                     <div class="ssr-kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
@@ -78,8 +74,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-2 col-6">
-            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #d97706;">
+        <div class="col-md-2 col-6 animate-in delay-3">
+            <div class="card ssr-kpi-card text-center h-100" style="--ssr-accent: #f5b800;">
                 <div class="card-body">
                     <div class="ssr-kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-graph-up-arrow"></i></div>
                     <div class="text-body-secondary small" th:text="#{admin.kpi.progression}">Progression moy.</div>
@@ -89,8 +85,24 @@
         </div>
     </div>
 
-    <!-- Graphiques Chart.js -->
-    <div class="row g-4">
+    <!-- Accès rapides de gestion -->
+    <div class="d-flex flex-wrap gap-2 mb-4 animate-in delay-3">
+        <a th:href="@{/admin/etudiants}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-people me-1"></i><span th:text="#{admin.nav.etudiants}">Étudiants</span>
+        </a>
+        <a th:href="@{/admin/enseignants}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-person-badge me-1"></i><span th:text="#{admin.nav.enseignants}">Enseignants</span>
+        </a>
+        <a th:href="@{/admin/entreprises}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-building me-1"></i><span th:text="#{admin.nav.entreprises}">Entreprises</span>
+        </a>
+        <a th:href="@{/admin/stages}" class="btn ssr-btn-navy btn-sm">
+            <i class="bi bi-briefcase me-1"></i><span th:text="#{admin.nav.stages}">Stages</span>
+        </a>
+    </div>
+
+    <!-- Graphiques Chart.js (Palette officielle Bleu Royal & Or IIT) -->
+    <div class="row g-4 animate-in delay-4">
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-header bg-transparent fw-semibold border-0 pt-3">
@@ -131,13 +143,13 @@
         const parStatut = /*[[${stats.stagesParStatut}]]*/ {};
         const parEntreprise = /*[[${stats.stagesParEntreprise}]]*/ {};
         const parFiliere = /*[[${stats.stagesParFiliere}]]*/ {};
-        const ssrPalette = ['#0f2942', '#1d4ed8', '#0ea5e9', '#10b981', '#d97706', '#ef4444'];
+        const iitPalette = ['#0b3b82', '#1a56b0', '#f5b800', '#10b981', '#ef4444'];
 
         new Chart(document.getElementById('chartStatut'), {
             type: 'doughnut',
             data: {
                 labels: Object.keys(parStatut),
-                datasets: [{ data: Object.values(parStatut), backgroundColor: ssrPalette, borderWidth: 0 }]
+                datasets: [{ data: Object.values(parStatut), backgroundColor: iitPalette, borderWidth: 0 }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
@@ -146,7 +158,7 @@
             type: 'bar',
             data: {
                 labels: Object.keys(parEntreprise),
-                datasets: [{ label: 'Stages', data: Object.values(parEntreprise), backgroundColor: '#1d4ed8', borderRadius: 6 }]
+                datasets: [{ label: /*[[#{admin.nav.stages}]]*/ 'Stages', data: Object.values(parEntreprise), backgroundColor: '#1a56b0', borderRadius: 6 }]
             },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         });
@@ -155,7 +167,7 @@
             type: 'pie',
             data: {
                 labels: Object.keys(parFiliere),
-                datasets: [{ data: Object.values(parFiliere), backgroundColor: ['#d97706', '#0f2942', '#10b981', '#0ea5e9', '#1d4ed8'], borderWidth: 0 }]
+                datasets: [{ data: Object.values(parFiliere), backgroundColor: ['#f5b800', '#0b3b82', '#10b981', '#1a56b0', '#ef4444'], borderWidth: 0 }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
