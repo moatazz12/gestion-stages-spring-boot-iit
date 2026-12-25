@@ -116,6 +116,9 @@ class StageServiceImplTest {
         stage.setEnseignant(null);
         when(stageRepository.countByEnseignantIdAndStatutIn(eq(2L), anyCollection())).thenReturn(2L);
         assertThrows(BusinessException.class, () -> stageService.affecterEnseignant(10L, 2L));
+
+        stage.setStatut(StatutStage.TERMINE);
+        assertThrows(BusinessException.class, () -> stageService.affecterEnseignant(10L, 2L));
     }
 
     @Test

@@ -209,7 +209,11 @@
     "unassignedTitle": "En attente d'affectation d'un encadrant",
     "unassignedMessage": "Aucun enseignant encadrant ne vous est encore affecté. La déclaration d'avancement et la soumission des étapes seront activées dès l'affectation par l'administration.",
     "stepLocked": "En attente d'affectation",
-    "needDeliverable": "Déposez un livrable d'abord"
+    "needDeliverable": "Déposez un livrable d'abord",
+    "finishPrev": "Terminez l'étape précédente",
+    "recommendedDeliverable": "Livrable attendu pour votre étape actuelle",
+    "journalTitle": "Journal de suivi & note pour l'encadrant",
+    "journalHelp": "Votre progression officielle est calculée automatiquement selon les étapes validées par votre encadrant. Utilisez ce champ pour lui partager un point d'avancement."
   },
   "teacher": {
     "upcomingMeetings": "Prochaines réunions planifiées",

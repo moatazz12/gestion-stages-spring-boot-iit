@@ -64,10 +64,16 @@
                 <td th:text="${s.etudiant != null ? s.etudiant.nom + ' ' + s.etudiant.prenom : '-'}"></td>
                 <td th:text="${s.entreprise != null ? s.entreprise.nom : '-'}"></td>
                 <td>
-                    <form th:action="@{/admin/stages/{id}/affecter(id=${s.id})}" method="post" class="d-flex gap-1">
+                    <div th:if="${s.statut.name() == 'TERMINE' || s.statut.name() == 'ANNULE'}" class="d-flex align-items-center gap-1 small text-body-secondary">
+                        <i class="bi bi-lock-fill text-success"></i>
+                        <span th:text="${s.enseignant != null ? s.enseignant.prenom + ' ' + s.enseignant.nom : '-'}"></span>
+                    </div>
+                    <form th:if="${s.statut.name() != 'TERMINE' && s.statut.name() != 'ANNULE'}"
+                          th:action="@{/admin/stages/{id}/affecter(id=${s.id})}" method="post" class="d-flex gap-1">
                         <select name="enseignantId" class="form-select form-select-sm">
                             <option th:each="ens : ${enseignants}" th:value="${ens.id}"
-                                    th:text="${ens.nom + ' ' + ens.prenom}"
+                                    th:text="${ens.prenom + ' ' + ens.nom + ' (' + chargesParEnseignant[ens.id] + '/' + ens.capaciteMaxEtudiants + ')'}"
+                                    th:disabled="${chargesParEnseignant[ens.id] >= ens.capaciteMaxEtudiants && (s.enseignant == null || s.enseignant.id != ens.id)}"
                                     th:selected="${s.enseignant != null && s.enseignant.id == ens.id}"></option>
                         </select>
                         <button type="submit" class="btn btn-sm btn-outline-primary" th:text="#{admin.btn.assign}">OK</button>

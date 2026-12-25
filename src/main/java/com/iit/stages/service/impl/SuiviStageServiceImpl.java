@@ -80,6 +80,16 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
         if (livrableRepository.findByStageIdOrderByDateDepotDesc(stage.getId()).isEmpty()) {
             throw new BusinessException("Veuillez déposer au moins un livrable avant de soumettre cette étape pour validation.");
         }
+        if (etape.getOrdre() > 1) {
+            List<EtapeProgression> toutes = etapeRepository.findByStageIdOrderByOrdreAsc(stage.getId());
+            for (EtapeProgression candidate : toutes) {
+                if (candidate.getOrdre() == etape.getOrdre() - 1
+                        && candidate.getStatut() != StatutEtape.SOUMISE
+                        && candidate.getStatut() != StatutEtape.VALIDEE) {
+                    throw new BusinessException("Veuillez d'abord soumettre ou faire valider l'étape précédente.");
+                }
+            }
+        }
         if (etape.getStatut() == StatutEtape.VALIDEE) {
             throw new BusinessException("Cette étape a déjà été validée par l'encadrant");
         }
@@ -270,8 +280,8 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
                 && (donnees.getNoteEncadrant() < 0.0 || donnees.getNoteEncadrant() > 20.0)) {
             throw new BusinessException("La note de l'encadrant doit être comprise entre 0 et 20");
         }
-        if (donnees.getDateSoutenance() != null && donnees.getDateSoutenance().isBefore(LocalDate.now())) {
-            throw new BusinessException("La date de soutenance doit être aujourd'hui ou dans le futur.");
+        if (donnees.getDateSoutenance() != null && donnees.getDateSoutenance().isBefore(LocalDate.now().plusDays(7))) {
+            throw new BusinessException("La date de soutenance doit être planifiée au minimum 7 jours après aujourd'hui.");
         }
 
         Stage stage = trouverStage(stageId);

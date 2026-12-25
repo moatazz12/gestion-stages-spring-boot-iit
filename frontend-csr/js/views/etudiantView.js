@@ -75,14 +75,25 @@ export async function renderEtudiantView(api, container) {
 
     const hasSupervisor = Boolean(stage.enseignantId);
     const hasDeliverables = Array.isArray(livrables) && livrables.length > 0;
+    const stepList = Array.isArray(etapes) ? etapes : [];
+    const stepOrderMap = { 1: 'CAHIER_DES_CHARGES', 2: 'RAPPORT_INTERMEDIAIRE', 3: 'CODE_SOURCE', 4: 'RAPPORT_FINAL', 5: 'PRESENTATION' };
+    const currentActiveStep = stepList.find((x) => x.statut !== 'VALIDEE');
+    const recommendedDeliverableType = stepOrderMap[currentActiveStep?.ordre || 1] || 'CAHIER_DES_CHARGES';
 
-    const stepActionHtml = (et) => {
+    const stepActionHtml = (et, idx) => {
         if (!hasSupervisor) {
             return `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
                         <i class="bi bi-lock-fill me-1"></i>${escapeHtml(t('student.stepLocked'))}
                     </span>`;
         }
+        const prev = idx > 0 ? stepList[idx - 1] : null;
+        const prevOk = !prev || prev.statut === 'SOUMISE' || prev.statut === 'VALIDEE';
         if (et.statut === 'A_FAIRE' || et.statut === 'EN_COURS' || et.statut === 'A_REVOIR') {
+            if (!prevOk) {
+                return `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
+                            <i class="bi bi-lock-fill me-1"></i>${escapeHtml(t('student.finishPrev'))}
+                        </span>`;
+            }
             if (!hasDeliverables) {
                 return `<span class="badge rounded-pill bg-amber-soft px-3 py-2">
                             <i class="bi bi-upload me-1"></i>${escapeHtml(t('student.needDeliverable'))}
@@ -138,36 +149,26 @@ export async function renderEtudiantView(api, container) {
             </div>
         ` : ''}
 
-        <!-- 2. Déclaration d'avancement intuitive -->
+        <!-- 2. Journal de suivi (progression officielle calculée automatiquement) -->
         <div class="card border-0 shadow-sm mb-4 animate-in delay-1">
             <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">
-                    <i class="bi bi-sliders text-primary me-2"></i>${escapeHtml(t('student.declareProgress'))}
+                    <i class="bi bi-journal-text text-primary me-2"></i>${escapeHtml(t('student.journalTitle'))}
                 </span>
-                <span id="av-badge" class="badge rounded-pill text-bg-primary fs-6 px-3 py-1">${stage.pourcentageAvancement}%</span>
+                <span class="badge rounded-pill text-bg-primary fs-6 px-3 py-1">${stage.pourcentageAvancement}%</span>
             </div>
             ${hasSupervisor ? `
                 <div class="card-body pt-1">
-                    <p class="small text-body-secondary mb-3">${escapeHtml(t('student.progressHelp'))}</p>
-                    <form id="avancement-form" class="row g-3 align-items-end">
-                        <div class="col-lg-5">
-                            <input type="range" min="0" max="100" step="5" name="pourcentage" id="av-range"
-                                   class="form-range mb-2" value="${stage.pourcentageAvancement}">
-                            <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="preset-pill" data-pct="25">25%</button>
-                                <button type="button" class="preset-pill" data-pct="50">50%</button>
-                                <button type="button" class="preset-pill" data-pct="75">75%</button>
-                                <button type="button" class="preset-pill" data-pct="100">100%</button>
-                            </div>
-                        </div>
-                        <div class="col-lg-5">
-                            <label class="form-label small fw-semibold mb-1">${escapeHtml(t('field.commentaire'))}</label>
+                    <p class="small text-body-secondary mb-3">${escapeHtml(t('student.journalHelp'))}</p>
+                    <form id="avancement-form" class="row g-2 align-items-center">
+                        <input type="hidden" name="pourcentage" value="${stage.pourcentageAvancement}">
+                        <div class="col-lg-10">
                             <input type="text" name="commentaire" class="form-control form-control-sm"
                                    value="${escapeHtml(stage.derniereDeclarationAvancement || '')}"
-                                   placeholder="${escapeHtml(t('student.lastDeclaration'))}">
+                                   placeholder="${escapeHtml(t('student.lastDeclaration'))}" required>
                         </div>
                         <div class="col-lg-2">
-                            <button type="submit" class="btn btn-sm btn-portal-primary w-100 py-2">${escapeHtml(t('action.save'))}</button>
+                            <button type="submit" class="btn btn-sm btn-portal-primary w-100">${escapeHtml(t('action.save'))}</button>
                         </div>
                     </form>
                 </div>
@@ -201,7 +202,7 @@ export async function renderEtudiantView(api, container) {
                     </div>
                 ` : ''}
 
-                ${(etapes || []).map((et) => `
+                ${stepList.map((et, idx) => `
                     <div class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2 ${rowClass(et.statut)}">
                         <div>
                             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -213,7 +214,7 @@ export async function renderEtudiantView(api, container) {
                                 ${et.commentaireValidation ? `<span class="ms-2">• ${escapeHtml(et.commentaireValidation)}</span>` : ''}
                             </div>
                         </div>
-                        <div>${stepActionHtml(et)}</div>
+                        <div>${stepActionHtml(et, idx)}</div>
                     </div>
                 `).join('')}
             </div>
@@ -300,21 +301,6 @@ export async function renderEtudiantView(api, container) {
     `;
 
     if (hasSupervisor) {
-        const range = document.getElementById('av-range');
-        const avBadge = document.getElementById('av-badge');
-        const syncPct = (val) => {
-            range.value = val;
-            avBadge.textContent = `${val}%`;
-            container.querySelectorAll('.preset-pill').forEach((pill) => {
-                pill.classList.toggle('active', Number(pill.dataset.pct) === Number(val));
-            });
-        };
-        range.addEventListener('input', () => syncPct(range.value));
-        container.querySelectorAll('.preset-pill').forEach((pill) => {
-            pill.addEventListener('click', () => syncPct(pill.dataset.pct));
-        });
-        syncPct(range.value);
-
         document.getElementById('avancement-form').addEventListener('submit', async (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target);
@@ -360,8 +346,9 @@ export async function renderEtudiantView(api, container) {
                 <div class="col-md-6">
                     <label class="form-label">${escapeHtml(t('field.type'))} *</label>
                     <select name="type" class="form-select">
-                        ${types.map((tp) => `<option value="${tp}">${escapeHtml(t(`livrableType.${tp}`))}</option>`).join('')}
+                        ${types.map((tp) => `<option value="${tp}" ${tp === recommendedDeliverableType ? 'selected' : ''}>${escapeHtml(t(`livrableType.${tp}`))}</option>`).join('')}
                     </select>
+                    <div class="form-text small">${escapeHtml(t('student.recommendedDeliverable'))}</div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">${escapeHtml(t('field.urlLien'))} *</label>

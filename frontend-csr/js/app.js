@@ -265,12 +265,17 @@ async function init() {
             if (heroVideo.readyState >= 2 && heroVideo.videoWidth > 0) {
                 const cw = heroCanvas.clientWidth || 420;
                 const ch = heroCanvas.clientHeight || 205;
-                if (heroCanvas.width !== cw || heroCanvas.height !== ch) {
-                    heroCanvas.width = cw;
-                    heroCanvas.height = ch;
+                const dpr = Math.min(window.devicePixelRatio || 1, 3);
+                const tw = Math.round(cw * dpr);
+                const th = Math.round(ch * dpr);
+                if (heroCanvas.width !== tw || heroCanvas.height !== th) {
+                    heroCanvas.width = tw;
+                    heroCanvas.height = th;
                 }
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
                 const vr = heroVideo.videoWidth / heroVideo.videoHeight;
-                const cr = cw / ch;
+                const cr = tw / th;
                 let sx = 0, sy = 0, sw = heroVideo.videoWidth, sh = heroVideo.videoHeight;
                 if (vr > cr) {
                     sw = heroVideo.videoHeight * cr;
@@ -279,7 +284,7 @@ async function init() {
                     sh = heroVideo.videoWidth / cr;
                     sy = (heroVideo.videoHeight - sh) / 2;
                 }
-                ctx.drawImage(heroVideo, sx, sy, sw, sh, 0, 0, cw, ch);
+                ctx.drawImage(heroVideo, sx, sy, sw, sh, 0, 0, tw, th);
             }
             if (!heroVideo.paused && !heroVideo.ended) {
                 requestAnimationFrame(drawCover);

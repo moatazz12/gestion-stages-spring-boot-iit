@@ -306,7 +306,21 @@ async function renderSuiviStageDetail(api, container, stageId) {
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.evaluation'))}</div>
                     <div class="card-body">
-                        <form id="evaluation-form" class="row g-2">
+                        ${evaluation ? `
+                            <div class="milestone-row is-validated mb-2">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="fs-4 fw-bold text-success mb-1">${evaluation.noteEncadrant} / 20</div>
+                                        <div class="small mb-1">${escapeHtml(evaluation.appreciationFinale || '')}</div>
+                                        <small class="text-body-secondary">${escapeHtml(t('field.dateSoutenance'))} : ${formatDate(evaluation.dateSoutenance)}</small>
+                                    </div>
+                                    <button type="button" id="btn-toggle-eval-edit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil me-1"></i>${escapeHtml(t('action.edit'))}
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <form id="evaluation-form" class="row g-2 ${evaluation ? 'd-none mt-2' : ''}">
                             <div class="col-md-6">
                                 <label class="form-label small">${escapeHtml(t('field.note'))}</label>
                                 <input type="number" step="0.25" min="0" max="20" name="noteEncadrant" class="form-control form-control-sm"
@@ -327,8 +341,9 @@ async function renderSuiviStageDetail(api, container, stageId) {
                                     <label class="form-check-label small" for="eval-validee">${escapeHtml(t('field.validee'))}</label>
                                 </div>
                             </div>
-                            <div class="col-12">
+                            <div class="col-12 d-flex gap-2">
                                 <button type="submit" class="btn btn-sm btn-success">${escapeHtml(t('action.save'))}</button>
+                                ${evaluation ? `<button type="button" id="btn-cancel-eval-edit" class="btn btn-sm btn-outline-secondary">${escapeHtml(t('action.cancel'))}</button>` : ''}
                             </div>
                         </form>
                     </div>
@@ -339,9 +354,18 @@ async function renderSuiviStageDetail(api, container, stageId) {
 
     const evalDateInput = document.getElementById('csr-eval-date');
     if (evalDateInput) {
-        const now = new Date();
+        const minEval = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
         const pad = (n) => String(n).padStart(2, '0');
-        evalDateInput.setAttribute('min', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+        evalDateInput.setAttribute('min', `${minEval.getFullYear()}-${pad(minEval.getMonth() + 1)}-${pad(minEval.getDate())}`);
+    }
+    const evalFormEl = document.getElementById('evaluation-form');
+    const toggleEvalBtn = document.getElementById('btn-toggle-eval-edit');
+    const cancelEvalBtn = document.getElementById('btn-cancel-eval-edit');
+    if (toggleEvalBtn && evalFormEl) {
+        toggleEvalBtn.addEventListener('click', () => evalFormEl.classList.toggle('d-none'));
+    }
+    if (cancelEvalBtn && evalFormEl) {
+        cancelEvalBtn.addEventListener('click', () => evalFormEl.classList.add('d-none'));
     }
 
     document.getElementById('btn-back-stagiaires').addEventListener('click', () => renderMesStagiaires(api, container));

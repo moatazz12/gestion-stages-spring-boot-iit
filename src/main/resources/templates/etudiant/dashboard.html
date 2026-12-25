@@ -68,38 +68,28 @@
             </div>
         </div>
 
-        <!-- 2. Déclaration d'avancement intuitive (Curseur + Raccourcis %) -->
+        <!-- 2. Journal de suivi (progression officielle calculée automatiquement) -->
         <div class="card mb-4 animate-in delay-1">
             <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">
-                    <i class="bi bi-sliders text-primary me-2"></i>
-                    <span th:text="#{etudiant.avancement.title}">Déclarer mon avancement</span>
+                    <i class="bi bi-journal-text text-primary me-2"></i>
+                    <span th:text="#{etudiant.journal.title}">Journal de suivi & note pour l'encadrant</span>
                 </span>
-                <span id="avLiveBadge" class="badge rounded-pill bg-primary fs-6 px-3 py-1"
+                <span class="badge rounded-pill bg-primary fs-6 px-3 py-1"
                       th:text="${stage.pourcentageAvancement} + '%'">0%</span>
             </div>
             <div class="card-body pt-1" th:if="${stage.enseignant != null}">
-                <p class="small text-body-secondary mb-3" th:text="#{etudiant.avancement.help}">
-                    Déplacez le curseur selon votre progression globale et résumez brièvement vos avancées pour votre encadrant.
+                <p class="small text-body-secondary mb-3" th:text="#{etudiant.journal.help}">
+                    Votre progression officielle est calculée automatiquement selon les étapes validées par votre encadrant.
                 </p>
-                <form th:action="@{/etudiant/stages/{id}/avancement(id=${stage.id})}" method="post" class="row g-3 align-items-end">
-                    <div class="col-lg-5">
-                        <input type="range" id="avRange" name="pourcentage" min="0" max="100" step="5"
-                               th:value="${stage.pourcentageAvancement}" class="form-range mb-2">
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="preset-pill" data-pct="25">25%</button>
-                            <button type="button" class="preset-pill" data-pct="50">50%</button>
-                            <button type="button" class="preset-pill" data-pct="75">75%</button>
-                            <button type="button" class="preset-pill" data-pct="100">100%</button>
-                        </div>
-                    </div>
-                    <div class="col-lg-5">
-                        <label class="form-label small fw-semibold mb-1" th:text="#{etudiant.avancement.comment}">Commentaire sur l'avancement</label>
+                <form th:action="@{/etudiant/stages/{id}/avancement(id=${stage.id})}" method="post" class="row g-2 align-items-center">
+                    <input type="hidden" name="pourcentage" th:value="${stage.pourcentageAvancement}">
+                    <div class="col-lg-10">
                         <input type="text" name="commentaire" th:value="${stage.derniereDeclarationAvancement}"
-                               class="form-control form-control-sm" th:placeholder="#{etudiant.avancement.comment}">
+                               class="form-control form-control-sm" th:placeholder="#{etudiant.avancement.comment}" required>
                     </div>
                     <div class="col-lg-2">
-                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100 py-2" th:text="#{admin.btn.save}">Enregistrer</button>
+                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100" th:text="#{admin.btn.save}">Enregistrer</button>
                     </div>
                 </form>
             </div>
@@ -138,25 +128,30 @@
                     </div>
                 </div>
 
-                <!-- Liste détaillée avec boutons sans ambiguïté -->
-                <div th:each="etape : ${etapes}" class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"
+                <!-- Liste détaillée séquentielle avec boutons sans ambiguïté -->
+                <div th:each="etape, iter : ${etapes}" class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"
                      th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'is-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'is-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'is-rework' : ''))">
                     <div>
                         <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
                         <div class="small text-body-secondary mt-1" th:if="${etape.commentaireValidation != null}"
                              th:text="${etape.commentaireValidation}"></div>
                     </div>
-                    <div>
+                    <div th:with="prevOk=${iter.index == 0 || etapes[iter.index - 1].statut.name() == 'SOUMISE' || etapes[iter.index - 1].statut.name() == 'VALIDEE'}">
                         <span th:if="${stage.enseignant == null}" class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
                             <i class="bi bi-lock-fill me-1"></i>
                             <span th:text="#{etudiant.step.locked}">En attente d'affectation</span>
                         </span>
-                        <span th:if="${stage.enseignant != null && livrables.empty && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                        <span th:if="${stage.enseignant != null && !prevOk && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                              class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
+                            <i class="bi bi-lock-fill me-1"></i>
+                            <span th:text="#{etudiant.step.finishPrev}">Terminez l'étape précédente</span>
+                        </span>
+                        <span th:if="${stage.enseignant != null && prevOk && livrables.empty && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
                               class="badge rounded-pill bg-gold-soft px-3 py-2">
                             <i class="bi bi-upload me-1"></i>
                             <span th:text="#{etudiant.step.needDeliverable}">Déposez un livrable d'abord</span>
                         </span>
-                        <form th:if="${stage.enseignant != null && !livrables.empty && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                        <form th:if="${stage.enseignant != null && prevOk && !livrables.empty && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
                               th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
                             <button type="submit" class="btn btn-sm ssr-btn-navy">
                                 <i class="bi bi-send me-1"></i>
@@ -189,9 +184,10 @@
                         <input type="text" th:field="*{titre}" class="form-control form-control-sm" th:placeholder="#{admin.col.titre}" required>
                     </div>
                     <div class="col-md-3">
-                        <select th:field="*{type}" class="form-select form-select-sm">
+                        <select id="livrableTypeSelect" th:field="*{type}" class="form-select form-select-sm">
                             <option th:each="t : ${typesLivrable}" th:value="${t}" th:text="#{'livrableType.' + ${t.name()}}"></option>
                         </select>
+                        <div class="form-text small" th:text="#{etudiant.livrable.recommended}">Livrable attendu</div>
                     </div>
                     <div class="col-md-4">
                         <input type="url" th:field="*{urlLien}" class="form-control form-control-sm" th:placeholder="#{etudiant.livrable.url}" required>
@@ -300,29 +296,30 @@
         </div>
     </div>
 
-    <script>
+    <script th:inline="javascript">
         function loadPdfPreview() {
             const frame = document.getElementById('pdfPreviewFrame');
             if (frame && !frame.getAttribute('src')) {
                 frame.setAttribute('src', frame.getAttribute('data-src'));
             }
         }
-        const avRange = document.getElementById('avRange');
-        const avLiveBadge = document.getElementById('avLiveBadge');
-        if (avRange && avLiveBadge) {
-            const syncPct = (val) => {
-                avRange.value = val;
-                avLiveBadge.textContent = val + '%';
-                document.querySelectorAll('.preset-pill').forEach((btn) => {
-                    btn.classList.toggle('active', Number(btn.dataset.pct) === Number(val));
-                });
-            };
-            avRange.addEventListener('input', () => syncPct(avRange.value));
-            document.querySelectorAll('.preset-pill').forEach((btn) => {
-                btn.addEventListener('click', () => syncPct(btn.dataset.pct));
-            });
-            syncPct(avRange.value);
-        }
+        (function () {
+            const select = document.getElementById('livrableTypeSelect');
+            if (!select) return;
+            const map = { 1: 'CAHIER_DES_CHARGES', 2: 'RAPPORT_INTERMEDIAIRE', 3: 'CODE_SOURCE', 4: 'RAPPORT_FINAL', 5: 'PRESENTATION' };
+            const etapesStatuts = /*[[${etapes != null ? etapes.![statut.name()] : {}}]]*/ [];
+            let currentOrdre = 1;
+            for (let i = 0; i < etapesStatuts.length; i++) {
+                if (etapesStatuts[i] !== 'VALIDEE') {
+                    currentOrdre = i + 1;
+                    break;
+                }
+            }
+            const recommended = map[currentOrdre] || 'CAHIER_DES_CHARGES';
+            if ([...select.options].some((o) => o.value === recommended)) {
+                select.value = recommended;
+            }
+        })();
     </script>
 </div>
 </body>

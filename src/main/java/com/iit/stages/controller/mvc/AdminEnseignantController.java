@@ -5,6 +5,8 @@ import com.iit.stages.exception.DuplicateResourceException;
 import com.iit.stages.model.Enseignant;
 import com.iit.stages.service.IEnseignantService;
 import jakarta.validation.Valid;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -40,7 +42,12 @@ public class AdminEnseignantController {
                          Model model) {
         Page<Enseignant> enseignants = enseignantService.listerPagines(
                 motCle, specialite, PageRequest.of(page, size, Sort.by("nom").ascending()));
+        Map<Long, Long> chargesParEnseignant = new HashMap<>();
+        for (Enseignant ens : enseignants.getContent()) {
+            chargesParEnseignant.put(ens.getId(), enseignantService.compterStagesActifs(ens.getId()));
+        }
         model.addAttribute("enseignants", enseignants);
+        model.addAttribute("chargesParEnseignant", chargesParEnseignant);
         model.addAttribute("specialites", enseignantService.listerSpecialites());
         model.addAttribute("motCle", motCle);
         model.addAttribute("specialite", specialite);
