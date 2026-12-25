@@ -15,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -43,7 +42,6 @@ public class EtudiantDashboardController {
     }
 
     @GetMapping("/dashboard")
-    @Transactional(readOnly = true)
     public String dashboard(Principal principal, Model model) {
         Stage stage = null;
         try {
