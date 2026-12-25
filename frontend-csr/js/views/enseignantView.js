@@ -7,6 +7,7 @@ import {
     formatDate,
     formatDateTime,
     openModal,
+    openPdfPreviewModal,
     renderMeetingBadge,
     renderObservationCard,
     renderStatusBadge,
@@ -192,9 +193,14 @@ async function renderSuiviStageDetail(api, container, stageId) {
                         <div class="progress-bar bg-success fw-bold" style="width:${stage.pourcentageAvancement}%">${stage.pourcentageAvancement}%</div>
                     </div>
                 </div>
-                <button id="btn-back-stagiaires" class="btn btn-light btn-sm fw-semibold">
-                    <i class="bi bi-arrow-left me-1"></i>${escapeHtml(t('action.back'))}
-                </button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="btn-teacher-stage-pdf" class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>PDF
+                    </button>
+                    <button id="btn-back-stagiaires" class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i>${escapeHtml(t('action.back'))}
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -402,6 +408,11 @@ async function renderSuiviStageDetail(api, container, stageId) {
     }
     if (cancelEvalBtn && evalFormEl) {
         cancelEvalBtn.addEventListener('click', () => evalFormEl.classList.add('d-none'));
+    }
+
+    const teacherPdfBtn = document.getElementById('btn-teacher-stage-pdf');
+    if (teacherPdfBtn) {
+        teacherPdfBtn.addEventListener('click', () => openPdfPreviewModal(api, stageId));
     }
 
     document.getElementById('btn-back-stagiaires').addEventListener('click', () => renderMesStagiaires(api, container));

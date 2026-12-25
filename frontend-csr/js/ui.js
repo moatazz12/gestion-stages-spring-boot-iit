@@ -87,6 +87,39 @@ export function confirmDeleteModal(itemLabel, onConfirm) {
     }
 }
 
+export async function openPdfPreviewModal(api, stageId) {
+    const body = openModal(t('student.pdfPreviewTitle'), `
+        <div class="text-center py-5 text-body-secondary">
+            <div class="spinner-border spinner-border-sm me-2" role="status"></div>${escapeHtml(t('common.loading'))}
+        </div>
+    `);
+    try {
+        const blobUrl = await api.fetchBlobUrl(`/exports/stages/${stageId}/pdf`);
+        body.innerHTML = `
+            <iframe src="${blobUrl}" style="width:100%; height:70vh; border:0; border-radius:0.5rem;" title="Aperçu PDF"></iframe>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
+                <button type="button" id="csr-pdf-download-btn" class="btn btn-danger btn-sm">
+                    <i class="bi bi-download me-1"></i>${escapeHtml(t('student.pdfDownloadConfirm'))}
+                </button>
+            </div>
+        `;
+        body.querySelector('#csr-pdf-download-btn').addEventListener('click', async () => {
+            try {
+                await api.downloadBlob(`/exports/stages/${stageId}/pdf?download=true`, `fiche-stage-${stageId}.pdf`);
+            } catch (err) {
+                showToast(formatApiError(err), 'danger');
+            }
+        });
+        const modalEl = document.getElementById('app-modal');
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            window.URL.revokeObjectURL(blobUrl);
+        }, { once: true });
+    } catch (err) {
+        body.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(formatApiError(err))}</div>`;
+    }
+}
+
 export function renderObservationCard(o, extraActionsHtml = '') {
     const isCritical = Boolean(o.importante);
     return `

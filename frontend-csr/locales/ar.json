@@ -228,7 +228,10 @@
     "fileHintCode": "رابط GitHub/GitLab أو أرشيف ZIP للكود المصدري.",
     "downloadFile": "تحميل",
     "versionAuto": "الإصدار (تلقائي إذا ترك فارغا)",
-    "orLink": "أو رابط خارجي (Canva, GitHub…)"
+    "orLink": "أو رابط خارجي (Canva, GitHub…)",
+    "downloadPdf": "تحميل بطاقة التربص PDF",
+    "pdfPreviewTitle": "معاينة بطاقة التربص",
+    "pdfDownloadConfirm": "تحميل ملف PDF"
   },
   "teacher": {
     "upcomingMeetings": "الاجتماعات المبرمجة القادمة",

@@ -228,7 +228,10 @@
     "fileHintCode": "GitHub/GitLab link or source code ZIP archive.",
     "downloadFile": "Download",
     "versionAuto": "Version (auto if empty)",
-    "orLink": "or external link (Canva, GitHub…)"
+    "orLink": "or external link (Canva, GitHub…)",
+    "downloadPdf": "Download PDF Sheet",
+    "pdfPreviewTitle": "Internship sheet preview",
+    "pdfDownloadConfirm": "Download PDF"
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",

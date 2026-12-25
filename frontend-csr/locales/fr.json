@@ -228,7 +228,10 @@
     "fileHintCode": "Lien GitHub/GitLab ou archive ZIP du code source.",
     "downloadFile": "Télécharger",
     "versionAuto": "Version (auto si vide)",
-    "orLink": "ou lien externe (Canva, GitHub…)"
+    "orLink": "ou lien externe (Canva, GitHub…)",
+    "downloadPdf": "Télécharger Fiche PDF",
+    "pdfPreviewTitle": "Aperçu de la fiche de stage",
+    "pdfDownloadConfirm": "Télécharger le PDF"
   },
   "teacher": {
     "upcomingMeetings": "Prochaines réunions planifiées",

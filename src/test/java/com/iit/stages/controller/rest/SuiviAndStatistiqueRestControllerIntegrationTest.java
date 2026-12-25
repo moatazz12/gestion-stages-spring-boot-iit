@@ -387,6 +387,13 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/exports/stages.csv")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
+
+        // 6. Export PDF REST (200 application/pdf pour Admin, Étudiant et Encadrant)
+        for (String tok : new String[]{adminToken, etudiantToken, enseignantToken}) {
+            mockMvc.perform(get("/api/v1/exports/stages/" + stagePrincipal.getId() + "/pdf")
+                            .header("Authorization", "Bearer " + tok))
+                    .andExpect(status().isOk());
+        }
     }
 
     @Test

@@ -6,6 +6,7 @@ import {
     formatApiError,
     formatDate,
     openModal,
+    openPdfPreviewModal,
     renderPagination,
     renderStatusBadge,
     showToast
@@ -67,9 +68,14 @@ async function renderDashboard(api, container) {
                     <h2 class="h4 fw-bold mb-1">${escapeHtml(t('nav.dashboard'))}</h2>
                     <p class="banner-subtitle small mb-0">${escapeHtml(t('admin.dashboardSubtitle'))}</p>
                 </div>
-                <span class="role-banner-pill">
-                    <i class="bi bi-briefcase-fill me-1"></i>${escapeHtml(stats.totalStages)} ${escapeHtml(t('nav.stages'))}
-                </span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button id="btn-dashboard-export-csv" class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i>${escapeHtml(t('admin.exportCsv'))}
+                    </button>
+                    <span class="role-banner-pill">
+                        <i class="bi bi-briefcase-fill me-1"></i>${escapeHtml(stats.totalStages)} ${escapeHtml(t('nav.stages'))}
+                    </span>
+                </div>
             </div>
         </div>
 
@@ -110,6 +116,17 @@ async function renderDashboard(api, container) {
             </div>
         </div>
     `;
+
+    const dashCsvBtn = document.getElementById('btn-dashboard-export-csv');
+    if (dashCsvBtn) {
+        dashCsvBtn.addEventListener('click', async () => {
+            try {
+                await api.downloadBlob('/exports/stages.csv', 'stages-iit.csv');
+            } catch (err) {
+                showToast(formatApiError(err), 'danger');
+            }
+        });
+    }
 
     if (typeof window.Chart !== 'undefined') {
         const statutEntries = Object.entries(stats.stagesParStatut || {});
@@ -780,6 +797,7 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
                                             </div>
                                         </td>
                                         <td class="text-end text-nowrap">
+                                            <button class="btn btn-sm btn-outline-danger btn-pdf-stage" data-id="${s.id}" title="PDF">PDF</button>
                                             ${(s.statut !== 'TERMINE' && s.statut !== 'ANNULE')
                                                 ? `<button class="btn btn-sm btn-outline-info btn-assign-stage" data-id="${s.id}" title="${escapeHtml(t('action.assign'))}"><i class="bi bi-person-plus"></i></button>`
                                                 : `<span class="badge text-bg-light border text-success me-1"><i class="bi bi-lock-fill"></i></span>`}
@@ -820,6 +838,10 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
 
     document.getElementById('btn-add-stage').addEventListener('click', () => {
         openStageFormModal(api, null, etudiantsPage.content, enseignantsPage.content, entreprisesPage.content, () => renderStages(api, container, state));
+    });
+
+    container.querySelectorAll('.btn-pdf-stage').forEach((btn) => {
+        btn.addEventListener('click', () => openPdfPreviewModal(api, Number(btn.dataset.id)));
     });
 
     container.querySelectorAll('.btn-edit-stage').forEach((btn) => {
