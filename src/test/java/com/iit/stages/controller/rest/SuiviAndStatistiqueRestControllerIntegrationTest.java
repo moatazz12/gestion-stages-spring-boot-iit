@@ -255,6 +255,14 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("REALISEE"));
 
+        // Une réunion REALISEE ne peut plus redevenir PLANIFIEE (400)
+        reunionDto.setStatut(StatutReunion.PLANIFIEE);
+        mockMvc.perform(put("/api/v1/reunions/" + reunionId)
+                        .header("Authorization", "Bearer " + enseignantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(reunionDto)))
+                .andExpect(status().isBadRequest());
+
         mockMvc.perform(delete("/api/v1/reunions/" + reunionId)
                         .header("Authorization", "Bearer " + enseignantToken))
                 .andExpect(status().isNoContent());
@@ -310,7 +318,7 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isNoContent());
 
-        // 4. Évaluation finale (1-1) : 204 avant création -> PUT (200) -> GET (200)
+        // 4. Évaluation finale (1-1) : 204 avant création -> bloquée avant 100% (400)
         mockMvc.perform(get("/api/v1/stages/" + stagePrincipal.getId() + "/evaluation")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isNoContent());
@@ -325,6 +333,47 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
                         .header("Authorization", "Bearer " + enseignantToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(evalDto)))
+                .andExpect(status().isBadRequest());
+
+        // Débloquer les 5 étapes avec leurs livrables correspondants puis enregistrer l'évaluation (200)
+        TypeLivrable[] typesParOrdre = {
+            TypeLivrable.CAHIER_DES_CHARGES,
+            TypeLivrable.RAPPORT_INTERMEDIAIRE,
+            TypeLivrable.CODE_SOURCE,
+            TypeLivrable.RAPPORT_FINAL,
+            TypeLivrable.PRESENTATION
+        };
+        MvcResult etapesRes = mockMvc.perform(get("/api/v1/stages/" + stagePrincipal.getId() + "/etapes")
+                        .header("Authorization", "Bearer " + etudiantToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode etapesArr = objectMapper.readTree(etapesRes.getResponse().getContentAsString());
+        for (int i = 0; i < 5; i++) {
+            LivrableDTO l = new LivrableDTO();
+            l.setTitre("Livrable étape " + (i + 1));
+            l.setUrlLien("https://github.com/moatazz12/gestion-stages-spring-boot-iit");
+            l.setType(typesParOrdre[i]);
+            mockMvc.perform(post("/api/v1/stages/" + stagePrincipal.getId() + "/livrables")
+                            .header("Authorization", "Bearer " + etudiantToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(l)))
+                    .andExpect(status().isCreated());
+            long eid = etapesArr.get(i).get("id").asLong();
+            mockMvc.perform(patch("/api/v1/etapes/" + eid + "/soumettre")
+                            .header("Authorization", "Bearer " + etudiantToken))
+                    .andExpect(status().isOk());
+            mockMvc.perform(patch("/api/v1/etapes/" + eid + "/valider")
+                            .header("Authorization", "Bearer " + enseignantToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(
+                                    new ValidationEtapeRequestDTO(StatutEtape.VALIDEE, "Validée"))))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(put("/api/v1/stages/" + stagePrincipal.getId() + "/evaluation")
+                        .header("Authorization", "Bearer " + enseignantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(evalDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.noteEncadrant").value(18.5))
                 .andExpect(jsonPath("$.validee").value(true));
@@ -333,6 +382,11 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
                         .header("Authorization", "Bearer " + etudiantToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.noteEncadrant").value(18.5));
+
+        // 5. Export CSV Admin REST (200 text/csv)
+        mockMvc.perform(get("/api/v1/exports/stages.csv")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
     }
 
     @Test

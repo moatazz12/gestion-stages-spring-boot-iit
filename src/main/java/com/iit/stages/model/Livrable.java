@@ -58,6 +58,14 @@ public class Livrable implements Serializable {
     @Column(length = 30)
     private String version;
 
+    @Size(max = 255, message = "Le nom de fichier ne doit pas dépasser 255 caractères")
+    @Column(name = "nom_fichier", length = 255)
+    private String nomFichier;
+
+    @Size(max = 500, message = "Le chemin de fichier ne doit pas dépasser 500 caractères")
+    @Column(name = "chemin_fichier", length = 500)
+    private String cheminFichier;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "stage_id", nullable = false)
     private Stage stage;
@@ -134,6 +142,22 @@ public class Livrable implements Serializable {
 
     public void setVersion(String version) {
         this.version = version;
+    }
+
+    public String getNomFichier() {
+        return nomFichier;
+    }
+
+    public void setNomFichier(String nomFichier) {
+        this.nomFichier = nomFichier;
+    }
+
+    public String getCheminFichier() {
+        return cheminFichier;
+    }
+
+    public void setCheminFichier(String cheminFichier) {
+        this.cheminFichier = cheminFichier;
     }
 
     public Stage getStage() {

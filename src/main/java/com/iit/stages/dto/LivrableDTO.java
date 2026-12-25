@@ -32,6 +32,8 @@ public class LivrableDTO {
     @Size(max = 30, message = "La version ne doit pas dépasser 30 caractères")
     private String version;
 
+    private String nomFichier;
+
     private Long stageId;
 
     public LivrableDTO() {
@@ -91,6 +93,14 @@ public class LivrableDTO {
 
     public void setVersion(String version) {
         this.version = version;
+    }
+
+    public String getNomFichier() {
+        return nomFichier;
+    }
+
+    public void setNomFichier(String nomFichier) {
+        this.nomFichier = nomFichier;
     }
 
     public Long getStageId() {

@@ -66,6 +66,7 @@ public class AdminStageController {
         }
         model.addAttribute("stages", stages);
         model.addAttribute("statuts", StatutStage.values());
+        model.addAttribute("etudiants", etudiantService.listerTous());
         model.addAttribute("entreprises", entrepriseService.listerToutes());
         model.addAttribute("enseignants", enseignants);
         model.addAttribute("chargesParEnseignant", chargesParEnseignant);

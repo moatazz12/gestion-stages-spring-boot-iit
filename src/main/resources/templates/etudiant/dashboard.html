@@ -136,7 +136,9 @@
                         <div class="small text-body-secondary mt-1" th:if="${etape.commentaireValidation != null}"
                              th:text="${etape.commentaireValidation}"></div>
                     </div>
-                    <div th:with="prevOk=${iter.index == 0 || etapes[iter.index - 1].statut.name() == 'SOUMISE' || etapes[iter.index - 1].statut.name() == 'VALIDEE'}">
+                    <div th:with="prevOk=${iter.index == 0 || etapes[iter.index - 1].statut.name() == 'SOUMISE' || etapes[iter.index - 1].statut.name() == 'VALIDEE'},
+                                  expectedType=${etape.ordre == 1 ? 'CAHIER_DES_CHARGES' : (etape.ordre == 2 ? 'RAPPORT_INTERMEDIAIRE' : (etape.ordre == 3 ? 'CODE_SOURCE' : (etape.ordre == 4 ? 'RAPPORT_FINAL' : 'PRESENTATION')))},
+                                  hasMatching=${livrables.![type.name()].contains(expectedType)}">
                         <span th:if="${stage.enseignant == null}" class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
                             <i class="bi bi-lock-fill me-1"></i>
                             <span th:text="#{etudiant.step.locked}">En attente d'affectation</span>
@@ -146,12 +148,12 @@
                             <i class="bi bi-lock-fill me-1"></i>
                             <span th:text="#{etudiant.step.finishPrev}">Terminez l'étape précédente</span>
                         </span>
-                        <span th:if="${stage.enseignant != null && prevOk && livrables.empty && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                        <span th:if="${stage.enseignant != null && prevOk && !hasMatching && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
                               class="badge rounded-pill bg-gold-soft px-3 py-2">
                             <i class="bi bi-upload me-1"></i>
-                            <span th:text="#{etudiant.step.needDeliverable}">Déposez un livrable d'abord</span>
+                            <span th:text="#{etudiant.step.needMatchingDeliverable}">Déposez le livrable attendu</span>
                         </span>
-                        <form th:if="${stage.enseignant != null && prevOk && !livrables.empty && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                        <form th:if="${stage.enseignant != null && prevOk && hasMatching && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
                               th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
                             <button type="submit" class="btn btn-sm ssr-btn-navy">
                                 <i class="bi bi-send me-1"></i>
@@ -179,33 +181,61 @@
                 <span th:text="#{etudiant.livrables.title}">Mes Livrables</span>
             </div>
             <div class="card-body pt-2">
-                <form th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${nouveauLivrable}" method="post" class="row g-2 mb-3">
+                <form th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${nouveauLivrable}"
+                      method="post" enctype="multipart/form-data" class="row g-2 mb-3 align-items-end">
                     <div class="col-md-3">
+                        <label class="form-label small mb-1 fw-semibold" th:text="#{admin.col.titre}">Titre</label>
                         <input type="text" th:field="*{titre}" class="form-control form-control-sm" th:placeholder="#{admin.col.titre}" required>
                     </div>
                     <div class="col-md-3">
+                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.recommended}">Type attendu</label>
                         <select id="livrableTypeSelect" th:field="*{type}" class="form-select form-select-sm">
                             <option th:each="t : ${typesLivrable}" th:value="${t}" th:text="#{'livrableType.' + ${t.name()}}"></option>
                         </select>
-                        <div class="form-text small" th:text="#{etudiant.livrable.recommended}">Livrable attendu</div>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="url" th:field="*{urlLien}" class="form-control form-control-sm" th:placeholder="#{etudiant.livrable.url}" required>
                     </div>
                     <div class="col-md-2">
-                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100" th:text="#{admin.btn.add}">Ajouter</button>
+                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.version}">Version</label>
+                        <input type="text" id="livrableVersionInput" th:field="*{version}" class="form-control form-control-sm" placeholder="v1">
+                    </div>
+                    <div class="col-md-4" id="livrableFileGroup">
+                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.file}">Fichier joint</label>
+                        <input type="file" id="livrableFileInput" name="fichier" class="form-control form-control-sm" accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="col-md-4 d-none" id="livrableUrlGroup">
+                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.url}">Lien URL</label>
+                        <input type="url" id="livrableUrlInput" th:field="*{urlLien}" class="form-control form-control-sm" placeholder="https://...">
+                    </div>
+                    <div class="col-md-9">
+                        <div class="form-text small mt-0" id="livrableFormatHint" th:text="#{etudiant.livrable.fileHintDoc}">Document PDF, DOC ou DOCX.</div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100">
+                            <i class="bi bi-cloud-arrow-up me-1"></i><span th:text="#{admin.btn.add}">Ajouter</span>
+                        </button>
                     </div>
                 </form>
 
                 <div th:each="l : ${livrables}" class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <strong class="small" th:text="${l.titre}"></strong>
-                        <span class="badge bg-light border text-body ms-1" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
-                        <div><a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a></div>
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                            <strong class="small" th:text="${l.titre}"></strong>
+                            <span class="badge bg-light border text-body" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
+                            <span th:if="${l.version != null && !l.version.isEmpty()}" class="badge rounded-pill text-bg-primary" th:text="${l.version}">v1</span>
+                        </div>
+                        <div th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}">
+                            <a th:href="@{/etudiant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
+                               class="small text-success fw-semibold text-decoration-none">
+                                <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
+                            </a>
+                        </div>
+                        <div th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}">
+                            <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a>
+                        </div>
                     </div>
-                    <form th:action="@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})}" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                    </form>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-ssr-delete"
+                            th:attr="data-action=@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})},data-label=${l.titre}">
+                        <i class="bi bi-trash"></i>
+                    </button>
                 </div>
                 <p th:if="${livrables.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucun livrable.</p>
             </div>
@@ -239,9 +269,16 @@
                         <span th:text="#{enseignant.section.observations}">Observations & Recommandations</span>
                     </div>
                     <div class="card-body pt-2">
-                        <div th:each="obs : ${observations}" class="milestone-row mb-2">
+                        <div th:each="obs : ${observations}" class="milestone-row mb-2"
+                             th:classappend="${obs.importante} ? 'obs-card-critical' : 'obs-card-normal'">
+                            <div class="mb-1">
+                                <span th:if="${obs.importante}" class="badge rounded-pill text-bg-danger me-1">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="#{obs.critical}">Critique</span>
+                                </span>
+                                <span th:if="${!obs.importante}" class="badge rounded-pill text-bg-secondary bg-opacity-75 me-1" th:text="#{obs.normal}">Normale</span>
+                            </div>
                             <strong class="small" th:text="${obs.contenu}"></strong>
-                            <div class="small text-primary mt-1" th:if="${obs.recommandation != null}" th:text="${obs.recommandation}"></div>
+                            <div class="small text-primary mt-1" th:if="${obs.recommandation != null && !obs.recommandation.isEmpty()}" th:text="${obs.recommandation}"></div>
                         </div>
                         <p th:if="${observations.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucune observation.</p>
                     </div>
@@ -306,6 +343,18 @@
         (function () {
             const select = document.getElementById('livrableTypeSelect');
             if (!select) return;
+            const fileGroup = document.getElementById('livrableFileGroup');
+            const urlGroup = document.getElementById('livrableUrlGroup');
+            const fileInput = document.getElementById('livrableFileInput');
+            const urlInput = document.getElementById('livrableUrlInput');
+            const versionInput = document.getElementById('livrableVersionInput');
+            const hint = document.getElementById('livrableFormatHint');
+
+            const hintDoc = /*[[#{etudiant.livrable.fileHintDoc}]]*/ 'Document PDF, DOC ou DOCX.';
+            const hintPres = /*[[#{etudiant.livrable.fileHintPres}]]*/ 'Fichier PPTX/PDF ou lien Canva / Slides.';
+            const hintCode = /*[[#{etudiant.livrable.fileHintCode}]]*/ 'Lien GitHub/GitLab ou archive ZIP.';
+            const existingTypes = /*[[${livrables.![type.name()]}]]*/ [];
+
             const map = { 1: 'CAHIER_DES_CHARGES', 2: 'RAPPORT_INTERMEDIAIRE', 3: 'CODE_SOURCE', 4: 'RAPPORT_FINAL', 5: 'PRESENTATION' };
             const etapesStatuts = /*[[${etapes != null ? etapes.![statut.name()] : {}}]]*/ [];
             let currentOrdre = 1;
@@ -319,6 +368,49 @@
             if ([...select.options].some((o) => o.value === recommended)) {
                 select.value = recommended;
             }
+
+            function syncDeliverableMode() {
+                const tp = select.value;
+                const count = existingTypes.filter((x) => x === tp).length;
+                if (versionInput) {
+                    versionInput.value = `v${count + 1}`;
+                }
+                if (tp === 'CAHIER_DES_CHARGES' || tp === 'RAPPORT_INTERMEDIAIRE' || tp === 'RAPPORT_FINAL') {
+                    fileGroup.classList.remove('d-none');
+                    urlGroup.classList.add('d-none');
+                    fileInput.setAttribute('accept', '.pdf,.doc,.docx');
+                    fileInput.required = true;
+                    urlInput.required = false;
+                    urlInput.value = '';
+                    hint.textContent = hintDoc;
+                } else if (tp === 'CODE_SOURCE') {
+                    fileGroup.classList.remove('d-none');
+                    urlGroup.classList.remove('d-none');
+                    fileInput.setAttribute('accept', '.zip');
+                    fileInput.required = false;
+                    urlInput.required = false;
+                    urlInput.placeholder = 'https://github.com/...';
+                    hint.textContent = hintCode;
+                } else if (tp === 'PRESENTATION') {
+                    fileGroup.classList.remove('d-none');
+                    urlGroup.classList.remove('d-none');
+                    fileInput.setAttribute('accept', '.pptx,.ppt,.pdf');
+                    fileInput.required = false;
+                    urlInput.required = false;
+                    urlInput.placeholder = 'https://www.canva.com/...';
+                    hint.textContent = hintPres;
+                } else {
+                    fileGroup.classList.remove('d-none');
+                    urlGroup.classList.remove('d-none');
+                    fileInput.setAttribute('accept', '.pdf,.doc,.docx,.pptx,.ppt,.zip');
+                    fileInput.required = false;
+                    urlInput.required = false;
+                    hint.textContent = hintPres;
+                }
+            }
+
+            select.addEventListener('change', syncDeliverableMode);
+            syncDeliverableMode();
         })();
     </script>
 </div>

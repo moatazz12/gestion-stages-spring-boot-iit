@@ -1,6 +1,7 @@
 import { t } from '../i18n.js';
 import {
     closeModal,
+    confirmDeleteModal,
     escapeHtml,
     formatApiError,
     formatDate,
@@ -166,7 +167,7 @@ async function renderEtudiants(api, container, state = { page: 0, motCle: '', fi
                     </button>
                 </div>
 
-                <form id="filter-etudiants-form" class="row g-2 mb-3">
+                <form id="filter-etudiants-form" class="row g-2 mb-3 filter-toolbar mx-0">
                     <div class="col-md-5">
                         <input name="motCle" class="form-control form-control-sm" value="${escapeHtml(state.motCle)}"
                                placeholder="${escapeHtml(t('action.search'))}...">
@@ -245,15 +246,18 @@ async function renderEtudiants(api, container, state = { page: 0, motCle: '', fi
     });
 
     container.querySelectorAll('.btn-del-etu').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
-            try {
-                await api.del(`/etudiants/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
-                renderEtudiants(api, container, state);
-            } catch (err) {
-                showToast(formatApiError(err), 'danger');
-            }
+        btn.addEventListener('click', () => {
+            const item = pageData.content.find((x) => x.id === Number(btn.dataset.id));
+            const label = item ? `${item.prenom} ${item.nom}` : '';
+            confirmDeleteModal(label, async () => {
+                try {
+                    await api.del(`/etudiants/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderEtudiants(api, container, state);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
         });
     });
 }
@@ -347,7 +351,7 @@ async function renderEnseignants(api, container, state = { page: 0, motCle: '', 
                     </button>
                 </div>
 
-                <form id="filter-ens-form" class="row g-2 mb-3">
+                <form id="filter-ens-form" class="row g-2 mb-3 filter-toolbar mx-0">
                     <div class="col-md-5">
                         <input name="motCle" class="form-control form-control-sm" value="${escapeHtml(state.motCle)}"
                                placeholder="${escapeHtml(t('action.search'))}...">
@@ -426,15 +430,18 @@ async function renderEnseignants(api, container, state = { page: 0, motCle: '', 
     });
 
     container.querySelectorAll('.btn-del-ens').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
-            try {
-                await api.del(`/enseignants/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
-                renderEnseignants(api, container, state);
-            } catch (err) {
-                showToast(formatApiError(err), 'danger');
-            }
+        btn.addEventListener('click', () => {
+            const item = pageData.content.find((x) => x.id === Number(btn.dataset.id));
+            const label = item ? `${item.prenom} ${item.nom}` : '';
+            confirmDeleteModal(label, async () => {
+                try {
+                    await api.del(`/enseignants/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderEnseignants(api, container, state);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
         });
     });
 }
@@ -529,7 +536,7 @@ async function renderEntreprises(api, container, state = { page: 0, motCle: '', 
                     </button>
                 </div>
 
-                <form id="filter-ent-form" class="row g-2 mb-3">
+                <form id="filter-ent-form" class="row g-2 mb-3 filter-toolbar mx-0">
                     <div class="col-md-5">
                         <input name="motCle" class="form-control form-control-sm" value="${escapeHtml(state.motCle)}"
                                placeholder="${escapeHtml(t('action.search'))}...">
@@ -608,15 +615,17 @@ async function renderEntreprises(api, container, state = { page: 0, motCle: '', 
     });
 
     container.querySelectorAll('.btn-del-ent').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
-            try {
-                await api.del(`/entreprises/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
-                renderEntreprises(api, container, state);
-            } catch (err) {
-                showToast(formatApiError(err), 'danger');
-            }
+        btn.addEventListener('click', () => {
+            const item = pageData.content.find((x) => x.id === Number(btn.dataset.id));
+            confirmDeleteModal(item?.nom || '', async () => {
+                try {
+                    await api.del(`/entreprises/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderEntreprises(api, container, state);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
         });
     });
 }
@@ -712,12 +721,17 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
             <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h2 class="h5 mb-0"><i class="bi bi-briefcase-fill text-warning me-2"></i>${escapeHtml(t('nav.stages'))}</h2>
-                    <button id="btn-add-stage" class="btn btn-primary btn-sm">
-                        <i class="bi bi-plus-lg me-1"></i>${escapeHtml(t('action.add'))}
-                    </button>
+                    <div class="d-flex gap-2">
+                        <button id="btn-export-stages-csv" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>${escapeHtml(t('admin.exportCsv'))}
+                        </button>
+                        <button id="btn-add-stage" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>${escapeHtml(t('action.add'))}
+                        </button>
+                    </div>
                 </div>
 
-                <form id="filter-stages-form" class="row g-2 mb-3">
+                <form id="filter-stages-form" class="row g-2 mb-3 filter-toolbar mx-0">
                     <div class="col-md-5">
                         <input name="motCle" class="form-control form-control-sm" value="${escapeHtml(state.motCle)}"
                                placeholder="${escapeHtml(t('action.search'))}...">
@@ -796,6 +810,14 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
         renderStages(api, container, { page: 0, motCle: '', statut: '' });
     });
 
+    document.getElementById('btn-export-stages-csv').addEventListener('click', async () => {
+        try {
+            await api.downloadBlob('/exports/stages.csv', 'stages-iit.csv');
+        } catch (err) {
+            showToast(formatApiError(err), 'danger');
+        }
+    });
+
     document.getElementById('btn-add-stage').addEventListener('click', () => {
         openStageFormModal(api, null, etudiantsPage.content, enseignantsPage.content, entreprisesPage.content, () => renderStages(api, container, state));
     });
@@ -815,15 +837,17 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
     });
 
     container.querySelectorAll('.btn-del-stage').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
-            try {
-                await api.del(`/stages/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
-                renderStages(api, container, state);
-            } catch (err) {
-                showToast(formatApiError(err), 'danger');
-            }
+        btn.addEventListener('click', () => {
+            const item = pageData.content.find((x) => x.id === Number(btn.dataset.id));
+            confirmDeleteModal(item?.titre || '', async () => {
+                try {
+                    await api.del(`/stages/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderStages(api, container, state);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
         });
     });
 }

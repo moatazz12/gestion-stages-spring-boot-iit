@@ -10,6 +10,7 @@ import com.iit.stages.service.IExportService;
 import com.iit.stages.service.IStageService;
 import com.iit.stages.service.ISuiviStageService;
 import java.security.Principal;
+import java.util.Locale;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -116,24 +118,57 @@ public class EtudiantDashboardController {
     @PostMapping("/stages/{stageId}/livrables")
     public String deposerLivrable(@PathVariable Long stageId,
                                   @ModelAttribute Livrable livrable,
+                                  @RequestParam(value = "fichier", required = false) MultipartFile fichier,
                                   Principal principal,
                                   RedirectAttributes redirectAttributes) {
         livrable.setId(null);
-        String url = livrable.getUrlLien() != null ? livrable.getUrlLien().trim() : "";
-        String urlLower = url.toLowerCase();
-        if (url.isEmpty() || (!urlLower.startsWith("http://") && !urlLower.startsWith("https://"))) {
-            redirectAttributes.addFlashAttribute("errorMessage",
-                    "Le lien du livrable doit commencer par http:// ou https://.");
-            return "redirect:/etudiant/dashboard";
-        }
-        livrable.setUrlLien(url);
+        TypeLivrable type = livrable.getType() != null ? livrable.getType() : TypeLivrable.AUTRE;
         try {
+            if (fichier != null && !fichier.isEmpty()) {
+                suiviStageService.deposerLivrableAvecFichier(
+                        stageId, principal.getName(), livrable.getTitre(),
+                        type, livrable.getVersion(), livrable.getDescription(), fichier);
+                redirectAttributes.addFlashAttribute("successMessage", "Livrable déposé avec succès.");
+                return "redirect:/etudiant/dashboard";
+            }
+            if (type == TypeLivrable.CAHIER_DES_CHARGES
+                    || type == TypeLivrable.RAPPORT_INTERMEDIAIRE
+                    || type == TypeLivrable.RAPPORT_FINAL) {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                        "Pour ce type de document, veuillez joindre un fichier PDF, DOC ou DOCX.");
+                return "redirect:/etudiant/dashboard";
+            }
+            String url = livrable.getUrlLien() != null ? livrable.getUrlLien().trim() : "";
+            String urlLower = url.toLowerCase(Locale.ROOT);
+            if (url.isEmpty() || (!urlLower.startsWith("http://") && !urlLower.startsWith("https://"))) {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                        "Veuillez joindre un fichier ou fournir un lien valide commençant par http:// ou https://.");
+                return "redirect:/etudiant/dashboard";
+            }
+            livrable.setUrlLien(url);
             suiviStageService.deposerLivrable(stageId, principal.getName(), livrable);
             redirectAttributes.addFlashAttribute("successMessage", "Livrable déposé avec succès.");
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/etudiant/dashboard";
+    }
+
+    @GetMapping("/livrables/{livrableId}/fichier")
+    public ResponseEntity<byte[]> telechargerFichierLivrable(@PathVariable Long livrableId,
+                                                             Principal principal) {
+        Livrable livrable = suiviStageService.trouverLivrableParId(livrableId);
+        if (livrable.getStage() == null
+                || livrable.getStage().getEtudiant() == null
+                || !livrable.getStage().getEtudiant().getEmail().equalsIgnoreCase(principal.getName())) {
+            throw new UnauthorizedActionException("Vous ne pouvez consulter que les livrables de votre propre stage.");
+        }
+        byte[] contenu = suiviStageService.lireFichierLivrable(livrableId);
+        String nom = livrable.getNomFichier() != null ? livrable.getNomFichier() : "livrable-" + livrableId;
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nom + "\"")
+                .contentType(determinerMediaType(nom))
+                .body(contenu);
     }
 
     @PostMapping("/livrables/{livrableId}/supprimer")
@@ -147,5 +182,28 @@ public class EtudiantDashboardController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/etudiant/dashboard";
+    }
+
+    private MediaType determinerMediaType(String nomFichier) {
+        String lower = nomFichier.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".pdf")) {
+            return MediaType.APPLICATION_PDF;
+        }
+        if (lower.endsWith(".docx")) {
+            return MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        }
+        if (lower.endsWith(".doc")) {
+            return MediaType.parseMediaType("application/msword");
+        }
+        if (lower.endsWith(".pptx")) {
+            return MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        }
+        if (lower.endsWith(".ppt")) {
+            return MediaType.parseMediaType("application/vnd.ms-powerpoint");
+        }
+        if (lower.endsWith(".zip")) {
+            return MediaType.parseMediaType("application/zip");
+        }
+        return MediaType.APPLICATION_OCTET_STREAM;
     }
 }

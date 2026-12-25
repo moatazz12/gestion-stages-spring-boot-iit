@@ -109,6 +109,7 @@ public final class SuiviMapper {
         dto.setType(entity.getType());
         dto.setDateDepot(entity.getDateDepot());
         dto.setVersion(entity.getVersion());
+        dto.setNomFichier(entity.getNomFichier());
         dto.setStageId(entity.getStage() != null ? entity.getStage().getId() : null);
         return dto;
     }

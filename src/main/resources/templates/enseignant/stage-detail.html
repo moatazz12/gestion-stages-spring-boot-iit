@@ -57,7 +57,8 @@
                               th:text="#{'etape.' + ${etape.statut.name()}}">SOUMISE</span>
                     </div>
                 </div>
-                <form th:action="@{/enseignant/stages/{sid}/etapes/{eid}/valider(sid=${stage.id}, eid=${etape.id})}"
+                <form th:if="${etape.statut.name() == 'SOUMISE'}"
+                      th:action="@{/enseignant/stages/{sid}/etapes/{eid}/valider(sid=${stage.id}, eid=${etape.id})}"
                       method="post" class="row g-2 align-items-center">
                     <div class="col-md-7">
                         <input type="text" name="commentaire" th:value="${etape.commentaireValidation}"
@@ -72,6 +73,14 @@
                         </button>
                     </div>
                 </form>
+                <div th:if="${etape.statut.name() != 'SOUMISE'}" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="small text-body-secondary" th:if="${etape.commentaireValidation != null && !etape.commentaireValidation.isEmpty()}"
+                          th:text="${etape.commentaireValidation}"></span>
+                    <span th:if="${etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR'}"
+                          class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-1">
+                        <i class="bi bi-clock me-1"></i><span th:text="#{enseignant.step.awaitingSubmission}">En attente de soumission</span>
+                    </span>
+                </div>
             </div>
             <p th:if="${etapes.empty}" class="text-body-secondary mb-0" th:text="#{admin.empty}">Aucune étape.</p>
         </div>
@@ -119,9 +128,10 @@
                                         data-bs-toggle="collapse" th:attr="data-bs-target='#reunionEdit' + ${r.id}">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id}, rid=${r.id})}" method="post">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-ssr-delete"
+                                        th:attr="data-action=@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id}, rid=${r.id})},data-label=${r.sujet}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             </div>
                         </div>
                         <div class="collapse mt-2 pt-2 border-top" th:id="'reunionEdit' + ${r.id}">
@@ -130,6 +140,7 @@
                                 <div class="col-sm-4">
                                     <select name="statut" class="form-select form-select-sm">
                                         <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="#{'reunion.' + ${st.name()}}"
+                                                th:disabled="${st.name() == 'PLANIFIEE' && (r.statut.name() == 'REALISEE' || r.statut.name() == 'ANNULEE')}"
                                                 th:selected="${st == r.statut}"></option>
                                     </select>
                                 </div>
@@ -165,16 +176,32 @@
                         <div class="col-sm-4">
                             <button type="submit" class="btn btn-sm ssr-btn-navy w-100" th:text="#{admin.btn.add}">Ajouter</button>
                         </div>
+                        <div class="col-12">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="obsCriticalCheck" th:field="*{importante}">
+                                <label class="form-check-label small fw-semibold text-danger" for="obsCriticalCheck">
+                                    <i class="bi bi-exclamation-octagon-fill me-1"></i><span th:text="#{obs.markCritical}">Marquer comme critique / importante</span>
+                                </label>
+                            </div>
+                        </div>
                     </form>
 
-                    <div th:each="obs : ${observations}" class="milestone-row mb-2 d-flex justify-content-between align-items-start gap-2">
+                    <div th:each="obs : ${observations}" class="milestone-row mb-2 d-flex justify-content-between align-items-start gap-2"
+                         th:classappend="${obs.importante} ? 'obs-card-critical' : 'obs-card-normal'">
                         <div>
+                            <div class="mb-1">
+                                <span th:if="${obs.importante}" class="badge rounded-pill text-bg-danger me-1">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="#{obs.critical}">Critique</span>
+                                </span>
+                                <span th:if="${!obs.importante}" class="badge rounded-pill text-bg-secondary bg-opacity-75 me-1" th:text="#{obs.normal}">Normale</span>
+                            </div>
                             <div class="fw-semibold small" th:text="${obs.contenu}"></div>
-                            <div class="small text-primary mt-1" th:if="${obs.recommandation != null}" th:text="${obs.recommandation}"></div>
+                            <div class="small text-primary mt-1" th:if="${obs.recommandation != null && !obs.recommandation.isEmpty()}" th:text="${obs.recommandation}"></div>
                         </div>
-                        <form th:action="@{/enseignant/stages/{sid}/observations/{oid}/supprimer(sid=${stage.id}, oid=${obs.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                        </form>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-ssr-delete"
+                                th:attr="data-action=@{/enseignant/stages/{sid}/observations/{oid}/supprimer(sid=${stage.id}, oid=${obs.id})},data-label=${obs.contenu}">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -190,12 +217,21 @@
                     <span th:text="#{enseignant.section.livrables}">Livrables déposés</span>
                 </div>
                 <div class="card-body pt-2">
-                    <div th:each="l : ${livrables}" class="milestone-row mb-2">
-                        <div class="fw-semibold small">
-                            <span th:text="${l.titre}"></span>
-                            <span class="badge bg-light border text-body ms-1" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
+                    <div th:each="l : ${livrables}" class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
+                                <span th:text="${l.titre}"></span>
+                                <span class="badge bg-light border text-body" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
+                                <span th:if="${l.version != null && !l.version.isEmpty()}" class="badge rounded-pill text-bg-primary" th:text="${l.version}">v1</span>
+                            </div>
+                            <a th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}"
+                               th:href="@{/enseignant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
+                               class="small text-success fw-semibold text-decoration-none">
+                                <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
+                            </a>
+                            <a th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}"
+                               th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a>
                         </div>
-                        <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a>
                     </div>
                     <p th:if="${livrables.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucun enregistrement.</p>
                 </div>
@@ -210,6 +246,13 @@
                     <span th:text="#{enseignant.section.evaluation}">Évaluation finale</span>
                 </div>
                 <div class="card-body pt-2">
+                    <!-- Verrouillé tant que les 5 étapes ne sont pas validées à 100 % -->
+                    <div th:if="${stage.pourcentageAvancement < 100}" class="alert alert-warning d-flex align-items-center gap-2 mb-0">
+                        <i class="bi bi-lock-fill fs-5"></i>
+                        <span class="small fw-semibold" th:text="#{enseignant.eval.locked}">L'évaluation finale sera débloquée une fois les 5 étapes validées (100 %).</span>
+                    </div>
+
+                    <div th:if="${stage.pourcentageAvancement >= 100}">
                     <!-- Résumé lecture seule si une évaluation existe déjà -->
                     <div th:if="${evaluation.id != null}" class="milestone-row is-validated mb-2">
                         <div class="d-flex justify-content-between align-items-start gap-2">
@@ -247,6 +290,7 @@
                                 <button type="submit" class="btn btn-sm btn-success w-100" th:text="#{admin.btn.save}">Enregistrer</button>
                             </div>
                         </form>
+                    </div>
                     </div>
                 </div>
             </div>

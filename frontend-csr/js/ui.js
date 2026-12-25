@@ -61,6 +61,51 @@ export function closeModal() {
     }
 }
 
+export function confirmDeleteModal(itemLabel, onConfirm) {
+    const body = openModal(t('modal.deleteTitle'), `
+        <div class="text-center py-2">
+            <div class="csr-delete-icon mx-auto mb-3">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <p class="text-body-secondary mb-1">${escapeHtml(t('modal.deleteMessage'))}</p>
+            ${itemLabel ? `<p class="fw-semibold mb-4">${escapeHtml(itemLabel)}</p>` : '<div class="mb-3"></div>'}
+            <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
+                <button type="button" id="csr-confirm-delete-btn" class="btn btn-danger px-4">
+                    <i class="bi bi-trash me-1"></i>${escapeHtml(t('modal.deleteConfirm'))}
+                </button>
+            </div>
+        </div>
+    `);
+    const confirmBtn = body.querySelector('#csr-confirm-delete-btn');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', async () => {
+            confirmBtn.disabled = true;
+            closeModal();
+            await onConfirm();
+        });
+    }
+}
+
+export function renderObservationCard(o, extraActionsHtml = '') {
+    const isCritical = Boolean(o.importante);
+    return `
+        <div class="milestone-row mb-2 ${isCritical ? 'obs-card-critical' : 'obs-card-normal'}">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    ${isCritical
+                        ? `<span class="badge rounded-pill text-bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>${escapeHtml(t('obs.critical'))}</span>`
+                        : `<span class="badge rounded-pill text-bg-secondary bg-opacity-75">${escapeHtml(t('obs.normal'))}</span>`}
+                    <small class="text-body-secondary">${o.auteurNomComplet ? `${escapeHtml(o.auteurNomComplet)} • ` : ''}${formatDateTime(o.dateCreation)}</small>
+                </div>
+                ${extraActionsHtml}
+            </div>
+            <div class="small fw-semibold">${escapeHtml(o.contenu)}</div>
+            ${o.recommandation ? `<div class="small text-primary mt-1">${escapeHtml(o.recommandation)}</div>` : ''}
+        </div>
+    `;
+}
+
 export function renderStatusBadge(statut) {
     const colors = {
         EN_ATTENTE: 'secondary',

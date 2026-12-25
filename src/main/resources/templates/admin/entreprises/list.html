@@ -53,10 +53,12 @@
                 <td th:text="${e.emailContact}"></td>
                 <td th:text="${e.tuteurEntreprise}"></td>
                 <td class="d-flex gap-1">
-                    <a th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>
-                    <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post" onsubmit="return confirm('Confirmer la suppression ?');">
-                        <button type="submit" class="btn btn-sm btn-danger" th:text="#{admin.btn.delete}">Supprimer</button>
-                    </form>
+                    <button type="button" class="btn btn-sm btn-warning btn-edit-ent-modal"
+                            th:attr="data-id=${e.id},data-nom=${e.nom},data-secteur=${e.secteur},data-ville=${e.ville},data-email=${e.emailContact},data-telephone=${e.telephone},data-tuteur=${e.tuteurEntreprise},data-adresse=${e.adresse}"
+                            th:text="#{admin.btn.edit}">Modifier</button>
+                    <button type="button" class="btn btn-sm btn-danger btn-ssr-delete"
+                            th:attr="data-action=@{/admin/entreprises/{id}/supprimer(id=${e.id})},data-label=${e.nom}"
+                            th:text="#{admin.btn.delete}">Supprimer</button>
                 </td>
             </tr>
             <tr th:if="${entreprises.empty}">
@@ -80,6 +82,73 @@
             </li>
         </ul>
     </nav>
+
+    <!-- Modale Édition Entreprise -->
+    <div class="modal fade" id="editEntrepriseModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>
+                        <span th:text="#{admin.entreprises.form.title}">Modifier l'entreprise</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/entreprises/sauvegarder}" method="post">
+                    <input type="hidden" name="id" id="editEntId">
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.nom}">Nom</label>
+                            <input type="text" name="nom" id="editEntNom" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.secteur}">Secteur</label>
+                            <input type="text" name="secteur" id="editEntSecteur" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.ville}">Ville</label>
+                            <input type="text" name="ville" id="editEntVille" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.email}">Email contact</label>
+                            <input type="email" name="emailContact" id="editEntEmail" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.telephone}">Téléphone</label>
+                            <input type="text" name="telephone" id="editEntTel" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.tuteur}">Tuteur entreprise</label>
+                            <input type="text" name="tuteurEntreprise" id="editEntTuteur" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.adresse}">Adresse</label>
+                            <input type="text" name="adresse" id="editEntAdresse" class="form-control">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" th:text="#{admin.btn.cancel}">Annuler</button>
+                        <button type="submit" class="btn btn-primary btn-sm" th:text="#{admin.btn.save}">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.btn-edit-ent-modal').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.getElementById('editEntId').value = btn.dataset.id || '';
+                document.getElementById('editEntNom').value = btn.dataset.nom || '';
+                document.getElementById('editEntSecteur').value = btn.dataset.secteur || '';
+                document.getElementById('editEntVille').value = btn.dataset.ville || '';
+                document.getElementById('editEntEmail').value = btn.dataset.email || '';
+                document.getElementById('editEntTel').value = btn.dataset.telephone || '';
+                document.getElementById('editEntTuteur').value = btn.dataset.tuteur || '';
+                document.getElementById('editEntAdresse').value = btn.dataset.adresse || '';
+                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('editEntrepriseModal')).show();
+            });
+        });
+    </script>
 </div>
 </body>
 </html>

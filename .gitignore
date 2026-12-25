@@ -36,3 +36,6 @@ frontend-csr/.env.local
 *.log
 .DS_Store
 Thumbs.db
+
+# Fichiers uploadés localement (livrables)
+uploads/
