@@ -142,6 +142,28 @@ export class ApiClient {
         setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
 
+    async fetchBlobUrl(endpoint) {
+        const headers = {
+            'Accept-Language': getLanguage()
+        };
+        const token = this.getToken();
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        const response = await fetch(`${this.baseUrl}${endpoint}`, { method: 'GET', headers });
+        if (response.status === 401) {
+            this.logout();
+            if (typeof this.onUnauthorized === 'function') {
+                this.onUnauthorized();
+            }
+        }
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        const blob = await response.blob();
+        return window.URL.createObjectURL(blob);
+    }
+
     async getXml(endpoint) {
         const headers = {
             'Accept': 'application/xml',

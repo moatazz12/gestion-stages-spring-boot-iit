@@ -7,6 +7,7 @@ import {
     formatDate,
     formatDateTime,
     openModal,
+    openPdfPreviewModal,
     renderMeetingBadge,
     renderObservationCard,
     renderStatusBadge,
@@ -134,7 +135,12 @@ export async function renderEtudiantView(api, container) {
                         <span><i class="bi bi-calendar3 me-1"></i>${formatDate(stage.dateDebut)} → ${formatDate(stage.dateFin)}</span>
                     </div>
                 </div>
-                <span class="role-banner-pill fs-6">${stage.pourcentageAvancement}%</span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" id="btn-student-pdf" class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>${escapeHtml(t('student.downloadPdf'))}
+                    </button>
+                    <span class="role-banner-pill fs-6">${stage.pourcentageAvancement}%</span>
+                </div>
             </div>
             <div class="mt-3 position-relative">
                 <div class="progress portal-progress-lg bg-white bg-opacity-25">
@@ -334,6 +340,11 @@ export async function renderEtudiantView(api, container) {
                 showToast(formatApiError(err), 'danger');
             }
         });
+    }
+
+    const stuPdfBtn = document.getElementById('btn-student-pdf');
+    if (stuPdfBtn) {
+        stuPdfBtn.addEventListener('click', () => openPdfPreviewModal(api, stage.id));
     }
 
     container.querySelectorAll('.btn-submit-step').forEach((btn) => {

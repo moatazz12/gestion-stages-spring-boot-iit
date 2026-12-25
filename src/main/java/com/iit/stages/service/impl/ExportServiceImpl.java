@@ -156,23 +156,23 @@ public class ExportServiceImpl implements IExportService {
                 .orElseThrow(() -> new ResourceNotFoundException("Stage", stageId));
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4, 30, 30, 26, 26);
+        Document document = new Document(PageSize.A4, 22, 22, 18, 16);
 
         try {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            Font fontBannerTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, Color.WHITE);
-            Font fontBannerSub = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, IIT_GOLD);
-            Font fontBannerMeta = FontFactory.getFont(FontFactory.HELVETICA, 8, new Color(220, 232, 248));
-            Font fontSection = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10.5f, IIT_NAVY_DARK);
-            Font fontCardTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, IIT_NAVY);
-            Font fontLabel = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, TEXT_MUTED);
-            Font fontBody = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, TEXT_DARK);
-            Font fontBodyBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, TEXT_DARK);
-            Font fontMuted = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 8, TEXT_MUTED);
-            Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, Color.WHITE);
-            Font fontNote = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, COLOR_SUCCESS);
+            Font fontBannerTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12.5f, Color.WHITE);
+            Font fontBannerSub = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, IIT_GOLD);
+            Font fontBannerMeta = FontFactory.getFont(FontFactory.HELVETICA, 7.2f, new Color(220, 232, 248));
+            Font fontSection = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9f, IIT_NAVY_DARK);
+            Font fontCardTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, IIT_NAVY);
+            Font fontLabel = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.3f, TEXT_MUTED);
+            Font fontBody = FontFactory.getFont(FontFactory.HELVETICA, 7.3f, TEXT_DARK);
+            Font fontBodyBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.3f, TEXT_DARK);
+            Font fontMuted = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 7f, TEXT_MUTED);
+            Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.2f, Color.WHITE);
+            Font fontNote = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, COLOR_SUCCESS);
 
             // 1. Bandeau officiel institutionnel IIT (Bleu Royal + liseré Or + Logo)
             document.add(construireBandeauEntete(stage, fontBannerTitle, fontBannerSub, fontBannerMeta));
@@ -219,7 +219,7 @@ public class ExportServiceImpl implements IExportService {
                             + LocalDateTime.now().format(FORMAT_DATE_HEURE),
                     fontMuted);
             pied.setAlignment(Element.ALIGN_CENTER);
-            pied.setSpacingBefore(10);
+            pied.setSpacingBefore(4);
             document.add(pied);
 
             document.close();
@@ -234,28 +234,28 @@ public class ExportServiceImpl implements IExportService {
                                               Font fontTitle,
                                               Font fontSub,
                                               Font fontMeta) {
-        PdfPTable banner = new PdfPTable(new float[]{1.6f, 4.4f});
+        PdfPTable banner = new PdfPTable(new float[]{1.45f, 4.55f});
         banner.setWidthPercentage(100);
-        banner.setSpacingAfter(12);
+        banner.setSpacingAfter(6);
 
         // Cellule Logo sur fond blanc propre
         PdfPCell logoCell = new PdfPCell();
         logoCell.setBackgroundColor(Color.WHITE);
         logoCell.setBorderColor(IIT_NAVY);
         logoCell.setBorderWidth(1f);
-        logoCell.setBorderWidthBottom(3f);
+        logoCell.setBorderWidthBottom(2.5f);
         logoCell.setBorderColorBottom(IIT_GOLD);
         logoCell.setHorizontalAlignment(Element.ALIGN_CENTER);
         logoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        logoCell.setPadding(6);
+        logoCell.setPadding(4);
 
         Image logo = chargerLogoIit();
         if (logo != null) {
-            logo.scaleToFit(95, 48);
+            logo.scaleToFit(78, 36);
             logo.setAlignment(Element.ALIGN_CENTER);
             logoCell.addElement(logo);
         } else {
-            Paragraph fallback = new Paragraph("IIT", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, IIT_NAVY));
+            Paragraph fallback = new Paragraph("IIT", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, IIT_NAVY));
             fallback.setAlignment(Element.ALIGN_CENTER);
             logoCell.addElement(fallback);
         }
@@ -266,21 +266,21 @@ public class ExportServiceImpl implements IExportService {
         titleCell.setBackgroundColor(IIT_NAVY);
         titleCell.setBorderColor(IIT_NAVY);
         titleCell.setBorderWidth(1f);
-        titleCell.setBorderWidthBottom(3f);
+        titleCell.setBorderWidthBottom(2.5f);
         titleCell.setBorderColorBottom(IIT_GOLD);
         titleCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        titleCell.setPaddingLeft(14);
-        titleCell.setPaddingRight(12);
-        titleCell.setPaddingTop(9);
-        titleCell.setPaddingBottom(9);
+        titleCell.setPaddingLeft(11);
+        titleCell.setPaddingRight(10);
+        titleCell.setPaddingTop(5);
+        titleCell.setPaddingBottom(5);
 
         Paragraph pInst = new Paragraph("INSTITUT INTERNATIONAL DE TECHNOLOGIE (IIT)", fontTitle);
         Paragraph pDoc = new Paragraph("FICHE OFFICIELLE DE SUIVI DE STAGE", fontSub);
-        pDoc.setSpacingBefore(2);
+        pDoc.setSpacingBefore(1);
         String ref = "Réf. STAGE-" + (stage.getId() != null ? stage.getId() : "0")
                 + "   |   Éditée le " + LocalDateTime.now().format(FORMAT_DATE_HEURE);
         Paragraph pMeta = new Paragraph(ref, fontMeta);
-        pMeta.setSpacingBefore(3);
+        pMeta.setSpacingBefore(1.5f);
 
         titleCell.addElement(pInst);
         titleCell.addElement(pDoc);
@@ -310,14 +310,14 @@ public class ExportServiceImpl implements IExportService {
                                                Font fontLabel,
                                                Font fontBody,
                                                Font fontBodyBold) {
-        PdfPTable grid = new PdfPTable(new float[]{1f, 0.04f, 1f});
+        PdfPTable grid = new PdfPTable(new float[]{1f, 0.03f, 1f});
         grid.setWidthPercentage(100);
-        grid.setSpacingAfter(10);
+        grid.setSpacingAfter(5);
 
         // Carte gauche : Étudiant
         PdfPCell left = creerCelluleCarte();
         Paragraph etuTitle = new Paragraph("ÉTUDIANT STAGIAIRE", fontCardTitle);
-        etuTitle.setSpacingAfter(4);
+        etuTitle.setSpacingAfter(2);
         left.addElement(etuTitle);
         if (stage.getEtudiant() != null) {
             ajouterLigneInfo(left, "Nom complet : ", stage.getEtudiant().getNomComplet().trim(), fontLabel, fontBodyBold);
@@ -341,7 +341,7 @@ public class ExportServiceImpl implements IExportService {
         // Carte droite : Entreprise & Encadrant
         PdfPCell right = creerCelluleCarte();
         Paragraph entTitle = new Paragraph("ENTREPRISE & ENCADREMENT", fontCardTitle);
-        entTitle.setSpacingAfter(4);
+        entTitle.setSpacingAfter(2);
         right.addElement(entTitle);
         if (stage.getEntreprise() != null) {
             ajouterLigneInfo(right, "Entreprise : ", valeurOuVide(stage.getEntreprise().getNom()), fontLabel, fontBodyBold);
@@ -371,7 +371,7 @@ public class ExportServiceImpl implements IExportService {
                                                        Font fontMuted) {
         PdfPTable box = new PdfPTable(1);
         box.setWidthPercentage(100);
-        box.setSpacingAfter(10);
+        box.setSpacingAfter(5);
 
         PdfPCell cell = creerCelluleCarte();
         ajouterLigneInfo(cell, "Sujet du stage : ", valeurOuVide(stage.getTitre()), fontLabel, fontBodyBold);
@@ -390,25 +390,29 @@ public class ExportServiceImpl implements IExportService {
         int pct = Math.max(0, Math.min(100, stage.getPourcentageAvancement()));
         PdfPTable barWrapper = new PdfPTable(new float[]{Math.max(1f, pct), Math.max(0f, 100 - pct)});
         barWrapper.setWidthPercentage(100);
-        barWrapper.setSpacingBefore(6);
-        barWrapper.setSpacingAfter(2);
+        barWrapper.setSpacingBefore(3);
+        barWrapper.setSpacingAfter(1);
 
         Color fillColor = pct >= 100 ? COLOR_SUCCESS : (pct >= 40 ? IIT_NAVY : IIT_GOLD);
-        PdfPCell done = new PdfPCell(new Phrase(pct >= 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, pct >= 40 ? Color.WHITE : TEXT_DARK)));
+        PdfPCell done = new PdfPCell(new Phrase(pct >= 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7f, pct >= 40 ? Color.WHITE : TEXT_DARK)));
         done.setBackgroundColor(pct == 0 ? BORDER_SOFT : fillColor);
         done.setBorder(Rectangle.NO_BORDER);
         done.setHorizontalAlignment(Element.ALIGN_CENTER);
         done.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        done.setFixedHeight(12f);
+        done.setPaddingTop(0f);
+        done.setPaddingBottom(2f);
+        done.setFixedHeight(13f);
         barWrapper.addCell(done);
 
         if (pct < 100) {
-            PdfPCell todo = new PdfPCell(new Phrase(pct < 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, TEXT_DARK)));
+            PdfPCell todo = new PdfPCell(new Phrase(pct < 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7f, TEXT_DARK)));
             todo.setBackgroundColor(new Color(226, 232, 240));
             todo.setBorder(Rectangle.NO_BORDER);
             todo.setHorizontalAlignment(Element.ALIGN_CENTER);
             todo.setVerticalAlignment(Element.ALIGN_MIDDLE);
-            todo.setFixedHeight(12f);
+            todo.setPaddingTop(0f);
+            todo.setPaddingBottom(2f);
+            todo.setFixedHeight(13f);
             barWrapper.addCell(todo);
         }
         cell.addElement(barWrapper);
@@ -417,14 +421,14 @@ public class ExportServiceImpl implements IExportService {
         if (stage.getDerniereDeclarationAvancement() != null && !stage.getDerniereDeclarationAvancement().isBlank()) {
             PdfPTable noteBox = new PdfPTable(1);
             noteBox.setWidthPercentage(100);
-            noteBox.setSpacingBefore(5);
+            noteBox.setSpacingBefore(3);
             PdfPCell noteCell = new PdfPCell();
             noteCell.setBackgroundColor(BG_CALLOUT);
             noteCell.setBorderColor(BORDER_SOFT);
             noteCell.setBorderWidth(0.5f);
-            noteCell.setBorderWidthLeft(3f);
+            noteCell.setBorderWidthLeft(2.5f);
             noteCell.setBorderColorLeft(IIT_NAVY);
-            noteCell.setPadding(5);
+            noteCell.setPadding(3.5f);
             String horodatage = stage.getDateDernierAvancement() != null
                     ? " (" + stage.getDateDernierAvancement().format(FORMAT_DATE_HEURE) + ")"
                     : "";
@@ -449,7 +453,7 @@ public class ExportServiceImpl implements IExportService {
                                               Font fontMuted) {
         PdfPTable table = new PdfPTable(new float[]{0.6f, 2.8f, 1.5f, 1.6f, 3.5f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(10);
+        table.setSpacingAfter(5);
 
         ajouterCelluleEntete(table, "#", fontHeader, Element.ALIGN_CENTER);
         ajouterCelluleEntete(table, "Étape", fontHeader, Element.ALIGN_LEFT);
@@ -477,7 +481,7 @@ public class ExportServiceImpl implements IExportService {
                 case A_REVOIR -> COLOR_DANGER;
                 default -> TEXT_MUTED;
             };
-            Font fontStatut = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, statutColor);
+            Font fontStatut = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.2f, statutColor);
             ajouterCelluleDonnee(table, libelleStatutEtape(etape.getStatut()), fontStatut, bg, Element.ALIGN_CENTER);
             ajouterCelluleDonnee(table, valeurOuVide(etape.getCommentaireValidation()), fontBody, bg, Element.ALIGN_LEFT);
             i++;
@@ -490,9 +494,9 @@ public class ExportServiceImpl implements IExportService {
                                                  Font fontBody,
                                                  Font fontBodyBold,
                                                  Font fontMuted) {
-        PdfPTable table = new PdfPTable(new float[]{2.8f, 2.2f, 0.9f, 2.8f, 1.5f});
+        PdfPTable table = new PdfPTable(new float[]{2.8f, 2.1f, 0.8f, 2.9f, 1.4f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(10);
+        table.setSpacingAfter(5);
 
         ajouterCelluleEntete(table, "Titre", fontHeader, Element.ALIGN_LEFT);
         ajouterCelluleEntete(table, "Type", fontHeader, Element.ALIGN_LEFT);
@@ -511,6 +515,7 @@ public class ExportServiceImpl implements IExportService {
             String ref = (liv.getNomFichier() != null && !liv.getNomFichier().isBlank())
                     ? liv.getNomFichier()
                     : valeurOuVide(liv.getUrlLien());
+            ref = tronquerTexte(ref, 48);
             ajouterCelluleDonnee(table, valeurOuVide(liv.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT);
             ajouterCelluleDonnee(table, libelleTypeLivrable(liv.getType()), fontBody, bg, Element.ALIGN_LEFT);
             ajouterCelluleDonnee(table, valeurOuVide(liv.getVersion()), fontBodyBold, bg, Element.ALIGN_CENTER);
@@ -529,7 +534,7 @@ public class ExportServiceImpl implements IExportService {
                                                 Font fontBodyBold) {
         PdfPTable table = new PdfPTable(new float[]{1.8f, 3.0f, 1.4f, 3.8f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(8);
+        table.setSpacingAfter(4);
 
         ajouterCelluleEntete(table, "Date réunion", fontHeader, Element.ALIGN_CENTER);
         ajouterCelluleEntete(table, "Sujet", fontHeader, Element.ALIGN_LEFT);
@@ -556,7 +561,7 @@ public class ExportServiceImpl implements IExportService {
                                                     Font fontBodyBold) {
         PdfPTable table = new PdfPTable(new float[]{1.3f, 3.6f, 3.3f, 1.8f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(10);
+        table.setSpacingAfter(5);
 
         ajouterCelluleEntete(table, "Priorité", fontHeader, Element.ALIGN_CENTER);
         ajouterCelluleEntete(table, "Observation", fontHeader, Element.ALIGN_LEFT);
@@ -566,7 +571,7 @@ public class ExportServiceImpl implements IExportService {
         for (Observation obs : observations) {
             boolean critique = obs.isImportante();
             Color bg = critique ? BG_DANGER : Color.WHITE;
-            Font fontPrio = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, critique ? COLOR_DANGER : TEXT_MUTED);
+            Font fontPrio = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.2f, critique ? COLOR_DANGER : TEXT_MUTED);
             String auteur = obs.getAuteur() != null ? obs.getAuteur().getNomComplet().trim() : "-";
             ajouterCelluleDonnee(table, critique ? "Critique" : "Normale", fontPrio, bg, Element.ALIGN_CENTER);
             ajouterCelluleDonnee(table, valeurOuVide(obs.getContenu()), fontBodyBold, bg, Element.ALIGN_LEFT);
@@ -584,14 +589,14 @@ public class ExportServiceImpl implements IExportService {
                                                Font fontMuted) {
         PdfPTable table = new PdfPTable(new float[]{2.2f, 7.8f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(14);
+        table.setSpacingAfter(6);
 
         if (evaluation == null) {
             PdfPCell empty = new PdfPCell(new Phrase("Évaluation finale non encore saisie par l'encadrant.", fontMuted));
             empty.setColspan(2);
             empty.setBackgroundColor(BG_LIGHT);
             empty.setBorderColor(BORDER_SOFT);
-            empty.setPadding(10);
+            empty.setPadding(6);
             empty.setHorizontalAlignment(Element.ALIGN_CENTER);
             table.addCell(empty);
             return table;
@@ -603,7 +608,7 @@ public class ExportServiceImpl implements IExportService {
         noteCell.setBorderWidth(1f);
         noteCell.setHorizontalAlignment(Element.ALIGN_CENTER);
         noteCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        noteCell.setPadding(8);
+        noteCell.setPadding(5);
         String noteStr = evaluation.getNoteEncadrant() != null ? evaluation.getNoteEncadrant() + " / 20" : "-";
         Paragraph pNote = new Paragraph(noteStr, fontNote);
         pNote.setAlignment(Element.ALIGN_CENTER);
@@ -616,7 +621,7 @@ public class ExportServiceImpl implements IExportService {
         PdfPCell detailCell = new PdfPCell();
         detailCell.setBackgroundColor(BG_LIGHT);
         detailCell.setBorderColor(BORDER_SOFT);
-        detailCell.setPadding(9);
+        detailCell.setPadding(5);
         ajouterLigneInfo(detailCell, "Date de soutenance : ",
                 evaluation.getDateSoutenance() != null ? evaluation.getDateSoutenance().format(FORMAT_DATE) : "-",
                 fontLabel, fontBodyBold);
@@ -640,8 +645,8 @@ public class ExportServiceImpl implements IExportService {
             PdfPCell c = new PdfPCell();
             c.setBorderColor(BORDER_SOFT);
             c.setBorderWidth(0.75f);
-            c.setPadding(8);
-            c.setFixedHeight(62f);
+            c.setPadding(5);
+            c.setFixedHeight(42f);
             Paragraph p = new Paragraph(titres[i], fontLabel);
             p.setAlignment(Element.ALIGN_CENTER);
             c.addElement(p);
@@ -658,8 +663,8 @@ public class ExportServiceImpl implements IExportService {
 
     private Paragraph construireTitreSection(String texte, Font font) {
         Paragraph p = new Paragraph(texte, font);
-        p.setSpacingBefore(4);
-        p.setSpacingAfter(4);
+        p.setSpacingBefore(3);
+        p.setSpacingAfter(2);
         return p;
     }
 
@@ -668,7 +673,7 @@ public class ExportServiceImpl implements IExportService {
         cell.setBackgroundColor(BG_LIGHT);
         cell.setBorderColor(BORDER_SOFT);
         cell.setBorderWidth(0.75f);
-        cell.setPadding(8);
+        cell.setPadding(5);
         return cell;
     }
 
@@ -676,7 +681,8 @@ public class ExportServiceImpl implements IExportService {
         Paragraph p = new Paragraph();
         p.add(new Phrase(label, fontLabel));
         p.add(new Phrase(valeur, fontValeur));
-        p.setSpacingAfter(2);
+        p.setLeading(9.5f);
+        p.setSpacingAfter(1);
         cell.addElement(p);
     }
 
@@ -686,7 +692,7 @@ public class ExportServiceImpl implements IExportService {
         cell.setBorderColor(IIT_NAVY_DARK);
         cell.setHorizontalAlignment(alignement);
         cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(5);
+        cell.setPadding(3.2f);
         table.addCell(cell);
     }
 
@@ -697,7 +703,7 @@ public class ExportServiceImpl implements IExportService {
         cell.setBorderWidth(0.5f);
         cell.setHorizontalAlignment(alignement);
         cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(5);
+        cell.setPadding(3.2f);
         table.addCell(cell);
     }
 
@@ -706,8 +712,15 @@ public class ExportServiceImpl implements IExportService {
         cell.setColspan(colspan);
         cell.setHorizontalAlignment(Element.ALIGN_CENTER);
         cell.setBorderColor(BORDER_SOFT);
-        cell.setPadding(7);
+        cell.setPadding(4);
         table.addCell(cell);
+    }
+
+    private String tronquerTexte(String texte, int max) {
+        if (texte == null || texte.length() <= max) {
+            return texte != null ? texte : "-";
+        }
+        return texte.substring(0, max - 3) + "...";
     }
 
     private String libelleStatutStage(StatutStage statut) {
