@@ -4,7 +4,14 @@ import com.iit.stages.exception.BusinessException;
 import com.iit.stages.exception.ResourceNotFoundException;
 import com.iit.stages.model.EtapeProgression;
 import com.iit.stages.model.EvaluationStage;
+import com.iit.stages.model.Livrable;
+import com.iit.stages.model.Observation;
+import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.Stage;
+import com.iit.stages.model.enums.StatutEtape;
+import com.iit.stages.model.enums.StatutReunion;
+import com.iit.stages.model.enums.StatutStage;
+import com.iit.stages.model.enums.TypeLivrable;
 import com.iit.stages.repository.StageRepository;
 import com.iit.stages.service.IExportService;
 import com.lowagie.text.Document;
@@ -12,28 +19,51 @@ import com.lowagie.text.DocumentException;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
+import com.lowagie.text.Image;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implémentation du service d'exportation CSV (UTF-8) et PDF (OpenPDF) des stages.
+ * Implémentation du service d'exportation CSV (UTF-8 enrichi) et PDF officiel (OpenPDF).
  */
 @Service
 @Transactional(readOnly = true)
 public class ExportServiceImpl implements IExportService {
 
     private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMAT_DATE_HEURE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    // Palette institutionnelle IIT (Bleu Royal & Or)
+    private static final Color IIT_NAVY = new Color(11, 59, 130);
+    private static final Color IIT_NAVY_DARK = new Color(7, 40, 90);
+    private static final Color IIT_GOLD = new Color(245, 184, 0);
+    private static final Color BG_LIGHT = new Color(244, 247, 251);
+    private static final Color BG_ZEBRA = new Color(248, 250, 252);
+    private static final Color BG_CALLOUT = new Color(235, 243, 255);
+    private static final Color BG_SUCCESS = new Color(232, 248, 240);
+    private static final Color BG_DANGER = new Color(254, 236, 236);
+    private static final Color BORDER_SOFT = new Color(214, 222, 234);
+    private static final Color TEXT_DARK = new Color(30, 41, 59);
+    private static final Color TEXT_MUTED = new Color(100, 116, 139);
+    private static final Color COLOR_SUCCESS = new Color(5, 150, 105);
+    private static final Color COLOR_WARNING = new Color(180, 115, 0);
+    private static final Color COLOR_DANGER = new Color(185, 28, 28);
 
     private final StageRepository stageRepository;
 
@@ -45,28 +75,69 @@ public class ExportServiceImpl implements IExportService {
     public byte[] exporterStagesCsv(List<Stage> stages) {
         StringBuilder sb = new StringBuilder();
         sb.append('\uFEFF');
-        sb.append("ID,Titre,Etudiant,Filiere,Entreprise,Encadrant,DateDebut,DateFin,Statut,Avancement(%)\n");
+        sb.append("ID,Titre du stage,Technologies,Etudiant,Numero Carte,Email Etudiant,Filiere,Promotion,")
+                .append("Entreprise,Ville Entreprise,Tuteur Entreprise,Encadrant Academique,")
+                .append("Date Debut,Date Fin,Statut,Avancement (%),Etapes Validees,Livrables,Note (/20),Date Soutenance\n");
 
         if (stages != null) {
             for (Stage stage : stages) {
-                String nomEtudiant = stage.getEtudiant() != null ? stage.getEtudiant().getNomComplet() : "";
+                String nomEtudiant = stage.getEtudiant() != null ? stage.getEtudiant().getNomComplet().trim() : "";
+                String numCarte = stage.getEtudiant() != null ? stage.getEtudiant().getNumeroCarte() : "";
+                String emailEtudiant = stage.getEtudiant() != null ? stage.getEtudiant().getEmail() : "";
                 String filiere = stage.getEtudiant() != null ? stage.getEtudiant().getFiliere() : "";
+                String promotion = stage.getEtudiant() != null ? stage.getEtudiant().getPromotion() : "";
+
                 String entreprise = stage.getEntreprise() != null ? stage.getEntreprise().getNom() : "";
-                String encadrant = stage.getEnseignant() != null ? stage.getEnseignant().getNomComplet() : "Non affecté";
+                String villeEntreprise = stage.getEntreprise() != null ? stage.getEntreprise().getVille() : "";
+                String tuteur = stage.getEntreprise() != null ? stage.getEntreprise().getTuteurEntreprise() : "";
+
+                String encadrant = stage.getEnseignant() != null
+                        ? stage.getEnseignant().getNomComplet().trim()
+                        : "Non affecté";
                 String dateDebut = stage.getDateDebut() != null ? stage.getDateDebut().format(FORMAT_DATE) : "";
                 String dateFin = stage.getDateFin() != null ? stage.getDateFin().format(FORMAT_DATE) : "";
-                String statut = stage.getStatut() != null ? stage.getStatut().name() : "";
+                String statut = libelleStatutStage(stage.getStatut());
+
+                int totalEtapes = stage.getEtapes() != null ? stage.getEtapes().size() : 0;
+                int etapesValidees = 0;
+                if (stage.getEtapes() != null) {
+                    for (EtapeProgression etape : stage.getEtapes()) {
+                        if (etape.getStatut() == StatutEtape.VALIDEE) {
+                            etapesValidees++;
+                        }
+                    }
+                }
+                String ratioEtapes = etapesValidees + "/" + totalEtapes;
+                int nbLivrables = stage.getLivrables() != null ? stage.getLivrables().size() : 0;
+
+                EvaluationStage eval = stage.getEvaluation();
+                String note = (eval != null && eval.getNoteEncadrant() != null)
+                        ? String.valueOf(eval.getNoteEncadrant())
+                        : "Non évalué";
+                String dateSoutenance = (eval != null && eval.getDateSoutenance() != null)
+                        ? eval.getDateSoutenance().format(FORMAT_DATE)
+                        : "-";
 
                 sb.append(stage.getId() != null ? stage.getId() : "").append(',')
                         .append(echapperCsv(stage.getTitre())).append(',')
+                        .append(echapperCsv(stage.getTechnologies())).append(',')
                         .append(echapperCsv(nomEtudiant)).append(',')
+                        .append(echapperCsv(numCarte)).append(',')
+                        .append(echapperCsv(emailEtudiant)).append(',')
                         .append(echapperCsv(filiere)).append(',')
+                        .append(echapperCsv(promotion)).append(',')
                         .append(echapperCsv(entreprise)).append(',')
+                        .append(echapperCsv(villeEntreprise)).append(',')
+                        .append(echapperCsv(tuteur)).append(',')
                         .append(echapperCsv(encadrant)).append(',')
                         .append(echapperCsv(dateDebut)).append(',')
                         .append(echapperCsv(dateFin)).append(',')
                         .append(echapperCsv(statut)).append(',')
-                        .append(stage.getPourcentageAvancement())
+                        .append(stage.getPourcentageAvancement()).append(',')
+                        .append(echapperCsv(ratioEtapes)).append(',')
+                        .append(nbLivrables).append(',')
+                        .append(echapperCsv(note)).append(',')
+                        .append(echapperCsv(dateSoutenance))
                         .append('\n');
             }
         }
@@ -76,7 +147,7 @@ public class ExportServiceImpl implements IExportService {
 
     @Override
     public byte[] exporterTousLesStagesCsv() {
-        return exporterStagesCsv(stageRepository.findAll());
+        return exporterStagesCsv(stageRepository.findAll(Sort.by("id").ascending()));
     }
 
     @Override
@@ -85,91 +156,71 @@ public class ExportServiceImpl implements IExportService {
                 .orElseThrow(() -> new ResourceNotFoundException("Stage", stageId));
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4, 36, 36, 40, 40);
+        Document document = new Document(PageSize.A4, 30, 30, 26, 26);
 
         try {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            Font fontTitre = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, new Color(22, 60, 115));
-            Font fontSousTitre = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, Color.DARK_GRAY);
-            Font fontNormal = FontFactory.getFont(FontFactory.HELVETICA, 10, Color.BLACK);
-            Font fontEnteteTableau = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, Color.WHITE);
+            Font fontBannerTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, Color.WHITE);
+            Font fontBannerSub = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, IIT_GOLD);
+            Font fontBannerMeta = FontFactory.getFont(FontFactory.HELVETICA, 8, new Color(220, 232, 248));
+            Font fontSection = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10.5f, IIT_NAVY_DARK);
+            Font fontCardTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, IIT_NAVY);
+            Font fontLabel = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, TEXT_MUTED);
+            Font fontBody = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, TEXT_DARK);
+            Font fontBodyBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, TEXT_DARK);
+            Font fontMuted = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 8, TEXT_MUTED);
+            Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, Color.WHITE);
+            Font fontNote = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, COLOR_SUCCESS);
 
-            Paragraph entete = new Paragraph("Institut International de Technologie (IIT) — Fiche de Stage", fontTitre);
-            entete.setAlignment(Element.ALIGN_CENTER);
-            entete.setSpacingAfter(14);
-            document.add(entete);
+            // 1. Bandeau officiel institutionnel IIT (Bleu Royal + liseré Or + Logo)
+            document.add(construireBandeauEntete(stage, fontBannerTitle, fontBannerSub, fontBannerMeta));
 
-            Paragraph infos = new Paragraph();
-            infos.setFont(fontNormal);
-            infos.add("Titre du stage : " + valeurOuVide(stage.getTitre()) + "\n");
-            infos.add("Technologies : " + valeurOuVide(stage.getTechnologies()) + "\n");
-            infos.add("Période : du "
-                    + (stage.getDateDebut() != null ? stage.getDateDebut().format(FORMAT_DATE) : "-")
-                    + " au "
-                    + (stage.getDateFin() != null ? stage.getDateFin().format(FORMAT_DATE) : "-") + "\n");
-            infos.add("Statut : " + (stage.getStatut() != null ? stage.getStatut().name() : "-")
-                    + "   |   Avancement : " + stage.getPourcentageAvancement() + " %\n\n");
+            // 2. Grille d'identité 2 colonnes (Étudiant | Entreprise & Encadrant)
+            document.add(construireGrilleIdentite(stage, fontCardTitle, fontLabel, fontBody, fontBodyBold));
 
-            if (stage.getEtudiant() != null) {
-                infos.add("Étudiant : " + stage.getEtudiant().getNomComplet()
-                        + " (Carte : " + valeurOuVide(stage.getEtudiant().getNumeroCarte())
-                        + ", Filière : " + valeurOuVide(stage.getEtudiant().getFiliere()) + ")\n");
+            // 3. Présentation du stage, barre de progression & dernière note étudiant
+            document.add(construireTitreSection("1. Présentation du Stage & Avancement", fontSection));
+            document.add(construireBlocStageEtProgression(stage, fontLabel, fontBody, fontBodyBold, fontMuted));
+
+            // 4. Tableau des étapes de progression
+            document.add(construireTitreSection("2. Étapes de Progression", fontSection));
+            document.add(construireTableauEtapes(stage.getEtapes(), fontHeader, fontBody, fontBodyBold, fontMuted));
+
+            // 5. Tableau des livrables déposés
+            document.add(construireTitreSection("3. Livrables Déposés", fontSection));
+            document.add(construireTableauLivrables(stage.getLivrables(), fontHeader, fontBody, fontBodyBold, fontMuted));
+
+            // 6. Suivi pédagogique (Réunions & Observations)
+            if ((stage.getReunions() != null && !stage.getReunions().isEmpty())
+                    || (stage.getObservations() != null && !stage.getObservations().isEmpty())) {
+                document.add(construireTitreSection("4. Suivi Pédagogique", fontSection));
+                if (stage.getReunions() != null && !stage.getReunions().isEmpty()) {
+                    document.add(construireTableauReunions(stage.getReunions(), fontHeader, fontBody, fontBodyBold));
+                }
+                if (stage.getObservations() != null && !stage.getObservations().isEmpty()) {
+                    document.add(construireTableauObservations(stage.getObservations(), fontHeader, fontBody, fontBodyBold));
+                }
             }
-            if (stage.getEntreprise() != null) {
-                infos.add("Entreprise d'accueil : " + valeurOuVide(stage.getEntreprise().getNom())
-                        + " — " + valeurOuVide(stage.getEntreprise().getVille())
-                        + " (Tuteur : " + valeurOuVide(stage.getEntreprise().getTuteurEntreprise()) + ")\n");
-            }
-            String encadrantTexte = stage.getEnseignant() != null
-                    ? stage.getEnseignant().getNomComplet() + " (" + valeurOuVide(stage.getEnseignant().getGrade()) + ")"
-                    : "Non encore affecté";
-            infos.add("Enseignant encadrant : " + encadrantTexte + "\n");
-            infos.setSpacingAfter(14);
-            document.add(infos);
 
-            Paragraph titreEtapes = new Paragraph("Étapes de progression", fontSousTitre);
-            titreEtapes.setSpacingAfter(6);
-            document.add(titreEtapes);
+            // 7. Évaluation finale
+            String numeroEval = ((stage.getReunions() != null && !stage.getReunions().isEmpty())
+                    || (stage.getObservations() != null && !stage.getObservations().isEmpty())) ? "5." : "4.";
+            document.add(construireTitreSection(numeroEval + " Évaluation Finale", fontSection));
+            document.add(construireBlocEvaluation(stage.getEvaluation(), fontLabel, fontBody, fontBodyBold, fontNote, fontMuted));
 
-            PdfPTable table = new PdfPTable(new float[]{1f, 4f, 2f, 2f});
-            table.setWidthPercentage(100);
-            ajouterCelluleEntete(table, "#", fontEnteteTableau);
-            ajouterCelluleEntete(table, "Étape", fontEnteteTableau);
-            ajouterCelluleEntete(table, "Échéance", fontEnteteTableau);
-            ajouterCelluleEntete(table, "Statut", fontEnteteTableau);
+            // 8. Zone officielle des signatures et cachet
+            document.add(construireBlocSignatures(fontLabel, fontMuted));
 
-            for (EtapeProgression etape : stage.getEtapes()) {
-                table.addCell(new Phrase(String.valueOf(etape.getOrdre()), fontNormal));
-                table.addCell(new Phrase(valeurOuVide(etape.getTitre()), fontNormal));
-                table.addCell(new Phrase(
-                        etape.getDateEcheance() != null ? etape.getDateEcheance().format(FORMAT_DATE) : "-",
-                        fontNormal));
-                table.addCell(new Phrase(
-                        etape.getStatut() != null ? etape.getStatut().name() : "-",
-                        fontNormal));
-            }
-            table.setSpacingAfter(14);
-            document.add(table);
-
-            EvaluationStage evaluation = stage.getEvaluation();
-            if (evaluation != null) {
-                Paragraph evalBloc = new Paragraph("Évaluation finale", fontSousTitre);
-                evalBloc.setSpacingAfter(4);
-                document.add(evalBloc);
-
-                Paragraph evalDetails = new Paragraph();
-                evalDetails.setFont(fontNormal);
-                evalDetails.add("Note encadrant : "
-                        + (evaluation.getNoteEncadrant() != null ? evaluation.getNoteEncadrant() + " / 20" : "Non attribuée")
-                        + "\n");
-                evalDetails.add("Date de soutenance : "
-                        + (evaluation.getDateSoutenance() != null ? evaluation.getDateSoutenance().format(FORMAT_DATE) : "-")
-                        + "\n");
-                evalDetails.add("Appréciation : " + valeurOuVide(evaluation.getAppreciationFinale()) + "\n");
-                document.add(evalDetails);
-            }
+            // Pied de page discret
+            Paragraph pied = new Paragraph(
+                    "Institut International de Technologie (IIT) — Sfax, Tunisie  •  Document généré automatiquement le "
+                            + LocalDateTime.now().format(FORMAT_DATE_HEURE),
+                    fontMuted);
+            pied.setAlignment(Element.ALIGN_CENTER);
+            pied.setSpacingBefore(10);
+            document.add(pied);
 
             document.close();
         } catch (DocumentException ex) {
@@ -179,22 +230,553 @@ public class ExportServiceImpl implements IExportService {
         return out.toByteArray();
     }
 
-    private void ajouterCelluleEntete(PdfPTable table, String texte, Font font) {
+    private PdfPTable construireBandeauEntete(Stage stage,
+                                              Font fontTitle,
+                                              Font fontSub,
+                                              Font fontMeta) {
+        PdfPTable banner = new PdfPTable(new float[]{1.6f, 4.4f});
+        banner.setWidthPercentage(100);
+        banner.setSpacingAfter(12);
+
+        // Cellule Logo sur fond blanc propre
+        PdfPCell logoCell = new PdfPCell();
+        logoCell.setBackgroundColor(Color.WHITE);
+        logoCell.setBorderColor(IIT_NAVY);
+        logoCell.setBorderWidth(1f);
+        logoCell.setBorderWidthBottom(3f);
+        logoCell.setBorderColorBottom(IIT_GOLD);
+        logoCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        logoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        logoCell.setPadding(6);
+
+        Image logo = chargerLogoIit();
+        if (logo != null) {
+            logo.scaleToFit(95, 48);
+            logo.setAlignment(Element.ALIGN_CENTER);
+            logoCell.addElement(logo);
+        } else {
+            Paragraph fallback = new Paragraph("IIT", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, IIT_NAVY));
+            fallback.setAlignment(Element.ALIGN_CENTER);
+            logoCell.addElement(fallback);
+        }
+        banner.addCell(logoCell);
+
+        // Cellule Titre Bleu Royal
+        PdfPCell titleCell = new PdfPCell();
+        titleCell.setBackgroundColor(IIT_NAVY);
+        titleCell.setBorderColor(IIT_NAVY);
+        titleCell.setBorderWidth(1f);
+        titleCell.setBorderWidthBottom(3f);
+        titleCell.setBorderColorBottom(IIT_GOLD);
+        titleCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        titleCell.setPaddingLeft(14);
+        titleCell.setPaddingRight(12);
+        titleCell.setPaddingTop(9);
+        titleCell.setPaddingBottom(9);
+
+        Paragraph pInst = new Paragraph("INSTITUT INTERNATIONAL DE TECHNOLOGIE (IIT)", fontTitle);
+        Paragraph pDoc = new Paragraph("FICHE OFFICIELLE DE SUIVI DE STAGE", fontSub);
+        pDoc.setSpacingBefore(2);
+        String ref = "Réf. STAGE-" + (stage.getId() != null ? stage.getId() : "0")
+                + "   |   Éditée le " + LocalDateTime.now().format(FORMAT_DATE_HEURE);
+        Paragraph pMeta = new Paragraph(ref, fontMeta);
+        pMeta.setSpacingBefore(3);
+
+        titleCell.addElement(pInst);
+        titleCell.addElement(pDoc);
+        titleCell.addElement(pMeta);
+        banner.addCell(titleCell);
+
+        return banner;
+    }
+
+    private Image chargerLogoIit() {
+        try {
+            ClassPathResource res = new ClassPathResource("static/images/iit-logo-officiel.png");
+            if (!res.exists()) {
+                return null;
+            }
+            try (InputStream is = res.getInputStream()) {
+                byte[] bytes = is.readAllBytes();
+                return Image.getInstance(bytes);
+            }
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private PdfPTable construireGrilleIdentite(Stage stage,
+                                               Font fontCardTitle,
+                                               Font fontLabel,
+                                               Font fontBody,
+                                               Font fontBodyBold) {
+        PdfPTable grid = new PdfPTable(new float[]{1f, 0.04f, 1f});
+        grid.setWidthPercentage(100);
+        grid.setSpacingAfter(10);
+
+        // Carte gauche : Étudiant
+        PdfPCell left = creerCelluleCarte();
+        Paragraph etuTitle = new Paragraph("ÉTUDIANT STAGIAIRE", fontCardTitle);
+        etuTitle.setSpacingAfter(4);
+        left.addElement(etuTitle);
+        if (stage.getEtudiant() != null) {
+            ajouterLigneInfo(left, "Nom complet : ", stage.getEtudiant().getNomComplet().trim(), fontLabel, fontBodyBold);
+            ajouterLigneInfo(left, "N° Carte : ", valeurOuVide(stage.getEtudiant().getNumeroCarte()), fontLabel, fontBody);
+            ajouterLigneInfo(left, "Email : ", valeurOuVide(stage.getEtudiant().getEmail()), fontLabel, fontBody);
+            ajouterLigneInfo(left, "Filière : ", valeurOuVide(stage.getEtudiant().getFiliere()), fontLabel, fontBody);
+            String nivPromo = valeurOuVide(stage.getEtudiant().getNiveau())
+                    + (stage.getEtudiant().getPromotion() != null ? " (" + stage.getEtudiant().getPromotion() + ")" : "");
+            ajouterLigneInfo(left, "Niveau / Promo : ", nivPromo, fontLabel, fontBody);
+            ajouterLigneInfo(left, "Téléphone : ", valeurOuVide(stage.getEtudiant().getTelephone()), fontLabel, fontBody);
+        } else {
+            left.addElement(new Phrase("-", fontBody));
+        }
+        grid.addCell(left);
+
+        // Espace entre les deux cartes
+        PdfPCell spacer = new PdfPCell(new Phrase(""));
+        spacer.setBorder(Rectangle.NO_BORDER);
+        grid.addCell(spacer);
+
+        // Carte droite : Entreprise & Encadrant
+        PdfPCell right = creerCelluleCarte();
+        Paragraph entTitle = new Paragraph("ENTREPRISE & ENCADREMENT", fontCardTitle);
+        entTitle.setSpacingAfter(4);
+        right.addElement(entTitle);
+        if (stage.getEntreprise() != null) {
+            ajouterLigneInfo(right, "Entreprise : ", valeurOuVide(stage.getEntreprise().getNom()), fontLabel, fontBodyBold);
+            ajouterLigneInfo(right, "Secteur / Ville : ",
+                    valeurOuVide(stage.getEntreprise().getSecteur()) + " — " + valeurOuVide(stage.getEntreprise().getVille()),
+                    fontLabel, fontBody);
+            ajouterLigneInfo(right, "Tuteur entreprise : ", valeurOuVide(stage.getEntreprise().getTuteurEntreprise()), fontLabel, fontBody);
+        } else {
+            ajouterLigneInfo(right, "Entreprise : ", "-", fontLabel, fontBody);
+        }
+        if (stage.getEnseignant() != null) {
+            ajouterLigneInfo(right, "Encadrant : ", stage.getEnseignant().getNomComplet().trim(), fontLabel, fontBodyBold);
+            ajouterLigneInfo(right, "Grade : ", valeurOuVide(stage.getEnseignant().getGrade()), fontLabel, fontBody);
+            ajouterLigneInfo(right, "Spécialité : ", valeurOuVide(stage.getEnseignant().getSpecialite()), fontLabel, fontBody);
+        } else {
+            ajouterLigneInfo(right, "Encadrant : ", "Non encore affecté", fontLabel, fontBody);
+        }
+        grid.addCell(right);
+
+        return grid;
+    }
+
+    private PdfPTable construireBlocStageEtProgression(Stage stage,
+                                                       Font fontLabel,
+                                                       Font fontBody,
+                                                       Font fontBodyBold,
+                                                       Font fontMuted) {
+        PdfPTable box = new PdfPTable(1);
+        box.setWidthPercentage(100);
+        box.setSpacingAfter(10);
+
+        PdfPCell cell = creerCelluleCarte();
+        ajouterLigneInfo(cell, "Sujet du stage : ", valeurOuVide(stage.getTitre()), fontLabel, fontBodyBold);
+        if (stage.getDescription() != null && !stage.getDescription().isBlank()) {
+            ajouterLigneInfo(cell, "Description : ", stage.getDescription(), fontLabel, fontBody);
+        }
+        ajouterLigneInfo(cell, "Technologies : ", valeurOuVide(stage.getTechnologies()), fontLabel, fontBody);
+        String periode = "du "
+                + (stage.getDateDebut() != null ? stage.getDateDebut().format(FORMAT_DATE) : "-")
+                + " au "
+                + (stage.getDateFin() != null ? stage.getDateFin().format(FORMAT_DATE) : "-");
+        ajouterLigneInfo(cell, "Période : ", periode, fontLabel, fontBody);
+        ajouterLigneInfo(cell, "Statut officiel : ", libelleStatutStage(stage.getStatut()), fontLabel, fontBodyBold);
+
+        // Barre de progression visuelle
+        int pct = Math.max(0, Math.min(100, stage.getPourcentageAvancement()));
+        PdfPTable barWrapper = new PdfPTable(new float[]{Math.max(1f, pct), Math.max(0f, 100 - pct)});
+        barWrapper.setWidthPercentage(100);
+        barWrapper.setSpacingBefore(6);
+        barWrapper.setSpacingAfter(2);
+
+        Color fillColor = pct >= 100 ? COLOR_SUCCESS : (pct >= 40 ? IIT_NAVY : IIT_GOLD);
+        PdfPCell done = new PdfPCell(new Phrase(pct >= 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, pct >= 40 ? Color.WHITE : TEXT_DARK)));
+        done.setBackgroundColor(pct == 0 ? BORDER_SOFT : fillColor);
+        done.setBorder(Rectangle.NO_BORDER);
+        done.setHorizontalAlignment(Element.ALIGN_CENTER);
+        done.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        done.setFixedHeight(12f);
+        barWrapper.addCell(done);
+
+        if (pct < 100) {
+            PdfPCell todo = new PdfPCell(new Phrase(pct < 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.5f, TEXT_DARK)));
+            todo.setBackgroundColor(new Color(226, 232, 240));
+            todo.setBorder(Rectangle.NO_BORDER);
+            todo.setHorizontalAlignment(Element.ALIGN_CENTER);
+            todo.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            todo.setFixedHeight(12f);
+            barWrapper.addCell(todo);
+        }
+        cell.addElement(barWrapper);
+
+        // Dernière note d'avancement saisie par l'étudiant
+        if (stage.getDerniereDeclarationAvancement() != null && !stage.getDerniereDeclarationAvancement().isBlank()) {
+            PdfPTable noteBox = new PdfPTable(1);
+            noteBox.setWidthPercentage(100);
+            noteBox.setSpacingBefore(5);
+            PdfPCell noteCell = new PdfPCell();
+            noteCell.setBackgroundColor(BG_CALLOUT);
+            noteCell.setBorderColor(BORDER_SOFT);
+            noteCell.setBorderWidth(0.5f);
+            noteCell.setBorderWidthLeft(3f);
+            noteCell.setBorderColorLeft(IIT_NAVY);
+            noteCell.setPadding(5);
+            String horodatage = stage.getDateDernierAvancement() != null
+                    ? " (" + stage.getDateDernierAvancement().format(FORMAT_DATE_HEURE) + ")"
+                    : "";
+            noteCell.addElement(new Phrase("Dernière note étudiant" + horodatage + " : "
+                    + stage.getDerniereDeclarationAvancement(), fontBody));
+            noteBox.addCell(noteCell);
+            cell.addElement(noteBox);
+        } else {
+            Paragraph noNote = new Paragraph("Avancement officiel calculé automatiquement selon les étapes validées.", fontMuted);
+            noNote.setSpacingBefore(2);
+            cell.addElement(noNote);
+        }
+
+        box.addCell(cell);
+        return box;
+    }
+
+    private PdfPTable construireTableauEtapes(List<EtapeProgression> etapes,
+                                              Font fontHeader,
+                                              Font fontBody,
+                                              Font fontBodyBold,
+                                              Font fontMuted) {
+        PdfPTable table = new PdfPTable(new float[]{0.6f, 2.8f, 1.5f, 1.6f, 3.5f});
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(10);
+
+        ajouterCelluleEntete(table, "#", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Étape", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Échéance", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Statut", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Commentaire encadrant", fontHeader, Element.ALIGN_LEFT);
+
+        if (etapes == null || etapes.isEmpty()) {
+            ajouterLigneVide(table, 5, "Aucune étape enregistrée.", fontMuted);
+            return table;
+        }
+
+        int i = 0;
+        for (EtapeProgression etape : etapes) {
+            Color bg = (i % 2 == 1) ? BG_ZEBRA : Color.WHITE;
+            ajouterCelluleDonnee(table, String.valueOf(etape.getOrdre()), fontBodyBold, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, valeurOuVide(etape.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table,
+                    etape.getDateEcheance() != null ? etape.getDateEcheance().format(FORMAT_DATE) : "-",
+                    fontBody, bg, Element.ALIGN_CENTER);
+
+            Color statutColor = switch (etape.getStatut() != null ? etape.getStatut() : StatutEtape.A_FAIRE) {
+                case VALIDEE -> COLOR_SUCCESS;
+                case SOUMISE -> COLOR_WARNING;
+                case A_REVOIR -> COLOR_DANGER;
+                default -> TEXT_MUTED;
+            };
+            Font fontStatut = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, statutColor);
+            ajouterCelluleDonnee(table, libelleStatutEtape(etape.getStatut()), fontStatut, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, valeurOuVide(etape.getCommentaireValidation()), fontBody, bg, Element.ALIGN_LEFT);
+            i++;
+        }
+        return table;
+    }
+
+    private PdfPTable construireTableauLivrables(List<Livrable> livrables,
+                                                 Font fontHeader,
+                                                 Font fontBody,
+                                                 Font fontBodyBold,
+                                                 Font fontMuted) {
+        PdfPTable table = new PdfPTable(new float[]{2.8f, 2.2f, 0.9f, 2.8f, 1.5f});
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(10);
+
+        ajouterCelluleEntete(table, "Titre", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Type", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Ver.", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Fichier / Lien", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Déposé le", fontHeader, Element.ALIGN_CENTER);
+
+        if (livrables == null || livrables.isEmpty()) {
+            ajouterLigneVide(table, 5, "Aucun livrable déposé pour le moment.", fontMuted);
+            return table;
+        }
+
+        int i = 0;
+        for (Livrable liv : livrables) {
+            Color bg = (i % 2 == 1) ? BG_ZEBRA : Color.WHITE;
+            String ref = (liv.getNomFichier() != null && !liv.getNomFichier().isBlank())
+                    ? liv.getNomFichier()
+                    : valeurOuVide(liv.getUrlLien());
+            ajouterCelluleDonnee(table, valeurOuVide(liv.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, libelleTypeLivrable(liv.getType()), fontBody, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, valeurOuVide(liv.getVersion()), fontBodyBold, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, ref, fontBody, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table,
+                    liv.getDateDepot() != null ? liv.getDateDepot().format(FORMAT_DATE) : "-",
+                    fontBody, bg, Element.ALIGN_CENTER);
+            i++;
+        }
+        return table;
+    }
+
+    private PdfPTable construireTableauReunions(List<ReunionSuivi> reunions,
+                                                Font fontHeader,
+                                                Font fontBody,
+                                                Font fontBodyBold) {
+        PdfPTable table = new PdfPTable(new float[]{1.8f, 3.0f, 1.4f, 3.8f});
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(8);
+
+        ajouterCelluleEntete(table, "Date réunion", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Sujet", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Statut", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Compte-rendu", fontHeader, Element.ALIGN_LEFT);
+
+        int i = 0;
+        for (ReunionSuivi r : reunions) {
+            Color bg = (i % 2 == 1) ? BG_ZEBRA : Color.WHITE;
+            ajouterCelluleDonnee(table,
+                    r.getDateReunion() != null ? r.getDateReunion().format(FORMAT_DATE_HEURE) : "-",
+                    fontBody, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, valeurOuVide(r.getSujet()), fontBodyBold, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, libelleStatutReunion(r.getStatut()), fontBodyBold, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, valeurOuVide(r.getCompteRendu()), fontBody, bg, Element.ALIGN_LEFT);
+            i++;
+        }
+        return table;
+    }
+
+    private PdfPTable construireTableauObservations(List<Observation> observations,
+                                                    Font fontHeader,
+                                                    Font fontBody,
+                                                    Font fontBodyBold) {
+        PdfPTable table = new PdfPTable(new float[]{1.3f, 3.6f, 3.3f, 1.8f});
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(10);
+
+        ajouterCelluleEntete(table, "Priorité", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Observation", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Recommandation", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Auteur", fontHeader, Element.ALIGN_CENTER);
+
+        for (Observation obs : observations) {
+            boolean critique = obs.isImportante();
+            Color bg = critique ? BG_DANGER : Color.WHITE;
+            Font fontPrio = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, critique ? COLOR_DANGER : TEXT_MUTED);
+            String auteur = obs.getAuteur() != null ? obs.getAuteur().getNomComplet().trim() : "-";
+            ajouterCelluleDonnee(table, critique ? "Critique" : "Normale", fontPrio, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, valeurOuVide(obs.getContenu()), fontBodyBold, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, valeurOuVide(obs.getRecommandation()), fontBody, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, auteur, fontBody, bg, Element.ALIGN_CENTER);
+        }
+        return table;
+    }
+
+    private PdfPTable construireBlocEvaluation(EvaluationStage evaluation,
+                                               Font fontLabel,
+                                               Font fontBody,
+                                               Font fontBodyBold,
+                                               Font fontNote,
+                                               Font fontMuted) {
+        PdfPTable table = new PdfPTable(new float[]{2.2f, 7.8f});
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(14);
+
+        if (evaluation == null) {
+            PdfPCell empty = new PdfPCell(new Phrase("Évaluation finale non encore saisie par l'encadrant.", fontMuted));
+            empty.setColspan(2);
+            empty.setBackgroundColor(BG_LIGHT);
+            empty.setBorderColor(BORDER_SOFT);
+            empty.setPadding(10);
+            empty.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(empty);
+            return table;
+        }
+
+        PdfPCell noteCell = new PdfPCell();
+        noteCell.setBackgroundColor(BG_SUCCESS);
+        noteCell.setBorderColor(COLOR_SUCCESS);
+        noteCell.setBorderWidth(1f);
+        noteCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        noteCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        noteCell.setPadding(8);
+        String noteStr = evaluation.getNoteEncadrant() != null ? evaluation.getNoteEncadrant() + " / 20" : "-";
+        Paragraph pNote = new Paragraph(noteStr, fontNote);
+        pNote.setAlignment(Element.ALIGN_CENTER);
+        Paragraph pSub = new Paragraph(evaluation.isValidee() ? "VALIDÉE" : "EN ATTENTE", fontLabel);
+        pSub.setAlignment(Element.ALIGN_CENTER);
+        noteCell.addElement(pNote);
+        noteCell.addElement(pSub);
+        table.addCell(noteCell);
+
+        PdfPCell detailCell = new PdfPCell();
+        detailCell.setBackgroundColor(BG_LIGHT);
+        detailCell.setBorderColor(BORDER_SOFT);
+        detailCell.setPadding(9);
+        ajouterLigneInfo(detailCell, "Date de soutenance : ",
+                evaluation.getDateSoutenance() != null ? evaluation.getDateSoutenance().format(FORMAT_DATE) : "-",
+                fontLabel, fontBodyBold);
+        ajouterLigneInfo(detailCell, "Appréciation finale : ",
+                valeurOuVide(evaluation.getAppreciationFinale()), fontLabel, fontBody);
+        table.addCell(detailCell);
+
+        return table;
+    }
+
+    private PdfPTable construireBlocSignatures(Font fontLabel, Font fontMuted) {
+        PdfPTable sig = new PdfPTable(new float[]{1f, 0.05f, 1f, 0.05f, 1f});
+        sig.setWidthPercentage(100);
+
+        String[] titres = {
+            "Signature de l'Étudiant",
+            "Visa de l'Encadrant Académique",
+            "Cachet Direction des Stages — IIT"
+        };
+        for (int i = 0; i < titres.length; i++) {
+            PdfPCell c = new PdfPCell();
+            c.setBorderColor(BORDER_SOFT);
+            c.setBorderWidth(0.75f);
+            c.setPadding(8);
+            c.setFixedHeight(62f);
+            Paragraph p = new Paragraph(titres[i], fontLabel);
+            p.setAlignment(Element.ALIGN_CENTER);
+            c.addElement(p);
+            sig.addCell(c);
+
+            if (i < titres.length - 1) {
+                PdfPCell sp = new PdfPCell(new Phrase(""));
+                sp.setBorder(Rectangle.NO_BORDER);
+                sig.addCell(sp);
+            }
+        }
+        return sig;
+    }
+
+    private Paragraph construireTitreSection(String texte, Font font) {
+        Paragraph p = new Paragraph(texte, font);
+        p.setSpacingBefore(4);
+        p.setSpacingAfter(4);
+        return p;
+    }
+
+    private PdfPCell creerCelluleCarte() {
+        PdfPCell cell = new PdfPCell();
+        cell.setBackgroundColor(BG_LIGHT);
+        cell.setBorderColor(BORDER_SOFT);
+        cell.setBorderWidth(0.75f);
+        cell.setPadding(8);
+        return cell;
+    }
+
+    private void ajouterLigneInfo(PdfPCell cell, String label, String valeur, Font fontLabel, Font fontValeur) {
+        Paragraph p = new Paragraph();
+        p.add(new Phrase(label, fontLabel));
+        p.add(new Phrase(valeur, fontValeur));
+        p.setSpacingAfter(2);
+        cell.addElement(p);
+    }
+
+    private void ajouterCelluleEntete(PdfPTable table, String texte, Font font, int alignement) {
         PdfPCell cell = new PdfPCell(new Phrase(texte, font));
-        cell.setBackgroundColor(new Color(22, 60, 115));
-        cell.setPadding(6);
+        cell.setBackgroundColor(IIT_NAVY);
+        cell.setBorderColor(IIT_NAVY_DARK);
+        cell.setHorizontalAlignment(alignement);
+        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        cell.setPadding(5);
         table.addCell(cell);
+    }
+
+    private void ajouterCelluleDonnee(PdfPTable table, String texte, Font font, Color bg, int alignement) {
+        PdfPCell cell = new PdfPCell(new Phrase(texte, font));
+        cell.setBackgroundColor(bg);
+        cell.setBorderColor(BORDER_SOFT);
+        cell.setBorderWidth(0.5f);
+        cell.setHorizontalAlignment(alignement);
+        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        cell.setPadding(5);
+        table.addCell(cell);
+    }
+
+    private void ajouterLigneVide(PdfPTable table, int colspan, String message, Font fontMuted) {
+        PdfPCell cell = new PdfPCell(new Phrase(message, fontMuted));
+        cell.setColspan(colspan);
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        cell.setBorderColor(BORDER_SOFT);
+        cell.setPadding(7);
+        table.addCell(cell);
+    }
+
+    private String libelleStatutStage(StatutStage statut) {
+        if (statut == null) {
+            return "-";
+        }
+        return switch (statut) {
+            case EN_ATTENTE -> "En attente";
+            case EN_COURS -> "En cours";
+            case VALIDE -> "Validé";
+            case TERMINE -> "Terminé";
+            case ANNULE -> "Annulé";
+        };
+    }
+
+    private String libelleStatutEtape(StatutEtape statut) {
+        if (statut == null) {
+            return "-";
+        }
+        return switch (statut) {
+            case A_FAIRE -> "À faire";
+            case EN_COURS -> "En cours";
+            case SOUMISE -> "Soumise";
+            case VALIDEE -> "Validée";
+            case A_REVOIR -> "À revoir";
+        };
+    }
+
+    private String libelleStatutReunion(StatutReunion statut) {
+        if (statut == null) {
+            return "-";
+        }
+        return switch (statut) {
+            case PLANIFIEE -> "Planifiée";
+            case REALISEE -> "Réalisée";
+            case ANNULEE -> "Annulée";
+        };
+    }
+
+    private String libelleTypeLivrable(TypeLivrable type) {
+        if (type == null) {
+            return "-";
+        }
+        return switch (type) {
+            case CAHIER_DES_CHARGES -> "Cahier des charges";
+            case RAPPORT_INTERMEDIAIRE -> "Rapport intermédiaire";
+            case CODE_SOURCE -> "Code source";
+            case RAPPORT_FINAL -> "Rapport final";
+            case PRESENTATION -> "Présentation";
+            case AUTRE -> "Autre";
+        };
     }
 
     private String echapperCsv(String valeur) {
         if (valeur == null) {
             return "\"\"";
         }
-        String propre = valeur.replace("\"", "\"\"");
+        String propre = valeur.replace('\r', ' ').replace('\n', ' ').trim();
+        if (!propre.isEmpty()) {
+            char premier = propre.charAt(0);
+            if (premier == '=' || premier == '+' || premier == '@') {
+                propre = "'" + propre;
+            }
+        }
+        propre = propre.replace("\"", "\"\"");
         return "\"" + propre + "\"";
     }
 
     private String valeurOuVide(String valeur) {
-        return valeur != null ? valeur : "-";
+        return (valeur != null && !valeur.isBlank()) ? valeur : "-";
     }
 }
