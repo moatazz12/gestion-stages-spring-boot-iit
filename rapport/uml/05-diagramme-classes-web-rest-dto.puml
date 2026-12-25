@@ -1,0 +1,82 @@
+@startuml
+title Diagramme de Classes — Couches Web MVC, API REST & DTOs
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam nodesep 10
+skinparam ranksep 30
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #0B3B82
+    HeaderBackgroundColor #DCE8F8
+}
+
+package "controller.mvc (SSR Thymeleaf)" #E3F2FD {
+    class AuthMvcController <<controller>>
+    class DashboardRedirectController <<controller>>
+    class AdminDashboardController <<controller>>
+    class AdminStageController <<controller>>
+    class AdminEtudiantController <<controller>>
+    class AdminEnseignantController <<controller>>
+    class AdminEntrepriseController <<controller>>
+    class EnseignantDashboardController <<controller>>
+    class EtudiantDashboardController <<controller>>
+}
+
+package "controller.rest (API REST)" #E8F5E9 {
+    class AuthRestController <<restController>>
+    class StageRestController <<restController>>
+    class SuiviStageRestController <<restController>>
+    class EtudiantRestController <<restController>>
+    class EnseignantRestController <<restController>>
+    class EntrepriseRestController <<restController>>
+    class StatistiqueRestController <<restController>>
+    class ExportRestController <<restController>>
+}
+
+package "service (Interfaces)" #F3E5F5 {
+    interface IStageService <<interface>>
+    interface ISuiviStageService <<interface>>
+    interface IExportService <<interface>>
+    interface IStatistiqueService <<interface>>
+}
+
+package "dto & dto.mapper" #FFF8E1 {
+    class "AuthRequestDTO / AuthResponseDTO" as AuthDto <<dto>>
+    class "UserInfoDTO / UserMapper" as UserDto <<dto>>
+    class "StageRequestDTO / StageResponseDTO" as StageDto <<dto>>
+    class "EtapeProgressionDTO / ReunionSuiviDTO" as EtapeDto <<dto>>
+    class "ObservationDTO / LivrableDTO" as ObsDto <<dto>>
+    class "EvaluationStageDTO / SuiviStageMapper" as EvalDto <<dto>>
+    class "PageResponseDTO / ApiErrorDTO" as PageDto <<dto>>
+    class "StatistiquesGlobalesDTO" as StatsDto <<dto>>
+    class "StageMapper / EntrepriseMapper" as MapDto <<mapper>>
+}
+
+AdminDashboardController --> IStatistiqueService
+AdminDashboardController --> IExportService
+AdminStageController --> IStageService
+EnseignantDashboardController --> IStageService
+EnseignantDashboardController --> ISuiviStageService
+EnseignantDashboardController --> IExportService
+EtudiantDashboardController --> IStageService
+EtudiantDashboardController --> ISuiviStageService
+EtudiantDashboardController --> IExportService
+
+StageRestController --> IStageService
+SuiviStageRestController --> ISuiviStageService
+StatistiqueRestController --> IStatistiqueService
+ExportRestController --> IExportService
+ExportRestController --> IStageService
+
+AuthRestController ..> AuthDto
+AuthRestController ..> UserDto
+StageRestController ..> StageDto
+StageRestController ..> PageDto
+StageRestController ..> MapDto
+SuiviStageRestController ..> EtapeDto
+SuiviStageRestController ..> ObsDto
+SuiviStageRestController ..> EvalDto
+StatistiqueRestController ..> StatsDto
+@enduml

@@ -307,9 +307,13 @@ html[dir="rtl"] body.ssr-body {
 }
 
 .progress-bar {
-    background: linear-gradient(90deg, var(--ssr-navy), var(--ssr-royal));
+    background: linear-gradient(90deg, #059669 0%, #10b981 100%);
     font-weight: 600;
     font-size: 0.72rem;
+}
+
+.progress-bar.bg-success {
+    background: linear-gradient(90deg, #059669 0%, #10b981 100%) !important;
 }
 
 /* Footer institutionnel */

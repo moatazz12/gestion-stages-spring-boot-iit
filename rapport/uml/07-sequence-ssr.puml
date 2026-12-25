@@ -1,0 +1,41 @@
+@startuml
+title Diagramme de Séquence SSR — Validation d'une étape par l'Enseignant
+autonumber
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+    ParticipantBackgroundColor #F4F7FB
+    ParticipantBorderColor #0B3B82
+    LifeLineBorderColor #0B3B82
+    ArrowColor #0B3B82
+}
+
+actor "Enseignant\nencadrant" as Ens
+participant "Navigateur\n(Thymeleaf)" as Browser
+participant "SecurityFilterChain\n@Order(2) CSRF" as Sec
+participant "EnseignantDashboard\nController" as Ctrl
+participant "ISuiviStageService\n(SuiviStageServiceImpl)" as Svc
+participant "Repositories\n(JPA / Hibernate)" as Repo
+database "MySQL 8.0" as DB
+
+Ens -> Browser : Clique « Valider » sur une étape SOUMISE
+Browser -> Sec : POST /enseignant/stages/{sid}/etapes/{eid}/valider\n(Cookie JSESSIONID + _csrf + statut=VALIDEE)
+Sec -> Sec : Vérifie session, rôle ENSEIGNANT & jeton CSRF
+Sec -> Ctrl : Requête autorisée
+Ctrl -> Ctrl : verifierStageEncadre(sid, principal)
+Ctrl -> Svc : validerEtape(eid, email, VALIDEE, commentaire)
+activate Svc
+Svc -> Repo : findById(eid) & contrôle statut == SOUMISE
+Repo -> DB : SELECT etapes_progression
+DB --> Repo : EtapeProgression
+Svc -> Svc : Met à jour statut, commentaire, dateValidation
+Svc -> Svc : Recalcule pourcentageAvancement du Stage\n(nbEtapesValidees / 5 * 100)
+Svc -> Repo : save(etape) & save(stage)
+Repo -> DB : UPDATE etapes_progression / stages
+DB --> Repo : OK
+Svc --> Ctrl : EtapeProgression validée
+deactivate Svc
+Ctrl --> Browser : 302 Redirect /enseignant/stages/{sid}\n+ Flash successMessage
+Browser -> Ctrl : GET /enseignant/stages/{sid}
+Ctrl --> Browser : HTML Thymeleaf mis à jour\n(barre verte incrémentée)
+@enduml
