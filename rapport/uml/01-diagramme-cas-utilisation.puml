@@ -1,0 +1,74 @@
+@startuml
+title Diagramme de Cas d'Utilisation — Gestion des Stages (IIT)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam usecase {
+    BackgroundColor #F4F7FB
+    BorderColor #0B3B82
+    ArrowColor #0B3B82
+}
+
+actor "Administrateur\npédagogique" as Admin #FFE082
+actor "Enseignant\nencadrant" as Ens #C8E6C9
+actor "Étudiant\nstagiaire" as Etu #BBDEFB
+
+rectangle "Plateforme de Gestion des Stages — IIT (SSR & CSR)" {
+    usecase "S'authentifier\n(Session CSRF / JWT)" as UC_Auth
+    usecase "S'inscrire (@iit.tn)" as UC_Reg
+    usecase "Changer de langue\n(FR / EN / AR RTL) & Thème" as UC_I18n
+
+    usecase "Gérer les étudiants (CRUD paginé)" as UC_CrudEtu
+    usecase "Gérer les enseignants (CRUD paginé)" as UC_CrudEns
+    usecase "Gérer les entreprises (CRUD paginé)" as UC_CrudEnt
+    usecase "Gérer les stages (CRUD & filtres)" as UC_CrudStage
+    usecase "Affecter un encadrant\n(vérification capacité max)" as UC_Assign
+    usecase "Consulter KPI & graphiques\nChart.js" as UC_Stats
+    usecase "Exporter la liste en Excel (.xlsx)" as UC_Excel
+
+    usecase "Consulter ses stagiaires\naffectés" as UC_MesEtu
+    usecase "Valider / À revoir une étape\n(recalcul auto du %)" as UC_Valider
+    usecase "Planifier et suivre les réunions" as UC_Reunion
+    usecase "Rédiger des observations\n(Normale / Critique)" as UC_Obs
+    usecase "Saisir l'évaluation finale\n(débloquée à 100 %, J+7)" as UC_Eval
+
+    usecase "Consulter son stage\net sa note d'avancement" as UC_MonStage
+    usecase "Déposer un livrable\n(Fichier versionné / Lien)" as UC_Liv
+    usecase "Soumettre une étape\n(ordre séquentiel)" as UC_Soumettre
+    usecase "Consulter / Télécharger\nla fiche PDF (1 page A4)" as UC_Pdf
+}
+
+Admin --> UC_Auth
+Admin --> UC_I18n
+Admin --> UC_CrudEtu
+Admin --> UC_CrudEns
+Admin --> UC_CrudEnt
+Admin --> UC_CrudStage
+Admin --> UC_Assign
+Admin --> UC_Stats
+Admin --> UC_Excel
+Admin --> UC_Pdf
+
+Ens --> UC_Auth
+Ens --> UC_I18n
+Ens --> UC_MesEtu
+Ens --> UC_Valider
+Ens --> UC_Reunion
+Ens --> UC_Obs
+Ens --> UC_Eval
+Ens --> UC_Pdf
+
+Etu --> UC_Auth
+Etu --> UC_Reg
+Etu --> UC_I18n
+Etu --> UC_MonStage
+Etu --> UC_Liv
+Etu --> UC_Soumettre
+Etu --> UC_Pdf
+
+UC_Valider ..> UC_Soumettre : <<precedes>>
+UC_Eval ..> UC_Valider : <<requires 100%>>
+@enduml

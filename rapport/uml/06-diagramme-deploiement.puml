@@ -1,0 +1,40 @@
+@startuml
+title Diagramme de Déploiement — Stack Docker Compose (3 Services)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam node {
+    BackgroundColor #F4F7FB
+    BorderColor #0B3B82
+}
+
+node "Poste Utilisateur" {
+    artifact "Navigateur Web\n(Chrome / Edge / Firefox)" as Browser
+}
+
+node "Réseau privé Docker : stages-network" {
+    node "Conteneur : stages-frontend-csr\n(nginx:1.27-alpine)" as FrontNode #E8F5E9 {
+        component "Nginx Reverse Proxy\n(client_max_body_size 20M)\nPort hôte :3000 (ou :3001) -> :80" as Nginx
+        artifact "SPA Statique CSR\nHTML5 / ES6 / Bootstrap 5\nlocales/{fr,en,ar}.json" as CSRApp
+    }
+
+    node "Conteneur : stages-backend\n(eclipse-temurin:21-jre-alpine, user spring)" as BackNode #E3F2FD {
+        component "Spring Boot 3.5.5\nTomcat embarqué\nPort hôte :8080 (ou :8081) -> :8080" as Backend
+        artifact "app.jar\nMVC SSR + REST JWT + OpenPDF + POI" as Jar
+        folder "Volume : /app/uploads/livrables" as Uploads
+    }
+
+    node "Conteneur : stages-mysql\n(mysql:8.0)" as DbNode #FFF8E1 {
+        database "MySQL 8.0\nBase : gestion_stages\nPort hôte :3306 (ou :3307) -> :3306" as MySQL
+        folder "Volume persistant :\nmysql-data" as DbVol
+    }
+}
+
+Browser --> Nginx : HTTP :3000 / :3001\n(Interface CSR)
+Browser --> Backend : HTTP :8080 / :8081\n(SSR Thymeleaf & Swagger UI)
+Nginx --> CSRApp : Sert fichiers statiques
+Nginx --> Backend : Reverse proxy /api/**\n-> http://backend:8080/api/**
+Backend --> Jar : Exécute
+Backend --> Uploads : Stocke / lit fichiers livrables
+Backend --> MySQL : JDBC / Hibernate 6\n(service_healthy)
+MySQL --> DbVol : Persistance ACID
+@enduml

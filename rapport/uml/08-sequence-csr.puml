@@ -1,0 +1,48 @@
+@startuml
+title Diagramme de Séquence CSR — Connexion JWT & Dépôt de Livrable Multipart
+autonumber
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+    ParticipantBackgroundColor #F4F7FB
+    ParticipantBorderColor #0B3B82
+    LifeLineBorderColor #0B3B82
+    ArrowColor #0B3B82
+}
+
+actor "Étudiant\nstagiaire" as Etu
+participant "SPA CSR\n(frontend-csr)" as CSR
+participant "Nginx Proxy\n(:3001 -> :8080)" as Nginx
+participant "JwtAuthentication\nFilter @Order(1)" as JwtFilter
+participant "AuthRest\nController" as AuthCtrl
+participant "SuiviStageRest\nController" as SuiviCtrl
+participant "ISuiviStageService\n(SuiviStageServiceImpl)" as Svc
+participant "Disque & MySQL 8.0" as Store
+
+== Phase 1 : Authentification Stateless JWT ==
+Etu -> CSR : Saisit email@iit.tn + mot de passe
+CSR -> Nginx : POST /api/v1/auth/login (JSON)
+Nginx -> AuthCtrl : Relais vers backend:8080
+AuthCtrl -> Store : Vérifie identifiants (BCrypt)
+Store --> AuthCtrl : Utilisateur valide
+AuthCtrl --> CSR : 200 OK { token: "eyJ...", user: {...} }
+CSR -> CSR : Stocke JWT dans localStorage
+
+== Phase 2 : Dépôt d'un livrable avec fichier (v1, v2, v3...) ==
+Etu -> CSR : Sélectionne rapport.pdf et clique Enregistrer
+CSR -> Nginx : POST /api/v1/stages/{id}/livrables/upload\nAuthorization: Bearer eyJ...\n(multipart/form-data)
+Nginx -> JwtFilter : Transfère la requête (max 20 Mo)
+JwtFilter -> JwtFilter : Valide signature HMAC & expiration JWT
+JwtFilter -> SuiviCtrl : SecurityContext peuplé (ROLE_ETUDIANT)
+SuiviCtrl -> Svc : deposerLivrableAvecFichier(stageId, email, ..., fichier)
+activate Svc
+Svc -> Svc : Vérifie propriétaire, encadrant affecté & extension (.pdf/.doc/.docx)
+Svc -> Store : Sauvegarde fichier dans /app/uploads/livrables\n+ auto-incrémente version (vN)
+Svc -> Store : INSERT INTO livrables
+Store --> Svc : Livrable persisté
+Svc --> SuiviCtrl : Livrable
+deactivate Svc
+SuiviCtrl -> SuiviCtrl : SuiviStageMapper.toDto(livrable)
+SuiviCtrl --> CSR : 201 Created (LivrableDTO JSON)
+CSR -> Etu : Toast succès + rafraîchissement timeline
+@enduml
