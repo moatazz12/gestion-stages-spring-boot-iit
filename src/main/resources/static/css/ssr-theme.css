@@ -548,7 +548,7 @@ html[dir="rtl"] body.ssr-body {
 }
 
 .ssr-progress-bar-animated {
-    background: linear-gradient(90deg, var(--ssr-navy) 0%, var(--ssr-royal) 60%, var(--ssr-gold-bright) 100%);
+    background: linear-gradient(90deg, #059669 0%, #10b981 100%);
     transition: width 0.5s ease;
 }
 
