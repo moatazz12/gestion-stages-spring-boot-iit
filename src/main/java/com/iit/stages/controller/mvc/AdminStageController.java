@@ -2,6 +2,7 @@ package com.iit.stages.controller.mvc;
 
 import com.iit.stages.exception.BusinessException;
 import com.iit.stages.exception.DuplicateResourceException;
+import com.iit.stages.model.Enseignant;
 import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.StatutStage;
 import com.iit.stages.service.IEnseignantService;
@@ -9,6 +10,9 @@ import com.iit.stages.service.IEntrepriseService;
 import com.iit.stages.service.IEtudiantService;
 import com.iit.stages.service.IStageService;
 import jakarta.validation.Valid;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -55,10 +59,16 @@ public class AdminStageController {
         Page<Stage> stages = stageService.listerPagines(
                 motCle, statut, entrepriseId, enseignantId,
                 PageRequest.of(page, size, Sort.by("dateDebut").descending()));
+        List<Enseignant> enseignants = enseignantService.listerTous();
+        Map<Long, Long> chargesParEnseignant = new HashMap<>();
+        for (Enseignant ens : enseignants) {
+            chargesParEnseignant.put(ens.getId(), enseignantService.compterStagesActifs(ens.getId()));
+        }
         model.addAttribute("stages", stages);
         model.addAttribute("statuts", StatutStage.values());
         model.addAttribute("entreprises", entrepriseService.listerToutes());
-        model.addAttribute("enseignants", enseignantService.listerTous());
+        model.addAttribute("enseignants", enseignants);
+        model.addAttribute("chargesParEnseignant", chargesParEnseignant);
         model.addAttribute("motCle", motCle);
         model.addAttribute("statut", statut);
         model.addAttribute("entrepriseId", entrepriseId);

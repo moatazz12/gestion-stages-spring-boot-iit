@@ -248,6 +248,9 @@ public class StageServiceImpl implements IStageService {
     public Stage affecterEnseignant(Long stageId, Long enseignantId) {
         Stage stage = stageRepository.findById(stageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Stage", stageId));
+        if (stage.getStatut() == StatutStage.TERMINE || stage.getStatut() == StatutStage.ANNULE) {
+            throw new BusinessException("Impossible de modifier l'affectation d'un stage terminé ou annulé.");
+        }
         Enseignant enseignant = enseignantRepository.findById(enseignantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant", enseignantId));
 

@@ -766,8 +766,9 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
                                             </div>
                                         </td>
                                         <td class="text-end text-nowrap">
-                                            <button class="btn btn-sm btn-outline-info btn-assign-stage" data-id="${s.id}" title="${escapeHtml(t('action.assign'))}"><i class="bi bi-person-plus"></i></button>
-                                            <button class="btn btn-sm btn-outline-secondary btn-xml-stage" data-id="${s.id}" title="${escapeHtml(t('action.viewXml'))}">XML</button>
+                                            ${(s.statut !== 'TERMINE' && s.statut !== 'ANNULE')
+                                                ? `<button class="btn btn-sm btn-outline-info btn-assign-stage" data-id="${s.id}" title="${escapeHtml(t('action.assign'))}"><i class="bi bi-person-plus"></i></button>`
+                                                : `<span class="badge text-bg-light border text-success me-1"><i class="bi bi-lock-fill"></i></span>`}
                                             <button class="btn btn-sm btn-outline-primary btn-edit-stage" data-id="${s.id}" title="${escapeHtml(t('action.edit'))}"><i class="bi bi-pencil"></i></button>
                                             <button class="btn btn-sm btn-outline-danger btn-del-stage" data-id="${s.id}" title="${escapeHtml(t('action.delete'))}"><i class="bi bi-trash"></i></button>
                                         </td>
@@ -810,17 +811,6 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
         btn.addEventListener('click', () => {
             const item = pageData.content.find((x) => x.id === Number(btn.dataset.id));
             openAssignModal(api, item, enseignantsPage.content, () => renderStages(api, container, state));
-        });
-    });
-
-    container.querySelectorAll('.btn-xml-stage').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            try {
-                const xml = await api.getXml(`/stages/${btn.dataset.id}`);
-                openModal(t('modal.xmlPreview'), `<pre class="xml-preview bg-body-tertiary p-3 rounded border mb-0">${escapeHtml(xml)}</pre>`);
-            } catch (err) {
-                showToast(formatApiError(err), 'danger');
-            }
         });
     });
 
@@ -931,7 +921,10 @@ function openAssignModal(api, stage, enseignants, onSaved) {
                 <p class="mb-2"><strong>${escapeHtml(stage.titre)}</strong> — ${escapeHtml(stage.etudiantNomComplet || '')}</p>
                 <label class="form-label">${escapeHtml(t('field.enseignant'))} *</label>
                 <select name="enseignantId" class="form-select" required>
-                    ${enseignants.map((e) => `<option value="${e.id}" ${stage.enseignantId === e.id ? 'selected' : ''}>${escapeHtml(e.prenom)} ${escapeHtml(e.nom)} (${e.nombreStagesEncadres}/${e.capaciteMaxEtudiants})</option>`).join('')}
+                    ${enseignants.map((e) => {
+                        const full = e.nombreStagesEncadres >= e.capaciteMaxEtudiants && e.id !== stage.enseignantId;
+                        return `<option value="${e.id}" ${stage.enseignantId === e.id ? 'selected' : ''} ${full ? 'disabled' : ''}>${escapeHtml(e.prenom)} ${escapeHtml(e.nom)} (${e.nombreStagesEncadres} / ${e.capaciteMaxEtudiants})</option>`;
+                    }).join('')}
                 </select>
             </div>
             <div class="col-12 d-flex justify-content-end gap-2 mt-3">

@@ -102,34 +102,46 @@
                     </form>
 
                     <div th:each="r : ${reunions}" class="milestone-row mb-2">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <div>
-                                <strong class="small" th:text="${r.sujet}"></strong>
-                                <div class="small text-body-secondary">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <strong class="small" th:text="${r.sujet}"></strong>
+                                    <span class="badge rounded-pill bg-gold-soft" th:text="#{'reunion.' + ${r.statut.name()}}"></span>
+                                </div>
+                                <div class="small text-body-secondary mt-1">
                                     <span th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></span>
                                     <span th:if="${r.lieuOuLien != null && !r.lieuOuLien.isEmpty()}" th:text="' • ' + ${r.lieuOuLien}"></span>
                                 </div>
+                                <div class="small mt-1 text-body" th:if="${r.compteRendu != null && !r.compteRendu.isEmpty()}" th:text="${r.compteRendu}"></div>
                             </div>
-                            <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id}, rid=${r.id})}" method="post">
-                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="collapse" th:attr="data-bs-target='#reunionEdit' + ${r.id}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id}, rid=${r.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="collapse mt-2 pt-2 border-top" th:id="'reunionEdit' + ${r.id}">
+                            <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/statut(sid=${stage.id}, rid=${r.id})}"
+                                  method="post" class="row g-2 align-items-center">
+                                <div class="col-sm-4">
+                                    <select name="statut" class="form-select form-select-sm">
+                                        <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="#{'reunion.' + ${st.name()}}"
+                                                th:selected="${st == r.statut}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-5">
+                                    <input type="text" name="compteRendu" th:value="${r.compteRendu}"
+                                           class="form-control form-control-sm" th:placeholder="#{admin.col.description}">
+                                </div>
+                                <div class="col-sm-3">
+                                    <button type="submit" class="btn btn-sm btn-success w-100" th:text="#{admin.btn.save}">Enregistrer</button>
+                                </div>
                             </form>
                         </div>
-                        <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/statut(sid=${stage.id}, rid=${r.id})}"
-                              method="post" class="row g-2 align-items-center">
-                            <div class="col-sm-4">
-                                <select name="statut" class="form-select form-select-sm">
-                                    <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="#{'reunion.' + ${st.name()}}"
-                                            th:selected="${st == r.statut}"></option>
-                                </select>
-                            </div>
-                            <div class="col-sm-5">
-                                <input type="text" name="compteRendu" th:value="${r.compteRendu}"
-                                       class="form-control form-control-sm" th:placeholder="#{admin.col.description}">
-                            </div>
-                            <div class="col-sm-3">
-                                <button type="submit" class="btn btn-sm btn-outline-success w-100" th:text="#{admin.btn.save}">Enregistrer</button>
-                            </div>
-                        </form>
                     </div>
                 </div>
             </div>
@@ -198,23 +210,44 @@
                     <span th:text="#{enseignant.section.evaluation}">Évaluation finale</span>
                 </div>
                 <div class="card-body pt-2">
-                    <form th:action="@{/enseignant/stages/{id}/evaluation(id=${stage.id})}" th:object="${evaluation}" method="post" class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold" th:text="#{enseignant.eval.note}">Note (/20)</label>
-                            <input type="number" step="0.25" min="0" max="20" th:field="*{noteEncadrant}" class="form-control form-control-sm">
+                    <!-- Résumé lecture seule si une évaluation existe déjà -->
+                    <div th:if="${evaluation.id != null}" class="milestone-row is-validated mb-2">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fs-4 fw-bold text-success mb-1" th:text="${evaluation.noteEncadrant != null ? evaluation.noteEncadrant + ' / 20' : '-'}">-</div>
+                                <div class="small mb-1" th:if="${evaluation.appreciationFinale != null && !evaluation.appreciationFinale.isEmpty()}" th:text="${evaluation.appreciationFinale}"></div>
+                                <div class="small text-body-secondary" th:if="${evaluation.dateSoutenance != null}">
+                                    <i class="bi bi-calendar-check me-1"></i>
+                                    <span th:text="#{enseignant.eval.date}">Date soutenance</span> :
+                                    <span th:text="${#temporals.format(evaluation.dateSoutenance, 'dd/MM/yyyy')}"></span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="collapse" data-bs-target="#evalEditCollapse">
+                                <i class="bi bi-pencil me-1"></i><span th:text="#{admin.btn.edit}">Modifier</span>
+                            </button>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold" th:text="#{enseignant.eval.date}">Date soutenance</label>
-                            <input type="date" id="evalDateInput" th:field="*{dateSoutenance}" class="form-control form-control-sm">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold" th:text="#{enseignant.eval.appreciation}">Appréciation finale</label>
-                            <textarea th:field="*{appreciationFinale}" class="form-control form-control-sm" rows="2"></textarea>
-                        </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-sm btn-success w-100" th:text="#{admin.btn.save}">Enregistrer</button>
-                        </div>
-                    </form>
+                    </div>
+
+                    <div id="evalEditCollapse" th:classappend="${evaluation.id != null} ? 'collapse' : ''">
+                        <form th:action="@{/enseignant/stages/{id}/evaluation(id=${stage.id})}" th:object="${evaluation}" method="post" class="row g-3 mt-1">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold" th:text="#{enseignant.eval.note}">Note (/20)</label>
+                                <input type="number" step="0.25" min="0" max="20" th:field="*{noteEncadrant}" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold" th:text="#{enseignant.eval.date}">Date soutenance</label>
+                                <input type="date" id="evalDateInput" th:field="*{dateSoutenance}" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" th:text="#{enseignant.eval.appreciation}">Appréciation finale</label>
+                                <textarea th:field="*{appreciationFinale}" class="form-control form-control-sm" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-sm btn-success w-100" th:text="#{admin.btn.save}">Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -229,7 +262,10 @@
             const rInput = document.getElementById('reunionDateInput');
             if (rInput) rInput.setAttribute('min', nowDateTime);
             const eInput = document.getElementById('evalDateInput');
-            if (eInput) eInput.setAttribute('min', todayDate);
+            if (eInput) {
+                const minEval = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+                eInput.setAttribute('min', `${minEval.getFullYear()}-${pad(minEval.getMonth() + 1)}-${pad(minEval.getDate())}`);
+            }
         })();
     </script>
 </div>

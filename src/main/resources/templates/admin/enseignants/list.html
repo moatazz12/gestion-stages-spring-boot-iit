@@ -51,7 +51,11 @@
                 <td th:text="${e.nom + ' ' + e.prenom}"></td>
                 <td th:text="${e.email}"></td>
                 <td th:text="${e.specialite}"></td>
-                <td th:text="${e.capaciteMaxEtudiants}"></td>
+                <td>
+                    <span class="badge rounded-pill"
+                          th:classappend="${chargesParEnseignant[e.id] >= e.capaciteMaxEtudiants} ? 'text-bg-danger' : 'text-bg-info'"
+                          th:text="${chargesParEnseignant[e.id] + ' / ' + e.capaciteMaxEtudiants}">0 / 10</span>
+                </td>
                 <td class="d-flex gap-1">
                     <a th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>
                     <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post" onsubmit="return confirm('Confirmer la suppression ?');">

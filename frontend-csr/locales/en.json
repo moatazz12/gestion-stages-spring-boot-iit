@@ -209,7 +209,11 @@
     "unassignedTitle": "Awaiting supervisor assignment",
     "unassignedMessage": "No academic supervisor has been assigned to you yet. Progress reporting and milestone submission will unlock once assigned by the administration.",
     "stepLocked": "Awaiting assignment",
-    "needDeliverable": "Upload a deliverable first"
+    "needDeliverable": "Upload a deliverable first",
+    "finishPrev": "Complete previous step first",
+    "recommendedDeliverable": "Expected deliverable for your current milestone",
+    "journalTitle": "Progress log & note for supervisor",
+    "journalHelp": "Your official progress is calculated automatically from milestones validated by your supervisor. Use this note to share a status update."
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",

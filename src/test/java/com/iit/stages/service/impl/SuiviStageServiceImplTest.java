@@ -150,6 +150,15 @@ class SuiviStageServiceImplTest {
                 TypeLivrable.RAPPORT_INTERMEDIAIRE, "v1.0");
         when(livrableRepository.findByStageIdOrderByDateDepotDesc(10L)).thenReturn(List.of(livrable));
 
+        // Étape 2 avant soumission de l'étape 1 : refusé
+        EtapeProgression etape2 = new EtapeProgression(2, "Conception", "UML", LocalDate.of(2026, 3, 20));
+        etape2.setId(101L);
+        etape2.setStage(stage);
+        when(etapeRepository.findById(101L)).thenReturn(Optional.of(etape2));
+        when(etapeRepository.findByStageIdOrderByOrdreAsc(10L)).thenReturn(List.of(etape, etape2));
+        assertThrows(BusinessException.class,
+                () -> suiviStageService.soumettreEtape(101L, "moataz.triki@iit.tn"));
+
         EtapeProgression soumise = suiviStageService.soumettreEtape(100L, "moataz.triki@iit.tn");
         assertEquals(StatutEtape.SOUMISE, soumise.getStatut());
 
