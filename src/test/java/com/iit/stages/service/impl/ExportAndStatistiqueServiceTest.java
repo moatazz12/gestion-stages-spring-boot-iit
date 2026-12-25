@@ -9,8 +9,12 @@ import com.iit.stages.model.Entreprise;
 import com.iit.stages.model.EtapeProgression;
 import com.iit.stages.model.Etudiant;
 import com.iit.stages.model.EvaluationStage;
+import com.iit.stages.model.Livrable;
+import com.iit.stages.model.Observation;
+import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.StatutStage;
+import com.iit.stages.model.enums.TypeLivrable;
 import com.iit.stages.repository.EnseignantRepository;
 import com.iit.stages.repository.EntrepriseRepository;
 import com.iit.stages.repository.EtudiantRepository;
@@ -18,6 +22,7 @@ import com.iit.stages.repository.StageRepository;
 import com.iit.stages.service.StatistiquesGlobales;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -97,18 +102,31 @@ class ExportAndStatistiqueServiceTest {
         stage.setEnseignant(enseignant);
         stage.setStatut(StatutStage.EN_COURS);
         stage.setPourcentageAvancement(80);
+        stage.setDerniereDeclarationAvancement("Module Docker presque terminé.");
+        stage.setDateDernierAvancement(LocalDateTime.of(2026, 5, 10, 14, 30));
         stage.ajouterEtape(new EtapeProgression(1, "Cahier des charges", "Analyse", LocalDate.of(2026, 2, 20)));
+        stage.ajouterLivrable(new Livrable("CDC v1", "Spécifications", "https://github.com/exemple/cdc",
+                TypeLivrable.CAHIER_DES_CHARGES, "v1"));
+        stage.ajouterReunion(new ReunionSuivi(LocalDateTime.of(2026, 5, 12, 10, 0),
+                "Point Docker", "Salle B12", "Validation Dockerfile"));
+        stage.ajouterObservation(new Observation("Attention à la sécurité JWT", "Externaliser la clé secrète",
+                true, enseignant));
         stage.definirEvaluation(new EvaluationStage(18.0, "Très bien", LocalDate.of(2026, 6, 29), true));
 
         byte[] csvBytes = exportService.exporterStagesCsv(List.of(stage));
         String csv = new String(csvBytes, StandardCharsets.UTF_8);
+        assertTrue(csv.contains("Numero Carte"));
+        assertTrue(csv.contains("Etapes Validees"));
+        assertTrue(csv.contains("Note (/20)"));
+        assertTrue(csv.contains("En cours"));
         assertTrue(csv.contains("Plateforme Stages IIT"));
         assertTrue(csv.contains("Vermeg"));
         assertTrue(csv.contains(",80"));
+        assertTrue(csv.contains("18.0"));
 
         when(stageRepository.findById(42L)).thenReturn(Optional.of(stage));
         byte[] pdfBytes = exportService.exporterFicheStagePdf(42L);
-        assertTrue(pdfBytes.length > 500);
+        assertTrue(pdfBytes.length > 2000);
         String headerPdf = new String(pdfBytes, 0, 4, StandardCharsets.US_ASCII);
         assertEquals("%PDF", headerPdf);
     }
