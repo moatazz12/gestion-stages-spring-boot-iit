@@ -164,6 +164,19 @@ export async function renderEtudiantView(api, container) {
             ${hasSupervisor ? `
                 <div class="card-body pt-1">
                     <p class="small text-body-secondary mb-3">${escapeHtml(t('student.journalHelp'))}</p>
+                    ${stage.derniereDeclarationAvancement ? `
+                        <div class="border-start border-4 border-primary bg-light-subtle rounded-end px-3 py-2 mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                <span class="small fw-semibold text-primary">
+                                    <i class="bi bi-chat-quote-fill me-1"></i>${escapeHtml(t('teacher.studentNoteTitle'))}
+                                </span>
+                                ${stage.dateDernierAvancement
+                                    ? `<span class="small text-body-secondary"><i class="bi bi-clock me-1"></i>${formatDateTime(stage.dateDernierAvancement)}</span>`
+                                    : ''}
+                            </div>
+                            <div class="small text-body">${escapeHtml(stage.derniereDeclarationAvancement)}</div>
+                        </div>
+                    ` : ''}
                     <form id="avancement-form" class="row g-2 align-items-center">
                         <input type="hidden" name="pourcentage" value="${stage.pourcentageAvancement}">
                         <div class="col-lg-10">

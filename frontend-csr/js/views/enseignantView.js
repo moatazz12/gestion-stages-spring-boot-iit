@@ -137,6 +137,11 @@ async function renderMesStagiaires(api, container) {
                                             (${escapeHtml(s.etudiantFiliere || '-')})<br>
                                             <i class="bi bi-building me-1"></i>${escapeHtml(s.entrepriseNom || '-')}
                                         </p>
+                                        ${s.derniereDeclarationAvancement ? `
+                                            <div class="small text-body border-start border-3 border-primary ps-2 mb-2 text-truncate" title="${escapeHtml(s.derniereDeclarationAvancement)}">
+                                                <i class="bi bi-chat-quote text-primary me-1"></i>${escapeHtml(s.derniereDeclarationAvancement)}
+                                            </div>
+                                        ` : ''}
                                         <div class="progress portal-progress-lg mb-3">
                                             <div class="progress-bar portal-progress-bar" style="width:${s.pourcentageAvancement}%">${s.pourcentageAvancement}%</div>
                                         </div>
@@ -190,6 +195,23 @@ async function renderSuiviStageDetail(api, container, stageId) {
                 <button id="btn-back-stagiaires" class="btn btn-light btn-sm fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>${escapeHtml(t('action.back'))}
                 </button>
+            </div>
+        </div>
+
+        <!-- Dernière note d'avancement de l'étudiant -->
+        <div class="card border-0 shadow-sm border-start border-4 border-primary mb-4 animate-in delay-1">
+            <div class="card-body py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <span class="fw-semibold small text-primary">
+                        <i class="bi bi-journal-text me-1"></i>${escapeHtml(t('teacher.studentNoteTitle'))}
+                    </span>
+                    ${stage.dateDernierAvancement
+                        ? `<span class="badge rounded-pill text-bg-light border text-body-secondary small"><i class="bi bi-clock me-1"></i>${formatDateTime(stage.dateDernierAvancement)}</span>`
+                        : ''}
+                </div>
+                ${stage.derniereDeclarationAvancement
+                    ? `<p class="mb-0 text-body">${escapeHtml(stage.derniereDeclarationAvancement)}</p>`
+                    : `<p class="mb-0 small text-body-secondary fst-italic">${escapeHtml(t('teacher.studentNoteEmpty'))}</p>`}
             </div>
         </div>
 
