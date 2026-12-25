@@ -146,3 +146,17 @@ Les deux contributions étant complémentaires, elles ont été **fusionnées ma
 - [ ] Swagger UI (`:8081/swagger-ui.html`) montrant les `35` routes OpenAPI + un appel authentifié JWT (`200`).
 - [ ] Exports : fichier `stages-iit.xlsx` ouvert dans Excel + fiche `fiche-stage-1-Moataz_Triki.pdf` (1 page A4).
 - [ ] GitHub : onglet **Actions** (3/3 jobs verts), liste des **Pull Requests** mergées (`#19`–`#53`), **Kanban GitHub Projects** et **graphe Git** ci-dessous.
+
+### Graphe Git réel après résolution (`git log --graph --oneline -n 6`)
+```text
+*   bf34b8c docs(qa): resolution du conflit de synthese recette E2E
+|\  
+| * 030c618 docs(qa): mise a jour concurrente synthese recette
+* | f5fa89c docs(qa): mise a jour integration backend et docker
+|/  
+* e5c55d5 docs(qa): initialisation du dossier de recette E2E
+*   6dbb2f5 Merge pull request #53 from moatazz12/chore/audit-cleanup-defense-ready
+|\  
+| * acdb019 chore(audit): nettoyage fichiers inutilises, cles i18n mortes et README
+|/  
+```
