@@ -73,7 +73,7 @@
                         <span th:if="${r.lieuOuLien != null && !r.lieuOuLien.isEmpty()}" th:text="' • ' + ${r.lieuOuLien}"></span>
                     </small>
                 </div>
-                <span class="badge rounded-pill bg-gold-soft px-3 py-2" th:text="${r.statut}">PLANIFIEE</span>
+                <span class="badge rounded-pill bg-gold-soft px-3 py-2" th:text="#{'reunion.' + ${r.statut.name()}}">PLANIFIEE</span>
             </li>
         </ul>
     </div>
@@ -103,7 +103,7 @@
                     <td class="fw-semibold" th:text="${s.etudiant != null ? s.etudiant.prenom + ' ' + s.etudiant.nom : '-'}"></td>
                     <td th:text="${s.titre}"></td>
                     <td th:text="${s.entreprise != null ? s.entreprise.nom : '-'}"></td>
-                    <td><span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-1" th:text="${s.statut}"></span></td>
+                    <td><span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-1" th:text="#{'statut.' + ${s.statut.name()}}"></span></td>
                     <td style="min-width: 160px;">
                         <div class="progress">
                             <div class="progress-bar ssr-progress-bar-animated" role="progressbar"

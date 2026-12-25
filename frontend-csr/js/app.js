@@ -256,6 +256,55 @@ async function init() {
         }
     }
 
+    // Canvas video renderer (0 bouton navigateur PiP / avance rapide)
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroVideo = document.getElementById('heroVideoSrc');
+    if (heroCanvas && heroVideo) {
+        const ctx = heroCanvas.getContext('2d');
+        const drawCover = () => {
+            if (heroVideo.readyState >= 2 && heroVideo.videoWidth > 0) {
+                const cw = heroCanvas.clientWidth || 420;
+                const ch = heroCanvas.clientHeight || 205;
+                if (heroCanvas.width !== cw || heroCanvas.height !== ch) {
+                    heroCanvas.width = cw;
+                    heroCanvas.height = ch;
+                }
+                const vr = heroVideo.videoWidth / heroVideo.videoHeight;
+                const cr = cw / ch;
+                let sx = 0, sy = 0, sw = heroVideo.videoWidth, sh = heroVideo.videoHeight;
+                if (vr > cr) {
+                    sw = heroVideo.videoHeight * cr;
+                    sx = (heroVideo.videoWidth - sw) / 2;
+                } else {
+                    sh = heroVideo.videoWidth / cr;
+                    sy = (heroVideo.videoHeight - sh) / 2;
+                }
+                ctx.drawImage(heroVideo, sx, sy, sw, sh, 0, 0, cw, ch);
+            }
+            if (!heroVideo.paused && !heroVideo.ended) {
+                requestAnimationFrame(drawCover);
+            }
+        };
+        heroVideo.addEventListener('play', () => requestAnimationFrame(drawCover));
+        heroVideo.play().catch(() => {});
+    }
+
+    // Synchronisation automatique au retour sur l'onglet
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            hiddenAt = Date.now();
+        } else if (api.isAuthenticated() && hiddenAt && (Date.now() - hiddenAt) > 3000) {
+            const modalOpen = Boolean(document.querySelector('.modal.show'));
+            const activeTag = (document.activeElement && document.activeElement.tagName) || '';
+            const editing = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+            if (!modalOpen && !editing) {
+                renderActiveWorkspace();
+            }
+            hiddenAt = 0;
+        }
+    });
+
     await renderApp();
 }
 

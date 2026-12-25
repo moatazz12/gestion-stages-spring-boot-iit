@@ -173,6 +173,23 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
         JsonNode etapesJson = objectMapper.readTree(etapesResult.getResponse().getContentAsString());
         Long premiereEtapeId = etapesJson.get(0).get("id").asLong();
 
+        // Sans livrable déposé : 400 Bad Request
+        mockMvc.perform(patch("/api/v1/etapes/" + premiereEtapeId + "/soumettre")
+                        .header("Authorization", "Bearer " + etudiantToken))
+                .andExpect(status().isBadRequest());
+
+        // Dépôt d'un livrable préalable (201)
+        LivrableDTO livPrealable = new LivrableDTO();
+        livPrealable.setTitre("Cahier des charges v1");
+        livPrealable.setUrlLien("https://github.com/moatazz12/gestion-stages-spring-boot-iit");
+        livPrealable.setType(TypeLivrable.CAHIER_DES_CHARGES);
+        livPrealable.setVersion("1.0");
+        mockMvc.perform(post("/api/v1/stages/" + stagePrincipal.getId() + "/livrables")
+                        .header("Authorization", "Bearer " + etudiantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(livPrealable)))
+                .andExpect(status().isCreated());
+
         // L'étudiant soumet l'étape (200)
         mockMvc.perform(patch("/api/v1/etapes/" + premiereEtapeId + "/soumettre")
                         .header("Authorization", "Bearer " + etudiantToken))
@@ -198,12 +215,21 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
 
     @Test
     void testCrudReunionsObservationsLivrablesEtEvaluation() throws Exception {
-        // 1. Réunion : POST (201) -> GET (200) -> PUT (200) -> DELETE (204)
+        // 1. Réunion : date passée -> 400, puis POST (201) -> GET (200) -> PUT (200) -> DELETE (204)
         ReunionSuiviDTO reunionDto = new ReunionSuiviDTO();
-        reunionDto.setDateReunion(LocalDateTime.of(2026, 3, 15, 10, 0));
-        reunionDto.setSujet("Revue architecture REST");
+        reunionDto.setDateReunion(LocalDateTime.now().minusDays(2));
+        reunionDto.setSujet("Réunion passée invalide");
         reunionDto.setLieuOuLien("Salle B12");
         reunionDto.setStatut(StatutReunion.PLANIFIEE);
+
+        mockMvc.perform(post("/api/v1/stages/" + stagePrincipal.getId() + "/reunions")
+                        .header("Authorization", "Bearer " + enseignantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(reunionDto)))
+                .andExpect(status().isBadRequest());
+
+        reunionDto.setDateReunion(LocalDateTime.now().plusDays(5).withHour(10).withMinute(0).withSecond(0).withNano(0));
+        reunionDto.setSujet("Revue architecture REST");
 
         MvcResult reunionRes = mockMvc.perform(post("/api/v1/stages/" + stagePrincipal.getId() + "/reunions")
                         .header("Authorization", "Bearer " + enseignantToken)
@@ -292,7 +318,7 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
         EvaluationStageDTO evalDto = new EvaluationStageDTO();
         evalDto.setNoteEncadrant(18.5);
         evalDto.setAppreciationFinale("Excellent travail technique et méthodologique");
-        evalDto.setDateSoutenance(LocalDate.of(2026, 7, 5));
+        evalDto.setDateSoutenance(LocalDate.now().plusDays(14));
         evalDto.setValidee(true);
 
         mockMvc.perform(put("/api/v1/stages/" + stagePrincipal.getId() + "/evaluation")
@@ -333,7 +359,7 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
 
         // 403 Forbidden pour un étudiant qui tente de créer une réunion
         ReunionSuiviDTO reunionDto = new ReunionSuiviDTO();
-        reunionDto.setDateReunion(LocalDateTime.of(2026, 4, 1, 9, 0));
+        reunionDto.setDateReunion(LocalDateTime.now().plusDays(7));
         reunionDto.setSujet("Tentative non autorisée");
         mockMvc.perform(post("/api/v1/stages/" + stagePrincipal.getId() + "/reunions")
                         .header("Authorization", "Bearer " + etudiantToken)

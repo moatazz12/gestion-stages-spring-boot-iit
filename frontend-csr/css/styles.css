@@ -145,13 +145,14 @@ html[dir="rtl"] .navbar-brand {
     overflow: hidden;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: #0b1b3a;
+    background-color: #0b1b3a;
+    background-size: cover;
+    background-position: center 42%;
 }
 
-.auth-hero-video {
+.auth-hero-canvas {
     width: 100%;
     height: 100%;
-    object-fit: cover;
     display: block;
     pointer-events: none;
     user-select: none;
@@ -159,7 +160,7 @@ html[dir="rtl"] .navbar-brand {
     transition: transform 0.35s ease;
 }
 
-.auth-hero-media:hover .auth-hero-video {
+.auth-hero-media:hover .auth-hero-canvas {
     transform: scale(1.02);
 }
 

@@ -132,6 +132,14 @@ public class DataInitializer implements CommandLineRunner {
         stage1.setEnseignant(ensZayani);
         stage1 = stageService.creer(stage1);
 
+        suiviStageService.deposerLivrable(stage1.getId(), etuMoataz.getEmail(),
+                new Livrable(
+                        "Dépôt GitHub Backend & Modèle JPA",
+                        "Version initiale du socle Spring Boot et tests H2",
+                        "https://github.com/moatazz12/gestion-stages-spring-boot-iit",
+                        TypeLivrable.CODE_SOURCE,
+                        "v1.0"));
+
         List<EtapeProgression> etapesStage1 = suiviStageService.listerEtapes(stage1.getId());
         if (etapesStage1.size() >= 2) {
             suiviStageService.soumettreEtape(etapesStage1.get(0).getId(), etuMoataz.getEmail());
@@ -157,14 +165,6 @@ public class DataInitializer implements CommandLineRunner {
                         true,
                         ensZayani));
 
-        suiviStageService.deposerLivrable(stage1.getId(), etuMoataz.getEmail(),
-                new Livrable(
-                        "Dépôt GitHub Backend & Modèle JPA",
-                        "Version initiale du socle Spring Boot et tests H2",
-                        "https://github.com/moatazz12/gestion-stages-spring-boot-iit",
-                        TypeLivrable.CODE_SOURCE,
-                        "v1.0"));
-
         Stage stage2 = new Stage(
                 "Portail Web Trilingue & Accessibilité SSR",
                 "Développement de l'interface serveur Thymeleaf avec internationalisation FR/EN/AR (RTL).",
@@ -174,6 +174,14 @@ public class DataInitializer implements CommandLineRunner {
         stage2.setEnseignant(ensLouati);
         stage2 = stageService.creer(stage2);
 
+        suiviStageService.deposerLivrable(stage2.getId(), etuMelek.getEmail(),
+                new Livrable(
+                        "Rapport Final Portail Web Trilingue",
+                        "Version complète validée pour soutenance",
+                        "https://github.com/moatazz12/gestion-stages-spring-boot-iit",
+                        TypeLivrable.RAPPORT_FINAL,
+                        "v2.0"));
+
         List<EtapeProgression> etapesStage2 = suiviStageService.listerEtapes(stage2.getId());
         for (EtapeProgression etape : etapesStage2) {
             suiviStageService.soumettreEtape(etape.getId(), etuMelek.getEmail());
@@ -181,7 +189,7 @@ public class DataInitializer implements CommandLineRunner {
                     StatutEtape.VALIDEE, "Étape validée avec succès.");
         }
         suiviStageService.enregistrerEvaluation(stage2.getId(),
-                new EvaluationStage(18.5, "Excellent travail et soutenance maîtrisée.", LocalDate.of(2026, 6, 25), true));
+                new EvaluationStage(18.5, "Excellent travail et soutenance maîtrisée.", LocalDate.now().plusDays(14), true));
 
         Stage stage3 = new Stage(
                 "Dashboard Décisionnel & API REST Découplée",

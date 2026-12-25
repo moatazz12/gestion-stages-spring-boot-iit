@@ -165,13 +165,14 @@ html[dir="rtl"] body.ssr-body {
     overflow: hidden;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: #07285a;
+    background-color: #07285a;
+    background-size: cover;
+    background-position: center 42%;
 }
 
-.ssr-hero-video {
+.ssr-hero-canvas {
     width: 100%;
     height: 100%;
-    object-fit: cover;
     display: block;
     pointer-events: none;
     user-select: none;
@@ -179,7 +180,7 @@ html[dir="rtl"] body.ssr-body {
     transition: transform 0.35s ease;
 }
 
-.ssr-hero-media:hover .ssr-hero-video {
+.ssr-hero-media:hover .ssr-hero-canvas {
     transform: scale(1.02);
 }
 

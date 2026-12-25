@@ -314,7 +314,7 @@ async function renderSuiviStageDetail(api, container, stageId) {
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small">${escapeHtml(t('field.dateSoutenance'))}</label>
-                                <input type="date" name="dateSoutenance" class="form-control form-control-sm"
+                                <input type="date" name="dateSoutenance" id="csr-eval-date" class="form-control form-control-sm"
                                        value="${formatDate(evaluation?.dateSoutenance) === '-' ? '' : formatDate(evaluation?.dateSoutenance)}">
                             </div>
                             <div class="col-12">
@@ -336,6 +336,13 @@ async function renderSuiviStageDetail(api, container, stageId) {
             </div>
         </div>
     `;
+
+    const evalDateInput = document.getElementById('csr-eval-date');
+    if (evalDateInput) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        evalDateInput.setAttribute('min', `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+    }
 
     document.getElementById('btn-back-stagiaires').addEventListener('click', () => renderMesStagiaires(api, container));
 
@@ -478,11 +485,14 @@ function openReunionModal(api, stageId, reunion, onSaved) {
     const isEdit = Boolean(reunion);
     const statuts = ['PLANIFIEE', 'REALISEE', 'ANNULEE'];
     const defaultDate = reunion?.dateReunion ? String(reunion.dateReunion).slice(0, 16) : '';
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const minDateTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
     const body = openModal(isEdit ? t('modal.editReunion') : t('modal.newReunion'), `
         <form id="reunion-form" class="row g-3">
             <div class="col-md-6">
                 <label class="form-label">${escapeHtml(t('field.date'))} *</label>
-                <input type="datetime-local" name="dateReunion" class="form-control" value="${defaultDate}" required>
+                <input type="datetime-local" name="dateReunion" class="form-control" value="${defaultDate}" ${isEdit ? '' : `min="${minDateTime}"`} required>
             </div>
             <div class="col-md-6">
                 <label class="form-label">${escapeHtml(t('field.statut'))}</label>

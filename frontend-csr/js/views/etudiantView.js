@@ -74,6 +74,7 @@ export async function renderEtudiantView(api, container) {
     };
 
     const hasSupervisor = Boolean(stage.enseignantId);
+    const hasDeliverables = Array.isArray(livrables) && livrables.length > 0;
 
     const stepActionHtml = (et) => {
         if (!hasSupervisor) {
@@ -82,6 +83,11 @@ export async function renderEtudiantView(api, container) {
                     </span>`;
         }
         if (et.statut === 'A_FAIRE' || et.statut === 'EN_COURS' || et.statut === 'A_REVOIR') {
+            if (!hasDeliverables) {
+                return `<span class="badge rounded-pill bg-amber-soft px-3 py-2">
+                            <i class="bi bi-upload me-1"></i>${escapeHtml(t('student.needDeliverable'))}
+                        </span>`;
+            }
             return `<button class="btn btn-sm btn-portal-primary btn-submit-step" data-id="${et.id}">
                         <i class="bi bi-send me-1"></i>${escapeHtml(t('student.submitForValidation'))}
                     </button>`;
@@ -340,7 +346,7 @@ export async function renderEtudiantView(api, container) {
     });
 
     document.getElementById('btn-add-livrable').addEventListener('click', () => {
-        const types = ['CAHIER_CHARGES', 'RAPPORT_INTERMEDIAIRE', 'RAPPORT_FINAL', 'CODE_SOURCE', 'PRESENTATION', 'AUTRE'];
+        const types = ['CAHIER_DES_CHARGES', 'RAPPORT_INTERMEDIAIRE', 'RAPPORT_FINAL', 'CODE_SOURCE', 'PRESENTATION', 'AUTRE'];
         const body = openModal(t('modal.newLivrable'), `
             <form id="livrable-form" class="row g-3">
                 <div class="col-md-8">

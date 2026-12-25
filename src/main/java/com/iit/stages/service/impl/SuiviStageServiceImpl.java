@@ -21,6 +21,7 @@ import com.iit.stages.repository.ObservationRepository;
 import com.iit.stages.repository.ReunionSuiviRepository;
 import com.iit.stages.repository.StageRepository;
 import com.iit.stages.service.ISuiviStageService;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -75,6 +76,9 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
         }
         if (stage.getEnseignant() == null) {
             throw new BusinessException("Aucun enseignant encadrant n'est encore affecté à ce stage. Veuillez attendre l'affectation par l'administration.");
+        }
+        if (livrableRepository.findByStageIdOrderByDateDepotDesc(stage.getId()).isEmpty()) {
+            throw new BusinessException("Veuillez déposer au moins un livrable avant de soumettre cette étape pour validation.");
         }
         if (etape.getStatut() == StatutEtape.VALIDEE) {
             throw new BusinessException("Cette étape a déjà été validée par l'encadrant");
@@ -157,6 +161,10 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
     @Override
     public ReunionSuivi creerReunion(Long stageId, ReunionSuivi reunion) {
         Stage stage = trouverStage(stageId);
+        reunion.setId(null);
+        if (reunion.getDateReunion() != null && reunion.getDateReunion().isBefore(LocalDateTime.now().minusMinutes(5))) {
+            throw new BusinessException("La date de la réunion doit être aujourd'hui ou dans le futur.");
+        }
         if (reunion.getStatut() == null) {
             reunion.setStatut(StatutReunion.PLANIFIEE);
         }
@@ -206,6 +214,7 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
         Enseignant auteur = enseignantRepository.findByEmailIgnoreCase(enseignantEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant introuvable : " + enseignantEmail));
 
+        observation.setId(null);
         observation.setStage(stage);
         observation.setAuteur(auteur);
         return observationRepository.save(observation);
@@ -231,6 +240,7 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
         if (stage.getEtudiant() == null || !stage.getEtudiant().getEmail().equalsIgnoreCase(etudiantEmail)) {
             throw new UnauthorizedActionException("Vous ne pouvez déposer des livrables que sur votre propre stage");
         }
+        livrable.setId(null);
         livrable.setStage(stage);
         return livrableRepository.save(livrable);
     }
@@ -259,6 +269,9 @@ public class SuiviStageServiceImpl implements ISuiviStageService {
         if (donnees.getNoteEncadrant() != null
                 && (donnees.getNoteEncadrant() < 0.0 || donnees.getNoteEncadrant() > 20.0)) {
             throw new BusinessException("La note de l'encadrant doit être comprise entre 0 et 20");
+        }
+        if (donnees.getDateSoutenance() != null && donnees.getDateSoutenance().isBefore(LocalDate.now())) {
+            throw new BusinessException("La date de soutenance doit être aujourd'hui ou dans le futur.");
         }
 
         Stage stage = trouverStage(stageId);
