@@ -106,7 +106,7 @@
                     <td><span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-1" th:text="#{'statut.' + ${s.statut.name()}}"></span></td>
                     <td style="min-width: 160px;">
                         <div class="progress">
-                            <div class="progress-bar ssr-progress-bar-animated" role="progressbar"
+                            <div class="progress-bar ssr-progress-bar-animated text-white fw-bold" role="progressbar"
                                  th:style="'width: ' + ${s.pourcentageAvancement} + '%'"
                                  th:text="${s.pourcentageAvancement} + '%'">0%</div>
                         </div>

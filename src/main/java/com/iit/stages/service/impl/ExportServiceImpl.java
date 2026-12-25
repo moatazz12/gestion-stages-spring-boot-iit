@@ -332,68 +332,125 @@ public class ExportServiceImpl implements IExportService {
         return "fiche-stage-" + stageId + "-" + slug + ".pdf";
     }
 
+    private static final class DensitePdf {
+        final float marginLR;
+        final float marginTop;
+        final float marginBottom;
+        final float fontBody;
+        final float fontSection;
+        final float cellPad;
+        final float secBefore;
+        final float secAfter;
+        final float blockAfter;
+        final float leading;
+        final float sigHeight;
+        final float barHeight;
+
+        DensitePdf(float marginLR, float marginTop, float marginBottom,
+                   float fontBody, float fontSection, float cellPad,
+                   float secBefore, float secAfter, float blockAfter,
+                   float leading, float sigHeight, float barHeight) {
+            this.marginLR = marginLR;
+            this.marginTop = marginTop;
+            this.marginBottom = marginBottom;
+            this.fontBody = fontBody;
+            this.fontSection = fontSection;
+            this.cellPad = cellPad;
+            this.secBefore = secBefore;
+            this.secAfter = secAfter;
+            this.blockAfter = blockAfter;
+            this.leading = leading;
+            this.sigHeight = sigHeight;
+            this.barHeight = barHeight;
+        }
+    }
+
+    private DensitePdf determinerDensitePdf(Stage stage) {
+        int nbEtapes = stage.getEtapes() != null ? stage.getEtapes().size() : 0;
+        int nbLivrables = stage.getLivrables() != null ? stage.getLivrables().size() : 0;
+        int nbReunions = stage.getReunions() != null ? stage.getReunions().size() : 0;
+        int nbObservations = stage.getObservations() != null ? stage.getObservations().size() : 0;
+        int totalRows = nbEtapes + nbLivrables + nbReunions + nbObservations;
+
+        if (totalRows >= 13) {
+            return new DensitePdf(24f, 18f, 16f, 7.4f, 9.1f, 3.2f, 4.5f, 2.5f, 5.5f, 9.8f, 48f, 14f);
+        }
+        if (totalRows >= 9) {
+            return new DensitePdf(25f, 19f, 17f, 7.7f, 9.4f, 3.6f, 5.2f, 2.7f, 6f, 10.2f, 50f, 14.5f);
+        }
+        return new DensitePdf(26f, 22f, 20f, 8.5f, 10.2f, 4.9f, 8f, 3.8f, 9f, 12.2f, 60f, 16f);
+    }
+
     @Override
     public byte[] exporterFicheStagePdf(Long stageId) {
         Stage stage = stageRepository.findById(stageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Stage", stageId));
 
+        DensitePdf d = determinerDensitePdf(stage);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document(PageSize.A4, 22, 22, 18, 16);
+        Document document = new Document(PageSize.A4, d.marginLR, d.marginLR, d.marginTop, d.marginBottom);
 
         try {
-            PdfWriter.getInstance(document, out);
+            PdfWriter writer = PdfWriter.getInstance(document, out);
             document.open();
 
-            Font fontBannerTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12.5f, Color.WHITE);
-            Font fontBannerSub = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, IIT_GOLD);
-            Font fontBannerMeta = FontFactory.getFont(FontFactory.HELVETICA, 7.2f, new Color(220, 232, 248));
-            Font fontSection = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9f, IIT_NAVY_DARK);
-            Font fontCardTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.2f, IIT_NAVY);
-            Font fontLabel = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.3f, TEXT_MUTED);
-            Font fontBody = FontFactory.getFont(FontFactory.HELVETICA, 7.3f, TEXT_DARK);
-            Font fontBodyBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.3f, TEXT_DARK);
-            Font fontMuted = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 7f, TEXT_MUTED);
-            Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.2f, Color.WHITE);
-            Font fontNote = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11f, COLOR_SUCCESS);
+            Font fontBannerTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontSection + 3.2f, Color.WHITE);
+            Font fontBannerSub = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody + 1.2f, IIT_GOLD);
+            Font fontBannerMeta = FontFactory.getFont(FontFactory.HELVETICA, d.fontBody - 0.2f, new Color(220, 232, 248));
+            Font fontSection = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontSection, IIT_NAVY_DARK);
+            Font fontCardTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody + 0.9f, IIT_NAVY);
+            Font fontLabel = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody, TEXT_MUTED);
+            Font fontBody = FontFactory.getFont(FontFactory.HELVETICA, d.fontBody, TEXT_DARK);
+            Font fontBodyBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody, TEXT_DARK);
+            Font fontMuted = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, d.fontBody - 0.3f, TEXT_MUTED);
+            Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody - 0.1f, Color.WHITE);
+            Font fontNote = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, COLOR_SUCCESS);
 
             // 1. Bandeau officiel institutionnel IIT (Bleu Royal + liseré Or + Logo)
-            document.add(construireBandeauEntete(stage, fontBannerTitle, fontBannerSub, fontBannerMeta));
+            document.add(construireBandeauEntete(stage, d, fontBannerTitle, fontBannerSub, fontBannerMeta));
 
             // 2. Grille d'identité 2 colonnes (Étudiant | Entreprise & Encadrant)
-            document.add(construireGrilleIdentite(stage, fontCardTitle, fontLabel, fontBody, fontBodyBold));
+            document.add(construireGrilleIdentite(stage, d, fontCardTitle, fontLabel, fontBody, fontBodyBold));
 
             // 3. Présentation du stage, barre de progression & dernière note étudiant
-            document.add(construireTitreSection("1. Présentation du Stage & Avancement", fontSection));
-            document.add(construireBlocStageEtProgression(stage, fontLabel, fontBody, fontBodyBold, fontMuted));
+            document.add(construireTitreSection("1. Présentation du Stage & Avancement", d, fontSection));
+            document.add(construireBlocStageEtProgression(stage, d, fontLabel, fontBody, fontBodyBold, fontMuted));
 
             // 4. Tableau des étapes de progression
-            document.add(construireTitreSection("2. Étapes de Progression", fontSection));
-            document.add(construireTableauEtapes(stage.getEtapes(), fontHeader, fontBody, fontBodyBold, fontMuted));
+            document.add(construireTitreSection("2. Étapes de Progression", d, fontSection));
+            document.add(construireTableauEtapes(stage.getEtapes(), d, fontHeader, fontBody, fontBodyBold, fontMuted));
 
             // 5. Tableau des livrables déposés
-            document.add(construireTitreSection("3. Livrables Déposés", fontSection));
-            document.add(construireTableauLivrables(stage.getLivrables(), fontHeader, fontBody, fontBodyBold, fontMuted));
+            document.add(construireTitreSection("3. Livrables Déposés", d, fontSection));
+            document.add(construireTableauLivrables(stage.getLivrables(), d, fontHeader, fontBody, fontBodyBold, fontMuted));
 
             // 6. Suivi pédagogique (Réunions & Observations)
             if ((stage.getReunions() != null && !stage.getReunions().isEmpty())
                     || (stage.getObservations() != null && !stage.getObservations().isEmpty())) {
-                document.add(construireTitreSection("4. Suivi Pédagogique", fontSection));
+                document.add(construireTitreSection("4. Suivi Pédagogique", d, fontSection));
                 if (stage.getReunions() != null && !stage.getReunions().isEmpty()) {
-                    document.add(construireTableauReunions(stage.getReunions(), fontHeader, fontBody, fontBodyBold));
+                    document.add(construireTableauReunions(stage.getReunions(), d, fontHeader, fontBody, fontBodyBold));
                 }
                 if (stage.getObservations() != null && !stage.getObservations().isEmpty()) {
-                    document.add(construireTableauObservations(stage.getObservations(), fontHeader, fontBody, fontBodyBold));
+                    document.add(construireTableauObservations(stage.getObservations(), d, fontHeader, fontBody, fontBodyBold));
                 }
             }
 
             // 7. Évaluation finale
             String numeroEval = ((stage.getReunions() != null && !stage.getReunions().isEmpty())
                     || (stage.getObservations() != null && !stage.getObservations().isEmpty())) ? "5." : "4.";
-            document.add(construireTitreSection(numeroEval + " Évaluation Finale", fontSection));
-            document.add(construireBlocEvaluation(stage.getEvaluation(), fontLabel, fontBody, fontBodyBold, fontNote, fontMuted));
+            document.add(construireTitreSection(numeroEval + " Évaluation Finale", d, fontSection));
+            document.add(construireBlocEvaluation(stage.getEvaluation(), d, fontLabel, fontBody, fontBodyBold, fontNote, fontMuted));
 
-            // 8. Zone officielle des signatures et cachet
-            document.add(construireBlocSignatures(fontLabel, fontMuted));
+            // 8. Zone officielle des signatures et cachet ancrée en bas de la page 1
+            float currentY = writer.getVerticalPosition(true);
+            float neededForBottom = d.sigHeight + 36f;
+            float extraSpace = currentY - document.bottom() - neededForBottom;
+            PdfPTable blocSignatures = construireBlocSignatures(fontLabel, d.sigHeight);
+            if (extraSpace > 12f) {
+                blocSignatures.setSpacingBefore(Math.min(extraSpace - 8f, 180f));
+            }
+            document.add(blocSignatures);
 
             // Pied de page discret
             Paragraph pied = new Paragraph(
@@ -401,7 +458,7 @@ public class ExportServiceImpl implements IExportService {
                             + LocalDateTime.now().format(FORMAT_DATE_HEURE),
                     fontMuted);
             pied.setAlignment(Element.ALIGN_CENTER);
-            pied.setSpacingBefore(4);
+            pied.setSpacingBefore(5);
             document.add(pied);
 
             document.close();
@@ -413,12 +470,13 @@ public class ExportServiceImpl implements IExportService {
     }
 
     private PdfPTable construireBandeauEntete(Stage stage,
+                                              DensitePdf d,
                                               Font fontTitle,
                                               Font fontSub,
                                               Font fontMeta) {
         PdfPTable banner = new PdfPTable(new float[]{1.45f, 4.55f});
         banner.setWidthPercentage(100);
-        banner.setSpacingAfter(6);
+        banner.setSpacingAfter(d.blockAfter);
 
         // Cellule Logo sur fond blanc propre
         PdfPCell logoCell = new PdfPCell();
@@ -488,28 +546,29 @@ public class ExportServiceImpl implements IExportService {
     }
 
     private PdfPTable construireGrilleIdentite(Stage stage,
+                                               DensitePdf d,
                                                Font fontCardTitle,
                                                Font fontLabel,
                                                Font fontBody,
                                                Font fontBodyBold) {
         PdfPTable grid = new PdfPTable(new float[]{1f, 0.03f, 1f});
         grid.setWidthPercentage(100);
-        grid.setSpacingAfter(5);
+        grid.setSpacingAfter(d.blockAfter);
 
         // Carte gauche : Étudiant
-        PdfPCell left = creerCelluleCarte();
+        PdfPCell left = creerCelluleCarte(d);
         Paragraph etuTitle = new Paragraph("ÉTUDIANT STAGIAIRE", fontCardTitle);
-        etuTitle.setSpacingAfter(2);
+        etuTitle.setSpacingAfter(2.5f);
         left.addElement(etuTitle);
         if (stage.getEtudiant() != null) {
-            ajouterLigneInfo(left, "Nom complet : ", stage.getEtudiant().getNomComplet().trim(), fontLabel, fontBodyBold);
-            ajouterLigneInfo(left, "N° Carte : ", valeurOuVide(stage.getEtudiant().getNumeroCarte()), fontLabel, fontBody);
-            ajouterLigneInfo(left, "Email : ", valeurOuVide(stage.getEtudiant().getEmail()), fontLabel, fontBody);
-            ajouterLigneInfo(left, "Filière : ", valeurOuVide(stage.getEtudiant().getFiliere()), fontLabel, fontBody);
+            ajouterLigneInfo(left, "Nom complet : ", stage.getEtudiant().getNomComplet().trim(), fontLabel, fontBodyBold, d.leading);
+            ajouterLigneInfo(left, "N° Carte : ", valeurOuVide(stage.getEtudiant().getNumeroCarte()), fontLabel, fontBody, d.leading);
+            ajouterLigneInfo(left, "Email : ", valeurOuVide(stage.getEtudiant().getEmail()), fontLabel, fontBody, d.leading);
+            ajouterLigneInfo(left, "Filière : ", valeurOuVide(stage.getEtudiant().getFiliere()), fontLabel, fontBody, d.leading);
             String nivPromo = valeurOuVide(stage.getEtudiant().getNiveau())
                     + (stage.getEtudiant().getPromotion() != null ? " (" + stage.getEtudiant().getPromotion() + ")" : "");
-            ajouterLigneInfo(left, "Niveau / Promo : ", nivPromo, fontLabel, fontBody);
-            ajouterLigneInfo(left, "Téléphone : ", valeurOuVide(stage.getEtudiant().getTelephone()), fontLabel, fontBody);
+            ajouterLigneInfo(left, "Niveau / Promo : ", nivPromo, fontLabel, fontBody, d.leading);
+            ajouterLigneInfo(left, "Téléphone : ", valeurOuVide(stage.getEtudiant().getTelephone()), fontLabel, fontBody, d.leading);
         } else {
             left.addElement(new Phrase("-", fontBody));
         }
@@ -521,25 +580,25 @@ public class ExportServiceImpl implements IExportService {
         grid.addCell(spacer);
 
         // Carte droite : Entreprise & Encadrant
-        PdfPCell right = creerCelluleCarte();
+        PdfPCell right = creerCelluleCarte(d);
         Paragraph entTitle = new Paragraph("ENTREPRISE & ENCADREMENT", fontCardTitle);
-        entTitle.setSpacingAfter(2);
+        entTitle.setSpacingAfter(2.5f);
         right.addElement(entTitle);
         if (stage.getEntreprise() != null) {
-            ajouterLigneInfo(right, "Entreprise : ", valeurOuVide(stage.getEntreprise().getNom()), fontLabel, fontBodyBold);
+            ajouterLigneInfo(right, "Entreprise : ", valeurOuVide(stage.getEntreprise().getNom()), fontLabel, fontBodyBold, d.leading);
             ajouterLigneInfo(right, "Secteur / Ville : ",
                     valeurOuVide(stage.getEntreprise().getSecteur()) + " — " + valeurOuVide(stage.getEntreprise().getVille()),
-                    fontLabel, fontBody);
-            ajouterLigneInfo(right, "Tuteur entreprise : ", valeurOuVide(stage.getEntreprise().getTuteurEntreprise()), fontLabel, fontBody);
+                    fontLabel, fontBody, d.leading);
+            ajouterLigneInfo(right, "Tuteur entreprise : ", valeurOuVide(stage.getEntreprise().getTuteurEntreprise()), fontLabel, fontBody, d.leading);
         } else {
-            ajouterLigneInfo(right, "Entreprise : ", "-", fontLabel, fontBody);
+            ajouterLigneInfo(right, "Entreprise : ", "-", fontLabel, fontBody, d.leading);
         }
         if (stage.getEnseignant() != null) {
-            ajouterLigneInfo(right, "Encadrant : ", stage.getEnseignant().getNomComplet().trim(), fontLabel, fontBodyBold);
-            ajouterLigneInfo(right, "Grade : ", valeurOuVide(stage.getEnseignant().getGrade()), fontLabel, fontBody);
-            ajouterLigneInfo(right, "Spécialité : ", valeurOuVide(stage.getEnseignant().getSpecialite()), fontLabel, fontBody);
+            ajouterLigneInfo(right, "Encadrant : ", stage.getEnseignant().getNomComplet().trim(), fontLabel, fontBodyBold, d.leading);
+            ajouterLigneInfo(right, "Grade : ", valeurOuVide(stage.getEnseignant().getGrade()), fontLabel, fontBody, d.leading);
+            ajouterLigneInfo(right, "Spécialité : ", valeurOuVide(stage.getEnseignant().getSpecialite()), fontLabel, fontBody, d.leading);
         } else {
-            ajouterLigneInfo(right, "Encadrant : ", "Non encore affecté", fontLabel, fontBody);
+            ajouterLigneInfo(right, "Encadrant : ", "Non encore affecté", fontLabel, fontBody, d.leading);
         }
         grid.addCell(right);
 
@@ -547,54 +606,59 @@ public class ExportServiceImpl implements IExportService {
     }
 
     private PdfPTable construireBlocStageEtProgression(Stage stage,
+                                                       DensitePdf d,
                                                        Font fontLabel,
                                                        Font fontBody,
                                                        Font fontBodyBold,
                                                        Font fontMuted) {
         PdfPTable box = new PdfPTable(1);
         box.setWidthPercentage(100);
-        box.setSpacingAfter(5);
+        box.setSpacingAfter(d.blockAfter);
 
-        PdfPCell cell = creerCelluleCarte();
-        ajouterLigneInfo(cell, "Sujet du stage : ", valeurOuVide(stage.getTitre()), fontLabel, fontBodyBold);
+        PdfPCell cell = creerCelluleCarte(d);
+        ajouterLigneInfo(cell, "Sujet du stage : ", valeurOuVide(stage.getTitre()), fontLabel, fontBodyBold, d.leading);
         if (stage.getDescription() != null && !stage.getDescription().isBlank()) {
-            ajouterLigneInfo(cell, "Description : ", stage.getDescription(), fontLabel, fontBody);
+            ajouterLigneInfo(cell, "Description : ", stage.getDescription(), fontLabel, fontBody, d.leading);
         }
-        ajouterLigneInfo(cell, "Technologies : ", valeurOuVide(stage.getTechnologies()), fontLabel, fontBody);
+        ajouterLigneInfo(cell, "Technologies : ", valeurOuVide(stage.getTechnologies()), fontLabel, fontBody, d.leading);
         String periode = "du "
                 + (stage.getDateDebut() != null ? stage.getDateDebut().format(FORMAT_DATE) : "-")
                 + " au "
                 + (stage.getDateFin() != null ? stage.getDateFin().format(FORMAT_DATE) : "-");
-        ajouterLigneInfo(cell, "Période : ", periode, fontLabel, fontBody);
-        ajouterLigneInfo(cell, "Statut officiel : ", libelleStatutStage(stage.getStatut()), fontLabel, fontBodyBold);
+        ajouterLigneInfo(cell, "Période : ", periode, fontLabel, fontBody, d.leading);
+        ajouterLigneInfo(cell, "Statut officiel : ", libelleStatutStage(stage.getStatut()), fontLabel, fontBodyBold, d.leading);
 
         // Barre de progression visuelle
         int pct = Math.max(0, Math.min(100, stage.getPourcentageAvancement()));
-        PdfPTable barWrapper = new PdfPTable(new float[]{Math.max(1f, pct), Math.max(0f, 100 - pct)});
+        PdfPTable barWrapper = pct >= 100
+                ? new PdfPTable(1)
+                : new PdfPTable(new float[]{Math.max(1f, pct), 100 - pct});
         barWrapper.setWidthPercentage(100);
-        barWrapper.setSpacingBefore(3);
-        barWrapper.setSpacingAfter(1);
+        barWrapper.setSpacingBefore(4);
+        barWrapper.setSpacingAfter(2);
 
         Color fillColor = pct >= 100 ? COLOR_SUCCESS : (pct >= 40 ? IIT_NAVY : IIT_GOLD);
-        PdfPCell done = new PdfPCell(new Phrase(pct >= 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7f, pct >= 40 ? Color.WHITE : TEXT_DARK)));
+        Font fontBar = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody - 0.2f, pct >= 40 ? Color.WHITE : TEXT_DARK);
+        PdfPCell done = new PdfPCell(new Phrase(pct >= 15 ? pct + " %" : "", fontBar));
         done.setBackgroundColor(pct == 0 ? BORDER_SOFT : fillColor);
         done.setBorder(Rectangle.NO_BORDER);
         done.setHorizontalAlignment(Element.ALIGN_CENTER);
         done.setVerticalAlignment(Element.ALIGN_MIDDLE);
         done.setPaddingTop(0f);
         done.setPaddingBottom(2f);
-        done.setFixedHeight(13f);
+        done.setFixedHeight(d.barHeight);
         barWrapper.addCell(done);
 
         if (pct < 100) {
-            PdfPCell todo = new PdfPCell(new Phrase(pct < 15 ? pct + " %" : "", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7f, TEXT_DARK)));
+            PdfPCell todo = new PdfPCell(new Phrase(pct < 15 ? pct + " %" : "",
+                    FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody - 0.2f, TEXT_DARK)));
             todo.setBackgroundColor(new Color(226, 232, 240));
             todo.setBorder(Rectangle.NO_BORDER);
             todo.setHorizontalAlignment(Element.ALIGN_CENTER);
             todo.setVerticalAlignment(Element.ALIGN_MIDDLE);
             todo.setPaddingTop(0f);
             todo.setPaddingBottom(2f);
-            todo.setFixedHeight(13f);
+            todo.setFixedHeight(d.barHeight);
             barWrapper.addCell(todo);
         }
         cell.addElement(barWrapper);
@@ -603,14 +667,14 @@ public class ExportServiceImpl implements IExportService {
         if (stage.getDerniereDeclarationAvancement() != null && !stage.getDerniereDeclarationAvancement().isBlank()) {
             PdfPTable noteBox = new PdfPTable(1);
             noteBox.setWidthPercentage(100);
-            noteBox.setSpacingBefore(3);
+            noteBox.setSpacingBefore(3.5f);
             PdfPCell noteCell = new PdfPCell();
             noteCell.setBackgroundColor(BG_CALLOUT);
             noteCell.setBorderColor(BORDER_SOFT);
             noteCell.setBorderWidth(0.5f);
             noteCell.setBorderWidthLeft(2.5f);
             noteCell.setBorderColorLeft(IIT_NAVY);
-            noteCell.setPadding(3.5f);
+            noteCell.setPadding(d.cellPad);
             String horodatage = stage.getDateDernierAvancement() != null
                     ? " (" + stage.getDateDernierAvancement().format(FORMAT_DATE_HEURE) + ")"
                     : "";
@@ -629,33 +693,34 @@ public class ExportServiceImpl implements IExportService {
     }
 
     private PdfPTable construireTableauEtapes(List<EtapeProgression> etapes,
+                                              DensitePdf d,
                                               Font fontHeader,
                                               Font fontBody,
                                               Font fontBodyBold,
                                               Font fontMuted) {
         PdfPTable table = new PdfPTable(new float[]{0.6f, 2.8f, 1.5f, 1.6f, 3.5f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(5);
+        table.setSpacingAfter(d.blockAfter);
 
-        ajouterCelluleEntete(table, "#", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Étape", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Échéance", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Statut", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Commentaire encadrant", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "#", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Étape", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Échéance", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Statut", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Commentaire encadrant", fontHeader, Element.ALIGN_LEFT, d.cellPad);
 
         if (etapes == null || etapes.isEmpty()) {
-            ajouterLigneVide(table, 5, "Aucune étape enregistrée.", fontMuted);
+            ajouterLigneVide(table, 5, "Aucune étape enregistrée.", fontMuted, d.cellPad);
             return table;
         }
 
         int i = 0;
         for (EtapeProgression etape : etapes) {
             Color bg = (i % 2 == 1) ? BG_ZEBRA : Color.WHITE;
-            ajouterCelluleDonnee(table, String.valueOf(etape.getOrdre()), fontBodyBold, bg, Element.ALIGN_CENTER);
-            ajouterCelluleDonnee(table, valeurOuVide(etape.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, String.valueOf(etape.getOrdre()), fontBodyBold, bg, Element.ALIGN_CENTER, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(etape.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT, d.cellPad);
             ajouterCelluleDonnee(table,
                     etape.getDateEcheance() != null ? etape.getDateEcheance().format(FORMAT_DATE) : "-",
-                    fontBody, bg, Element.ALIGN_CENTER);
+                    fontBody, bg, Element.ALIGN_CENTER, d.cellPad);
 
             Color statutColor = switch (etape.getStatut() != null ? etape.getStatut() : StatutEtape.A_FAIRE) {
                 case VALIDEE -> COLOR_SUCCESS;
@@ -663,31 +728,32 @@ public class ExportServiceImpl implements IExportService {
                 case A_REVOIR -> COLOR_DANGER;
                 default -> TEXT_MUTED;
             };
-            Font fontStatut = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.2f, statutColor);
-            ajouterCelluleDonnee(table, libelleStatutEtape(etape.getStatut()), fontStatut, bg, Element.ALIGN_CENTER);
-            ajouterCelluleDonnee(table, valeurOuVide(etape.getCommentaireValidation()), fontBody, bg, Element.ALIGN_LEFT);
+            Font fontStatut = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody - 0.1f, statutColor);
+            ajouterCelluleDonnee(table, libelleStatutEtape(etape.getStatut()), fontStatut, bg, Element.ALIGN_CENTER, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(etape.getCommentaireValidation()), fontBody, bg, Element.ALIGN_LEFT, d.cellPad);
             i++;
         }
         return table;
     }
 
     private PdfPTable construireTableauLivrables(List<Livrable> livrables,
+                                                 DensitePdf d,
                                                  Font fontHeader,
                                                  Font fontBody,
                                                  Font fontBodyBold,
                                                  Font fontMuted) {
         PdfPTable table = new PdfPTable(new float[]{2.8f, 2.1f, 0.8f, 2.9f, 1.4f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(5);
+        table.setSpacingAfter(d.blockAfter);
 
-        ajouterCelluleEntete(table, "Titre", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Type", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Ver.", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Fichier / Lien", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Déposé le", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Titre", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Type", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Ver.", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Fichier / Lien", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Déposé le", fontHeader, Element.ALIGN_CENTER, d.cellPad);
 
         if (livrables == null || livrables.isEmpty()) {
-            ajouterLigneVide(table, 5, "Aucun livrable déposé pour le moment.", fontMuted);
+            ajouterLigneVide(table, 5, "Aucun livrable déposé pour le moment.", fontMuted, d.cellPad);
             return table;
         }
 
@@ -698,72 +764,75 @@ public class ExportServiceImpl implements IExportService {
                     ? liv.getNomFichier()
                     : valeurOuVide(liv.getUrlLien());
             ref = tronquerTexte(ref, 48);
-            ajouterCelluleDonnee(table, valeurOuVide(liv.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT);
-            ajouterCelluleDonnee(table, libelleTypeLivrable(liv.getType()), fontBody, bg, Element.ALIGN_LEFT);
-            ajouterCelluleDonnee(table, valeurOuVide(liv.getVersion()), fontBodyBold, bg, Element.ALIGN_CENTER);
-            ajouterCelluleDonnee(table, ref, fontBody, bg, Element.ALIGN_LEFT);
+            ajouterCelluleDonnee(table, valeurOuVide(liv.getTitre()), fontBodyBold, bg, Element.ALIGN_LEFT, d.cellPad);
+            ajouterCelluleDonnee(table, libelleTypeLivrable(liv.getType()), fontBody, bg, Element.ALIGN_LEFT, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(liv.getVersion()), fontBodyBold, bg, Element.ALIGN_CENTER, d.cellPad);
+            ajouterCelluleDonnee(table, ref, fontBody, bg, Element.ALIGN_LEFT, d.cellPad);
             ajouterCelluleDonnee(table,
                     liv.getDateDepot() != null ? liv.getDateDepot().format(FORMAT_DATE) : "-",
-                    fontBody, bg, Element.ALIGN_CENTER);
+                    fontBody, bg, Element.ALIGN_CENTER, d.cellPad);
             i++;
         }
         return table;
     }
 
     private PdfPTable construireTableauReunions(List<ReunionSuivi> reunions,
+                                                DensitePdf d,
                                                 Font fontHeader,
                                                 Font fontBody,
                                                 Font fontBodyBold) {
         PdfPTable table = new PdfPTable(new float[]{1.8f, 3.0f, 1.4f, 3.8f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(4);
+        table.setSpacingAfter(d.blockAfter - 1f);
 
-        ajouterCelluleEntete(table, "Date réunion", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Sujet", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Statut", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Compte-rendu", fontHeader, Element.ALIGN_LEFT);
+        ajouterCelluleEntete(table, "Date réunion", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Sujet", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Statut", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Compte-rendu", fontHeader, Element.ALIGN_LEFT, d.cellPad);
 
         int i = 0;
         for (ReunionSuivi r : reunions) {
             Color bg = (i % 2 == 1) ? BG_ZEBRA : Color.WHITE;
             ajouterCelluleDonnee(table,
                     r.getDateReunion() != null ? r.getDateReunion().format(FORMAT_DATE_HEURE) : "-",
-                    fontBody, bg, Element.ALIGN_CENTER);
-            ajouterCelluleDonnee(table, valeurOuVide(r.getSujet()), fontBodyBold, bg, Element.ALIGN_LEFT);
-            ajouterCelluleDonnee(table, libelleStatutReunion(r.getStatut()), fontBodyBold, bg, Element.ALIGN_CENTER);
-            ajouterCelluleDonnee(table, valeurOuVide(r.getCompteRendu()), fontBody, bg, Element.ALIGN_LEFT);
+                    fontBody, bg, Element.ALIGN_CENTER, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(r.getSujet()), fontBodyBold, bg, Element.ALIGN_LEFT, d.cellPad);
+            ajouterCelluleDonnee(table, libelleStatutReunion(r.getStatut()), fontBodyBold, bg, Element.ALIGN_CENTER, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(r.getCompteRendu()), fontBody, bg, Element.ALIGN_LEFT, d.cellPad);
             i++;
         }
         return table;
     }
 
     private PdfPTable construireTableauObservations(List<Observation> observations,
+                                                    DensitePdf d,
                                                     Font fontHeader,
                                                     Font fontBody,
                                                     Font fontBodyBold) {
         PdfPTable table = new PdfPTable(new float[]{1.3f, 3.6f, 3.3f, 1.8f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(5);
+        table.setSpacingAfter(d.blockAfter);
 
-        ajouterCelluleEntete(table, "Priorité", fontHeader, Element.ALIGN_CENTER);
-        ajouterCelluleEntete(table, "Observation", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Recommandation", fontHeader, Element.ALIGN_LEFT);
-        ajouterCelluleEntete(table, "Auteur", fontHeader, Element.ALIGN_CENTER);
+        ajouterCelluleEntete(table, "Priorité", fontHeader, Element.ALIGN_CENTER, d.cellPad);
+        ajouterCelluleEntete(table, "Observation", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Recommandation", fontHeader, Element.ALIGN_LEFT, d.cellPad);
+        ajouterCelluleEntete(table, "Auteur", fontHeader, Element.ALIGN_CENTER, d.cellPad);
 
         for (Observation obs : observations) {
             boolean critique = obs.isImportante();
             Color bg = critique ? BG_DANGER : Color.WHITE;
-            Font fontPrio = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 7.2f, critique ? COLOR_DANGER : TEXT_MUTED);
+            Font fontPrio = FontFactory.getFont(FontFactory.HELVETICA_BOLD, d.fontBody - 0.1f, critique ? COLOR_DANGER : TEXT_MUTED);
             String auteur = obs.getAuteur() != null ? obs.getAuteur().getNomComplet().trim() : "-";
-            ajouterCelluleDonnee(table, critique ? "Critique" : "Normale", fontPrio, bg, Element.ALIGN_CENTER);
-            ajouterCelluleDonnee(table, valeurOuVide(obs.getContenu()), fontBodyBold, bg, Element.ALIGN_LEFT);
-            ajouterCelluleDonnee(table, valeurOuVide(obs.getRecommandation()), fontBody, bg, Element.ALIGN_LEFT);
-            ajouterCelluleDonnee(table, auteur, fontBody, bg, Element.ALIGN_CENTER);
+            ajouterCelluleDonnee(table, critique ? "Critique" : "Normale", fontPrio, bg, Element.ALIGN_CENTER, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(obs.getContenu()), fontBodyBold, bg, Element.ALIGN_LEFT, d.cellPad);
+            ajouterCelluleDonnee(table, valeurOuVide(obs.getRecommandation()), fontBody, bg, Element.ALIGN_LEFT, d.cellPad);
+            ajouterCelluleDonnee(table, auteur, fontBody, bg, Element.ALIGN_CENTER, d.cellPad);
         }
         return table;
     }
 
     private PdfPTable construireBlocEvaluation(EvaluationStage evaluation,
+                                               DensitePdf d,
                                                Font fontLabel,
                                                Font fontBody,
                                                Font fontBodyBold,
@@ -771,14 +840,14 @@ public class ExportServiceImpl implements IExportService {
                                                Font fontMuted) {
         PdfPTable table = new PdfPTable(new float[]{2.2f, 7.8f});
         table.setWidthPercentage(100);
-        table.setSpacingAfter(6);
+        table.setSpacingAfter(d.blockAfter);
 
         if (evaluation == null) {
             PdfPCell empty = new PdfPCell(new Phrase("Évaluation finale non encore saisie par l'encadrant.", fontMuted));
             empty.setColspan(2);
             empty.setBackgroundColor(BG_LIGHT);
             empty.setBorderColor(BORDER_SOFT);
-            empty.setPadding(6);
+            empty.setPadding(d.cellPad + 2.5f);
             empty.setHorizontalAlignment(Element.ALIGN_CENTER);
             table.addCell(empty);
             return table;
@@ -790,7 +859,7 @@ public class ExportServiceImpl implements IExportService {
         noteCell.setBorderWidth(1f);
         noteCell.setHorizontalAlignment(Element.ALIGN_CENTER);
         noteCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        noteCell.setPadding(5);
+        noteCell.setPadding(d.cellPad + 1.5f);
         String noteStr = evaluation.getNoteEncadrant() != null ? evaluation.getNoteEncadrant() + " / 20" : "-";
         Paragraph pNote = new Paragraph(noteStr, fontNote);
         pNote.setAlignment(Element.ALIGN_CENTER);
@@ -803,18 +872,18 @@ public class ExportServiceImpl implements IExportService {
         PdfPCell detailCell = new PdfPCell();
         detailCell.setBackgroundColor(BG_LIGHT);
         detailCell.setBorderColor(BORDER_SOFT);
-        detailCell.setPadding(5);
+        detailCell.setPadding(d.cellPad + 1.5f);
         ajouterLigneInfo(detailCell, "Date de soutenance : ",
                 evaluation.getDateSoutenance() != null ? evaluation.getDateSoutenance().format(FORMAT_DATE) : "-",
-                fontLabel, fontBodyBold);
+                fontLabel, fontBodyBold, d.leading);
         ajouterLigneInfo(detailCell, "Appréciation finale : ",
-                valeurOuVide(evaluation.getAppreciationFinale()), fontLabel, fontBody);
+                valeurOuVide(evaluation.getAppreciationFinale()), fontLabel, fontBody, d.leading);
         table.addCell(detailCell);
 
         return table;
     }
 
-    private PdfPTable construireBlocSignatures(Font fontLabel, Font fontMuted) {
+    private PdfPTable construireBlocSignatures(Font fontLabel, float sigHeight) {
         PdfPTable sig = new PdfPTable(new float[]{1f, 0.05f, 1f, 0.05f, 1f});
         sig.setWidthPercentage(100);
 
@@ -827,8 +896,8 @@ public class ExportServiceImpl implements IExportService {
             PdfPCell c = new PdfPCell();
             c.setBorderColor(BORDER_SOFT);
             c.setBorderWidth(0.75f);
-            c.setPadding(5);
-            c.setFixedHeight(42f);
+            c.setPadding(6);
+            c.setFixedHeight(sigHeight);
             Paragraph p = new Paragraph(titres[i], fontLabel);
             p.setAlignment(Element.ALIGN_CENTER);
             c.addElement(p);
@@ -843,58 +912,59 @@ public class ExportServiceImpl implements IExportService {
         return sig;
     }
 
-    private Paragraph construireTitreSection(String texte, Font font) {
+    private Paragraph construireTitreSection(String texte, DensitePdf d, Font font) {
         Paragraph p = new Paragraph(texte, font);
-        p.setSpacingBefore(3);
-        p.setSpacingAfter(2);
+        p.setSpacingBefore(d.secBefore);
+        p.setSpacingAfter(d.secAfter);
         return p;
     }
 
-    private PdfPCell creerCelluleCarte() {
+    private PdfPCell creerCelluleCarte(DensitePdf d) {
         PdfPCell cell = new PdfPCell();
         cell.setBackgroundColor(BG_LIGHT);
         cell.setBorderColor(BORDER_SOFT);
         cell.setBorderWidth(0.75f);
-        cell.setPadding(5);
+        cell.setPadding(d.cellPad + 1.8f);
         return cell;
     }
 
-    private void ajouterLigneInfo(PdfPCell cell, String label, String valeur, Font fontLabel, Font fontValeur) {
+    private void ajouterLigneInfo(PdfPCell cell, String label, String valeur,
+                                  Font fontLabel, Font fontValeur, float leading) {
         Paragraph p = new Paragraph();
         p.add(new Phrase(label, fontLabel));
         p.add(new Phrase(valeur, fontValeur));
-        p.setLeading(9.5f);
-        p.setSpacingAfter(1);
+        p.setLeading(leading);
+        p.setSpacingAfter(1.2f);
         cell.addElement(p);
     }
 
-    private void ajouterCelluleEntete(PdfPTable table, String texte, Font font, int alignement) {
+    private void ajouterCelluleEntete(PdfPTable table, String texte, Font font, int alignement, float pad) {
         PdfPCell cell = new PdfPCell(new Phrase(texte, font));
         cell.setBackgroundColor(IIT_NAVY);
         cell.setBorderColor(IIT_NAVY_DARK);
         cell.setHorizontalAlignment(alignement);
         cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(3.2f);
+        cell.setPadding(pad);
         table.addCell(cell);
     }
 
-    private void ajouterCelluleDonnee(PdfPTable table, String texte, Font font, Color bg, int alignement) {
+    private void ajouterCelluleDonnee(PdfPTable table, String texte, Font font, Color bg, int alignement, float pad) {
         PdfPCell cell = new PdfPCell(new Phrase(texte, font));
         cell.setBackgroundColor(bg);
         cell.setBorderColor(BORDER_SOFT);
         cell.setBorderWidth(0.5f);
         cell.setHorizontalAlignment(alignement);
         cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(3.2f);
+        cell.setPadding(pad);
         table.addCell(cell);
     }
 
-    private void ajouterLigneVide(PdfPTable table, int colspan, String message, Font fontMuted) {
+    private void ajouterLigneVide(PdfPTable table, int colspan, String message, Font fontMuted, float pad) {
         PdfPCell cell = new PdfPCell(new Phrase(message, fontMuted));
         cell.setColspan(colspan);
         cell.setHorizontalAlignment(Element.ALIGN_CENTER);
         cell.setBorderColor(BORDER_SOFT);
-        cell.setPadding(4);
+        cell.setPadding(pad + 1.5f);
         table.addCell(cell);
     }
 
