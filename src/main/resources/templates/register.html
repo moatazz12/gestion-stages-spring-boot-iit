@@ -23,6 +23,8 @@
             </div>
             <div class="ssr-hero-media">
                 <video class="ssr-hero-video" autoplay muted loop playsinline
+                       disablepictureinpicture disableremoteplayback
+                       controlsList="nodownload noplaybackrate noremoteplayback"
                        th:poster="@{/images/iit-ssr-hero.jpg(v='3')}">
                     <source th:src="@{/videos/iitt.mp4}" type="video/mp4">
                 </video>
@@ -59,7 +61,9 @@
                         <label for="email" class="form-label small fw-semibold mb-1" th:text="#{admin.col.email}">Email</label>
                         <input type="email" id="email" th:field="*{email}" class="form-control form-control-sm"
                                placeholder="prenom.nom@iit.tn"
+                               pattern="^[^@\s]+@iit\.tn$"
                                th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" required>
+                        <div class="form-text small" th:text="#{register.email.iit}">Adresse institutionnelle @iit.tn obligatoire</div>
                         <div class="invalid-feedback" th:errors="*{email}"></div>
                     </div>
                     <div class="col-md-6">

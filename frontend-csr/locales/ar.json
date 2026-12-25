@@ -39,7 +39,8 @@
       "subtitle": "أنشئ حسابك لمتابعة تربصك الأكاديمي",
       "submit": "إنشاء حسابي",
       "success": "تم إنشاء حساب الطالب بنجاح! مرحبا بك.",
-      "passwordHint": "6 أحرف على الأقل"
+      "passwordHint": "6 أحرف على الأقل",
+      "emailHint": "يجب استخدام البريد الجامعي الرسمي @iit.tn"
     },
     "email": "البريد الإلكتروني",
     "emailPlaceholder": "exemple@iit.tn",

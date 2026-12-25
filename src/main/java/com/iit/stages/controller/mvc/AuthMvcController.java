@@ -38,6 +38,11 @@ public class AuthMvcController {
             result.rejectValue("motDePasse", "register.password.min",
                     "Le mot de passe doit contenir au moins 6 caractères");
         }
+        if (etudiant.getEmail() != null && !etudiant.getEmail().isBlank()
+                && !etudiant.getEmail().trim().toLowerCase().endsWith("@iit.tn")) {
+            result.rejectValue("email", "register.email.iit",
+                    "Utilisez votre adresse e-mail institutionnelle @iit.tn");
+        }
 
         if (result.hasErrors()) {
             return "register";
