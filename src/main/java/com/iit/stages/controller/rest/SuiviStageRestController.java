@@ -15,6 +15,7 @@ import com.iit.stages.model.Livrable;
 import com.iit.stages.model.Observation;
 import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.Stage;
+import com.iit.stages.model.enums.TypeLivrable;
 import com.iit.stages.service.IStageService;
 import com.iit.stages.service.ISuiviStageService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +23,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -35,7 +39,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Contrôleur REST dédié au suivi pédagogique d'un stage :
@@ -237,6 +243,37 @@ public class SuiviStageRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(SuiviMapper.toLivrableDTO(depose));
     }
 
+    @PostMapping(value = "/stages/{stageId}/livrables/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ETUDIANT')")
+    @Operation(summary = "Déposer un livrable par fichier (PDF, DOC/DOCX, PPT/PPTX, ZIP)")
+    public ResponseEntity<LivrableDTO> deposerLivrableFichier(
+            @PathVariable Long stageId,
+            @RequestParam String titre,
+            @RequestParam TypeLivrable type,
+            @RequestParam(required = false) String version,
+            @RequestParam(required = false) String description,
+            @RequestParam("fichier") MultipartFile fichier,
+            Authentication authentication) {
+        Livrable depose = suiviStageService.deposerLivrableAvecFichier(
+                stageId, authentication.getName(), titre, type, version, description, fichier);
+        return ResponseEntity.status(HttpStatus.CREATED).body(SuiviMapper.toLivrableDTO(depose));
+    }
+
+    @GetMapping("/livrables/{id}/fichier")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ENSEIGNANT', 'ETUDIANT')")
+    @Operation(summary = "Télécharger ou consulter le fichier joint d'un livrable")
+    public ResponseEntity<byte[]> telechargerFichierLivrable(@PathVariable Long id,
+                                                             Authentication authentication) {
+        Livrable livrable = suiviStageService.trouverLivrableParId(id);
+        verifierAccesStage(livrable.getStage().getId(), authentication);
+        byte[] contenu = suiviStageService.lireFichierLivrable(id);
+        String nom = livrable.getNomFichier() != null ? livrable.getNomFichier() : "livrable-" + id;
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nom + "\"")
+                .contentType(determinerMediaType(nom))
+                .body(contenu);
+    }
+
     @DeleteMapping("/livrables/{id}")
     @PreAuthorize("hasAnyRole('ETUDIANT', 'ADMIN')")
     @Operation(summary = "Supprimer un livrable")
@@ -330,5 +367,28 @@ public class SuiviStageRestController {
             }
         }
         return false;
+    }
+
+    private MediaType determinerMediaType(String nomFichier) {
+        String lower = nomFichier.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".pdf")) {
+            return MediaType.APPLICATION_PDF;
+        }
+        if (lower.endsWith(".docx")) {
+            return MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        }
+        if (lower.endsWith(".doc")) {
+            return MediaType.parseMediaType("application/msword");
+        }
+        if (lower.endsWith(".pptx")) {
+            return MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        }
+        if (lower.endsWith(".ppt")) {
+            return MediaType.parseMediaType("application/vnd.ms-powerpoint");
+        }
+        if (lower.endsWith(".zip")) {
+            return MediaType.parseMediaType("application/zip");
+        }
+        return MediaType.APPLICATION_OCTET_STREAM;
     }
 }

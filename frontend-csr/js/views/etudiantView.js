@@ -1,12 +1,14 @@
 import { t } from '../i18n.js';
 import {
     closeModal,
+    confirmDeleteModal,
     escapeHtml,
     formatApiError,
     formatDate,
     formatDateTime,
     openModal,
     renderMeetingBadge,
+    renderObservationCard,
     renderStatusBadge,
     renderStepBadge,
     safeUrl,
@@ -74,7 +76,7 @@ export async function renderEtudiantView(api, container) {
     };
 
     const hasSupervisor = Boolean(stage.enseignantId);
-    const hasDeliverables = Array.isArray(livrables) && livrables.length > 0;
+    const livList = Array.isArray(livrables) ? livrables : [];
     const stepList = Array.isArray(etapes) ? etapes : [];
     const stepOrderMap = { 1: 'CAHIER_DES_CHARGES', 2: 'RAPPORT_INTERMEDIAIRE', 3: 'CODE_SOURCE', 4: 'RAPPORT_FINAL', 5: 'PRESENTATION' };
     const currentActiveStep = stepList.find((x) => x.statut !== 'VALIDEE');
@@ -88,15 +90,17 @@ export async function renderEtudiantView(api, container) {
         }
         const prev = idx > 0 ? stepList[idx - 1] : null;
         const prevOk = !prev || prev.statut === 'SOUMISE' || prev.statut === 'VALIDEE';
+        const expectedType = stepOrderMap[et.ordre];
+        const hasMatching = !expectedType || livList.some((lv) => lv.type === expectedType);
         if (et.statut === 'A_FAIRE' || et.statut === 'EN_COURS' || et.statut === 'A_REVOIR') {
             if (!prevOk) {
                 return `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
                             <i class="bi bi-lock-fill me-1"></i>${escapeHtml(t('student.finishPrev'))}
                         </span>`;
             }
-            if (!hasDeliverables) {
+            if (!hasMatching) {
                 return `<span class="badge rounded-pill bg-amber-soft px-3 py-2">
-                            <i class="bi bi-upload me-1"></i>${escapeHtml(t('student.needDeliverable'))}
+                            <i class="bi bi-upload me-1"></i>${escapeHtml(t('student.needMatchingDeliverable'))}
                         </span>`;
             }
             return `<button class="btn btn-sm btn-portal-primary btn-submit-step" data-id="${et.id}">
@@ -231,13 +235,21 @@ export async function renderEtudiantView(api, container) {
                         </button>
                     </div>
                     <div class="card-body pt-2">
-                        ${!livrables || livrables.length === 0
+                        ${livList.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
-                            : livrables.map((l) => `
+                            : livList.map((l) => `
                                 <div class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
                                     <div>
-                                        <div class="fw-semibold small">${escapeHtml(l.titre)} <span class="badge text-bg-light border text-body ms-1">${escapeHtml(t(`livrableType.${l.type}`))}</span></div>
-                                        <a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small text-break">${escapeHtml(l.urlLien)}</a>
+                                        <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
+                                            <span>${escapeHtml(l.titre)}</span>
+                                            <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span>
+                                            ${l.version ? `<span class="badge rounded-pill text-bg-primary">${escapeHtml(l.version)}</span>` : ''}
+                                        </div>
+                                        ${l.nomFichier
+                                            ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
+                                                   <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
+                                               </button>`
+                                            : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small text-break">${escapeHtml(l.urlLien)}</a>`}
                                     </div>
                                     <button class="btn btn-sm btn-outline-danger btn-del-livrable" data-id="${l.id}"><i class="bi bi-trash"></i></button>
                                 </div>
@@ -255,13 +267,7 @@ export async function renderEtudiantView(api, container) {
                     <div class="card-body pt-2">
                         ${!observations || observations.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
-                            : observations.map((o) => `
-                                <div class="milestone-row mb-2 ${o.importante ? 'is-submitted' : ''}">
-                                    <small class="text-body-secondary">${escapeHtml(o.auteurNomComplet || '')} • ${formatDateTime(o.dateCreation)}</small>
-                                    <div class="small fw-semibold">${escapeHtml(o.contenu)}</div>
-                                    ${o.recommandation ? `<div class="small text-primary mt-1">${escapeHtml(o.recommandation)}</div>` : ''}
-                                </div>
-                            `).join('')}
+                            : observations.map((o) => renderObservationCard(o)).join('')}
                     </div>
                 </div>
 
@@ -332,7 +338,7 @@ export async function renderEtudiantView(api, container) {
     });
 
     document.getElementById('btn-add-livrable').addEventListener('click', () => {
-        const types = ['CAHIER_DES_CHARGES', 'RAPPORT_INTERMEDIAIRE', 'RAPPORT_FINAL', 'CODE_SOURCE', 'PRESENTATION', 'AUTRE'];
+        const types = ['CAHIER_DES_CHARGES', 'RAPPORT_INTERMEDIAIRE', 'CODE_SOURCE', 'RAPPORT_FINAL', 'PRESENTATION', 'AUTRE'];
         const body = openModal(t('modal.newLivrable'), `
             <form id="livrable-form" class="row g-3">
                 <div class="col-md-8">
@@ -340,19 +346,23 @@ export async function renderEtudiantView(api, container) {
                     <input name="titre" class="form-control" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">${escapeHtml(t('field.version'))}</label>
-                    <input name="version" class="form-control" value="1.0">
+                    <label class="form-label">${escapeHtml(t('student.versionAuto'))}</label>
+                    <input name="version" id="csr-liv-version" class="form-control" value="v1">
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-12">
                     <label class="form-label">${escapeHtml(t('field.type'))} *</label>
-                    <select name="type" class="form-select">
+                    <select name="type" id="csr-liv-type" class="form-select">
                         ${types.map((tp) => `<option value="${tp}" ${tp === recommendedDeliverableType ? 'selected' : ''}>${escapeHtml(t(`livrableType.${tp}`))}</option>`).join('')}
                     </select>
-                    <div class="form-text small">${escapeHtml(t('student.recommendedDeliverable'))}</div>
+                    <div class="form-text small" id="csr-liv-hint">${escapeHtml(t('student.recommendedDeliverable'))}</div>
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label">${escapeHtml(t('field.urlLien'))} *</label>
-                    <input type="url" name="urlLien" class="form-control" placeholder="https://..." required>
+                <div class="col-12" id="csr-liv-file-group">
+                    <label class="form-label">${escapeHtml(t('student.fileLabel'))}</label>
+                    <input type="file" name="fichier" id="csr-liv-file" class="form-control" accept=".pdf,.doc,.docx">
+                </div>
+                <div class="col-12 d-none" id="csr-liv-url-group">
+                    <label class="form-label">${escapeHtml(t('field.urlLien'))} <small class="text-body-secondary">${escapeHtml(t('student.orLink'))}</small></label>
+                    <input type="url" name="urlLien" id="csr-liv-url" class="form-control" placeholder="https://...">
                 </div>
                 <div class="col-12">
                     <label class="form-label">${escapeHtml(t('field.description'))}</label>
@@ -364,17 +374,78 @@ export async function renderEtudiantView(api, container) {
                 </div>
             </form>
         `);
+
+        const typeSel = body.querySelector('#csr-liv-type');
+        const verInput = body.querySelector('#csr-liv-version');
+        const fileGroup = body.querySelector('#csr-liv-file-group');
+        const urlGroup = body.querySelector('#csr-liv-url-group');
+        const fileInput = body.querySelector('#csr-liv-file');
+        const urlInput = body.querySelector('#csr-liv-url');
+        const hintEl = body.querySelector('#csr-liv-hint');
+
+        const syncMode = () => {
+            const tp = typeSel.value;
+            const count = livList.filter((lv) => lv.type === tp).length;
+            verInput.value = `v${count + 1}`;
+            if (tp === 'CAHIER_DES_CHARGES' || tp === 'RAPPORT_INTERMEDIAIRE' || tp === 'RAPPORT_FINAL') {
+                fileGroup.classList.remove('d-none');
+                urlGroup.classList.add('d-none');
+                fileInput.setAttribute('accept', '.pdf,.doc,.docx');
+                fileInput.required = true;
+                urlInput.value = '';
+                hintEl.textContent = t('student.fileHintDoc');
+            } else if (tp === 'CODE_SOURCE') {
+                fileGroup.classList.remove('d-none');
+                urlGroup.classList.remove('d-none');
+                fileInput.setAttribute('accept', '.zip');
+                fileInput.required = false;
+                urlInput.placeholder = 'https://github.com/...';
+                hintEl.textContent = t('student.fileHintCode');
+            } else if (tp === 'PRESENTATION') {
+                fileGroup.classList.remove('d-none');
+                urlGroup.classList.remove('d-none');
+                fileInput.setAttribute('accept', '.pptx,.ppt,.pdf');
+                fileInput.required = false;
+                urlInput.placeholder = 'https://www.canva.com/...';
+                hintEl.textContent = t('student.fileHintPres');
+            } else {
+                fileGroup.classList.remove('d-none');
+                urlGroup.classList.remove('d-none');
+                fileInput.setAttribute('accept', '.pdf,.doc,.docx,.pptx,.ppt,.zip');
+                fileInput.required = false;
+                hintEl.textContent = t('student.fileHintPres');
+            }
+        };
+        typeSel.addEventListener('change', syncMode);
+        syncMode();
+
         body.querySelector('#livrable-form').addEventListener('submit', async (ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.target);
+            const selectedFile = fileInput.files && fileInput.files[0];
             try {
-                await api.post(`/stages/${stage.id}/livrables`, {
-                    titre: fd.get('titre').trim(),
-                    version: fd.get('version').trim(),
-                    type: fd.get('type'),
-                    urlLien: fd.get('urlLien').trim(),
-                    description: fd.get('description').trim()
-                });
+                if (selectedFile) {
+                    const multipart = new FormData();
+                    multipart.append('titre', String(fd.get('titre') || '').trim());
+                    multipart.append('type', String(fd.get('type') || 'AUTRE'));
+                    multipart.append('version', String(fd.get('version') || '').trim());
+                    multipart.append('description', String(fd.get('description') || '').trim());
+                    multipart.append('fichier', selectedFile);
+                    await api.postFormData(`/stages/${stage.id}/livrables/upload`, multipart);
+                } else {
+                    const url = String(fd.get('urlLien') || '').trim();
+                    if (!url) {
+                        showToast(t('student.fileHintPres'), 'warning');
+                        return;
+                    }
+                    await api.post(`/stages/${stage.id}/livrables`, {
+                        titre: String(fd.get('titre') || '').trim(),
+                        version: String(fd.get('version') || '').trim(),
+                        type: String(fd.get('type') || 'AUTRE'),
+                        urlLien: url,
+                        description: String(fd.get('description') || '').trim()
+                    });
+                }
                 closeModal();
                 showToast(t('action.saved'), 'success');
                 renderEtudiantView(api, container);
@@ -384,16 +455,28 @@ export async function renderEtudiantView(api, container) {
         });
     });
 
-    container.querySelectorAll('.btn-del-livrable').forEach((btn) => {
+    container.querySelectorAll('.btn-dl-livrable').forEach((btn) => {
         btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
             try {
-                await api.del(`/livrables/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
-                renderEtudiantView(api, container);
+                await api.downloadBlob(`/livrables/${btn.dataset.id}/fichier`, btn.dataset.name || 'livrable');
             } catch (err) {
                 showToast(formatApiError(err), 'danger');
             }
+        });
+    });
+
+    container.querySelectorAll('.btn-del-livrable').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const item = livList.find((l) => l.id === Number(btn.dataset.id));
+            confirmDeleteModal(item?.titre || '', async () => {
+                try {
+                    await api.del(`/livrables/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderEtudiantView(api, container);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
         });
     });
 }

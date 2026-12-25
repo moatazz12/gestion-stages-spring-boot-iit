@@ -6,7 +6,9 @@ import com.iit.stages.model.Livrable;
 import com.iit.stages.model.Observation;
 import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.enums.StatutEtape;
+import com.iit.stages.model.enums.TypeLivrable;
 import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Interface du service métier dédié au suivi pédagogique d'un stage
@@ -39,6 +41,18 @@ public interface ISuiviStageService {
     List<Livrable> listerLivrables(Long stageId);
 
     Livrable deposerLivrable(Long stageId, String etudiantEmail, Livrable livrable);
+
+    Livrable deposerLivrableAvecFichier(Long stageId,
+                                        String etudiantEmail,
+                                        String titre,
+                                        TypeLivrable type,
+                                        String version,
+                                        String description,
+                                        MultipartFile fichier);
+
+    Livrable trouverLivrableParId(Long livrableId);
+
+    byte[] lireFichierLivrable(Long livrableId);
 
     void supprimerLivrable(Long livrableId, String etudiantEmail);
 

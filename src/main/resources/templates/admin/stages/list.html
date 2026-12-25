@@ -82,10 +82,12 @@
                 <td><span class="badge bg-info text-dark" th:text="#{'statut.' + ${s.statut.name()}}"></span></td>
                 <td class="d-flex gap-1">
                     <a th:href="@{/admin/exports/stages/{id}/pdf(id=${s.id})}" class="btn btn-sm btn-outline-danger">PDF</a>
-                    <a th:href="@{/admin/stages/{id}/modifier(id=${s.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>
-                    <form th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}" method="post" onsubmit="return confirm('Confirmer la suppression ?');">
-                        <button type="submit" class="btn btn-sm btn-danger" th:text="#{admin.btn.delete}">Supprimer</button>
-                    </form>
+                    <button type="button" class="btn btn-sm btn-warning btn-edit-stage-modal"
+                            th:attr="data-id=${s.id},data-titre=${s.titre},data-description=${s.description},data-technologies=${s.technologies},data-debut=${s.dateDebut},data-fin=${s.dateFin},data-statut=${s.statut.name()},data-avancement=${s.pourcentageAvancement},data-etudiant=${s.etudiant != null ? s.etudiant.id : ''},data-entreprise=${s.entreprise != null ? s.entreprise.id : ''},data-enseignant=${s.enseignant != null ? s.enseignant.id : ''}"
+                            th:text="#{admin.btn.edit}">Modifier</button>
+                    <button type="button" class="btn btn-sm btn-danger btn-ssr-delete"
+                            th:attr="data-action=@{/admin/stages/{id}/supprimer(id=${s.id})},data-label=${s.titre}"
+                            th:text="#{admin.btn.delete}">Supprimer</button>
                 </td>
             </tr>
             <tr th:if="${stages.empty}">
@@ -109,6 +111,97 @@
             </li>
         </ul>
     </nav>
+
+    <!-- Modale Édition Stage -->
+    <div class="modal fade" id="editStageModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>
+                        <span th:text="#{admin.stages.form.title}">Modifier le stage</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/stages/sauvegarder}" method="post">
+                    <input type="hidden" name="id" id="editStageId">
+                    <div class="modal-body row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.titre}">Titre</label>
+                            <input type="text" name="titre" id="editStageTitre" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.etudiant}">Étudiant</label>
+                            <select name="etudiantId" id="editStageEtudiant" class="form-select" required>
+                                <option th:each="et : ${etudiants}" th:value="${et.id}" th:text="${et.prenom + ' ' + et.nom}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.entreprise}">Entreprise</label>
+                            <select name="entrepriseId" id="editStageEntreprise" class="form-select" required>
+                                <option th:each="ent : ${entreprises}" th:value="${ent.id}" th:text="${ent.nom}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.enseignant}">Encadrant</label>
+                            <select name="enseignantId" id="editStageEnseignant" class="form-select">
+                                <option value="">--</option>
+                                <option th:each="ens : ${enseignants}" th:value="${ens.id}" th:text="${ens.prenom + ' ' + ens.nom}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.statut}">Statut</label>
+                            <select name="statut" id="editStageStatut" class="form-select">
+                                <option th:each="st : ${statuts}" th:value="${st}" th:text="#{'statut.' + ${st.name()}}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.dateDebut}">Date début</label>
+                            <input type="date" name="dateDebut" id="editStageDebut" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.dateFin}">Date fin</label>
+                            <input type="date" name="dateFin" id="editStageFin" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.avancement}">Avancement (%)</label>
+                            <input type="number" min="0" max="100" name="pourcentageAvancement" id="editStageAvancement" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.technologies}">Technologies</label>
+                            <input type="text" name="technologies" id="editStageTech" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.description}">Description</label>
+                            <textarea name="description" id="editStageDesc" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" th:text="#{admin.btn.cancel}">Annuler</button>
+                        <button type="submit" class="btn btn-primary btn-sm" th:text="#{admin.btn.save}">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.btn-edit-stage-modal').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.getElementById('editStageId').value = btn.dataset.id || '';
+                document.getElementById('editStageTitre').value = btn.dataset.titre || '';
+                document.getElementById('editStageDesc').value = btn.dataset.description || '';
+                document.getElementById('editStageTech').value = btn.dataset.technologies || '';
+                document.getElementById('editStageDebut').value = btn.dataset.debut || '';
+                document.getElementById('editStageFin').value = btn.dataset.fin || '';
+                document.getElementById('editStageStatut').value = btn.dataset.statut || 'EN_ATTENTE';
+                document.getElementById('editStageAvancement').value = btn.dataset.avancement || '0';
+                document.getElementById('editStageEtudiant').value = btn.dataset.etudiant || '';
+                document.getElementById('editStageEntreprise').value = btn.dataset.entreprise || '';
+                document.getElementById('editStageEnseignant').value = btn.dataset.enseignant || '';
+                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('editStageModal')).show();
+            });
+        });
+    </script>
 </div>
 </body>
 </html>

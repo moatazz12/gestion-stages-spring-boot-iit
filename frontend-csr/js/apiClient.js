@@ -74,6 +74,74 @@ export class ApiClient {
         return this.request('DELETE', endpoint);
     }
 
+    async postFormData(endpoint, formData) {
+        const headers = {
+            'Accept': 'application/json',
+            'Accept-Language': getLanguage()
+        };
+        const token = this.getToken();
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            method: 'POST',
+            headers,
+            body: formData
+        });
+        if (response.status === 401) {
+            this.logout();
+            if (typeof this.onUnauthorized === 'function') {
+                this.onUnauthorized();
+            }
+        }
+        const text = await response.text();
+        let payload = null;
+        if (text) {
+            try {
+                payload = JSON.parse(text);
+            } catch {
+                payload = { message: text };
+            }
+        }
+        if (!response.ok) {
+            const errMsg = (payload && payload.message) ? payload.message : `HTTP ${response.status}`;
+            const error = new Error(errMsg);
+            error.status = response.status;
+            error.payload = payload;
+            throw error;
+        }
+        return payload;
+    }
+
+    async downloadBlob(endpoint, fallbackFilename = 'export') {
+        const headers = {
+            'Accept-Language': getLanguage()
+        };
+        const token = this.getToken();
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        const response = await fetch(`${this.baseUrl}${endpoint}`, { method: 'GET', headers });
+        if (response.status === 401) {
+            this.logout();
+            if (typeof this.onUnauthorized === 'function') {
+                this.onUnauthorized();
+            }
+        }
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fallbackFilename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    }
+
     async getXml(endpoint) {
         const headers = {
             'Accept': 'application/xml',

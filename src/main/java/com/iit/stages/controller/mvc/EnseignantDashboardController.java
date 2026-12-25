@@ -4,6 +4,7 @@ import com.iit.stages.exception.BusinessException;
 import com.iit.stages.exception.ResourceNotFoundException;
 import com.iit.stages.exception.UnauthorizedActionException;
 import com.iit.stages.model.EvaluationStage;
+import com.iit.stages.model.Livrable;
 import com.iit.stages.model.Observation;
 import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.Stage;
@@ -13,6 +14,10 @@ import com.iit.stages.service.IStageService;
 import com.iit.stages.service.ISuiviStageService;
 import java.security.Principal;
 import java.util.List;
+import java.util.Locale;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -197,6 +202,19 @@ public class EnseignantDashboardController {
         return "redirect:/enseignant/stages/" + stageId;
     }
 
+    @GetMapping("/livrables/{livrableId}/fichier")
+    public ResponseEntity<byte[]> telechargerFichierLivrable(@PathVariable Long livrableId,
+                                                             Principal principal) {
+        Livrable livrable = suiviStageService.trouverLivrableParId(livrableId);
+        verifierStageEncadre(livrable.getStage().getId(), principal);
+        byte[] contenu = suiviStageService.lireFichierLivrable(livrableId);
+        String nom = livrable.getNomFichier() != null ? livrable.getNomFichier() : "livrable-" + livrableId;
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nom + "\"")
+                .contentType(determinerMediaType(nom))
+                .body(contenu);
+    }
+
     private Stage verifierStageEncadre(Long stageId, Principal principal) {
         Stage stage = stageService.trouverParId(stageId);
         if (stage.getEnseignant() == null
@@ -224,5 +242,28 @@ public class EnseignantDashboardController {
             }
         }
         throw new ResourceNotFoundException("Observation", obsId);
+    }
+
+    private MediaType determinerMediaType(String nomFichier) {
+        String lower = nomFichier.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".pdf")) {
+            return MediaType.APPLICATION_PDF;
+        }
+        if (lower.endsWith(".docx")) {
+            return MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        }
+        if (lower.endsWith(".doc")) {
+            return MediaType.parseMediaType("application/msword");
+        }
+        if (lower.endsWith(".pptx")) {
+            return MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        }
+        if (lower.endsWith(".ppt")) {
+            return MediaType.parseMediaType("application/vnd.ms-powerpoint");
+        }
+        if (lower.endsWith(".zip")) {
+            return MediaType.parseMediaType("application/zip");
+        }
+        return MediaType.APPLICATION_OCTET_STREAM;
     }
 }

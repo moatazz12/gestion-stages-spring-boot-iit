@@ -194,7 +194,14 @@
     "newObservation": "New observation",
     "newLivrable": "Submit deliverable",
     "validateStep": "Validate / Request revision",
-    "xmlPreview": "XML Preview"
+    "xmlPreview": "XML Preview",
+    "deleteTitle": "Confirm deletion",
+    "deleteMessage": "Are you sure you want to permanently delete this item?",
+    "deleteConfirm": "Delete permanently"
+  },
+  "obs": {
+    "critical": "Critical / Important",
+    "normal": "Normal"
   },
   "student": {
     "noStage": "No internship has been assigned to you yet.",
@@ -210,10 +217,18 @@
     "unassignedMessage": "No academic supervisor has been assigned to you yet. Progress reporting and milestone submission will unlock once assigned by the administration.",
     "stepLocked": "Awaiting assignment",
     "needDeliverable": "Upload a deliverable first",
+    "needMatchingDeliverable": "Upload the expected deliverable for this milestone",
     "finishPrev": "Complete previous step first",
     "recommendedDeliverable": "Expected deliverable for your current milestone",
     "journalTitle": "Progress log & note for supervisor",
-    "journalHelp": "Your official progress is calculated automatically from milestones validated by your supervisor. Use this note to share a status update."
+    "journalHelp": "Your official progress is calculated automatically from milestones validated by your supervisor. Use this note to share a status update.",
+    "fileLabel": "Attached file",
+    "fileHintDoc": "Required document (PDF, DOC or DOCX).",
+    "fileHintPres": "PPTX/PDF file or Canva / Google Slides link.",
+    "fileHintCode": "GitHub/GitLab link or source code ZIP archive.",
+    "downloadFile": "Download",
+    "versionAuto": "Version (auto if empty)",
+    "orLink": "or external link (Canva, GitHub…)"
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",
@@ -222,9 +237,12 @@
     "dashboardSubtitle": "Track your interns' progress, validate milestones, and schedule follow-up meetings.",
     "kpiInterns": "Assigned interns",
     "kpiAvgProgress": "Average progress",
-    "kpiUpcoming": "Upcoming meetings"
+    "kpiUpcoming": "Upcoming meetings",
+    "evalLocked": "Final evaluation unlocks once all 5 milestones are validated (100%).",
+    "stepAwaitingSubmission": "Awaiting student submission"
   },
   "admin": {
-    "dashboardSubtitle": "Overview of students, supervisors, partner companies, and active internships."
+    "dashboardSubtitle": "Overview of students, supervisors, partner companies, and active internships.",
+    "exportCsv": "Export CSV"
   }
 }

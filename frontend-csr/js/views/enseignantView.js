@@ -1,12 +1,14 @@
 import { t } from '../i18n.js';
 import {
     closeModal,
+    confirmDeleteModal,
     escapeHtml,
     formatApiError,
     formatDate,
     formatDateTime,
     openModal,
     renderMeetingBadge,
+    renderObservationCard,
     renderStatusBadge,
     renderStepBadge,
     safeUrl,
@@ -217,9 +219,13 @@ async function renderSuiviStageDetail(api, container, stageId) {
                                         <td>${renderStepBadge(et.statut)}</td>
                                         <td class="small">${escapeHtml(et.commentaireValidation || '-')}</td>
                                         <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-success btn-validate-step" data-id="${et.id}">
-                                                <i class="bi bi-check2-circle me-1"></i>${escapeHtml(t('action.validate'))}
-                                            </button>
+                                            ${et.statut === 'SOUMISE'
+                                                ? `<button class="btn btn-sm btn-outline-success btn-validate-step" data-id="${et.id}">
+                                                       <i class="bi bi-check2-circle me-1"></i>${escapeHtml(t('action.validate'))}
+                                                   </button>`
+                                                : (et.statut === 'VALIDEE'
+                                                    ? `<span class="badge rounded-pill bg-emerald-soft px-3 py-1"><i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(t('etape.VALIDEE'))}</span>`
+                                                    : `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-1"><i class="bi bi-clock me-1"></i>${escapeHtml(t('teacher.stepAwaitingSubmission'))}</span>`)}
                                         </td>
                                     </tr>
                                 `).join('')}
@@ -267,16 +273,10 @@ async function renderSuiviStageDetail(api, container, stageId) {
                     <div class="card-body">
                         ${!observations || observations.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
-                            : observations.map((o) => `
-                                <div class="border rounded p-2 mb-2 ${o.importante ? 'border-warning' : ''}">
-                                    <div class="d-flex justify-content-between">
-                                        <small class="text-body-secondary">${formatDateTime(o.dateCreation)}</small>
-                                        <button class="btn btn-sm btn-link text-danger p-0 btn-del-obs" data-id="${o.id}"><i class="bi bi-trash"></i></button>
-                                    </div>
-                                    <div class="small fw-semibold">${escapeHtml(o.contenu)}</div>
-                                    ${o.recommandation ? `<div class="small text-primary mt-1">${escapeHtml(o.recommandation)}</div>` : ''}
-                                </div>
-                            `).join('')}
+                            : observations.map((o) => renderObservationCard(
+                                o,
+                                `<button class="btn btn-sm btn-outline-danger btn-del-obs" data-id="${o.id}"><i class="bi bi-trash"></i></button>`
+                            )).join('')}
                     </div>
                 </div>
             </div>
@@ -289,12 +289,19 @@ async function renderSuiviStageDetail(api, container, stageId) {
                         ${!livrables || livrables.length === 0
                             ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
                             : livrables.map((l) => `
-                                <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center gap-2">
+                                <div class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
                                     <div>
-                                        <div class="fw-semibold small">${escapeHtml(l.titre)} <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span></div>
-                                        <a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small">${escapeHtml(l.urlLien)}</a>
+                                        <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
+                                            <span>${escapeHtml(l.titre)}</span>
+                                            <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span>
+                                            ${l.version ? `<span class="badge rounded-pill text-bg-primary">${escapeHtml(l.version)}</span>` : ''}
+                                        </div>
+                                        ${l.nomFichier
+                                            ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
+                                                   <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
+                                               </button>`
+                                            : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small text-break">${escapeHtml(l.urlLien)}</a>`}
                                     </div>
-                                    <small class="text-body-secondary">${escapeHtml(l.version || '')}</small>
                                 </div>
                             `).join('')}
                     </div>
@@ -306,6 +313,12 @@ async function renderSuiviStageDetail(api, container, stageId) {
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.evaluation'))}</div>
                     <div class="card-body">
+                        ${stage.pourcentageAvancement < 100 ? `
+                            <div class="alert alert-warning d-flex align-items-center gap-2 mb-0">
+                                <i class="bi bi-lock-fill fs-5"></i>
+                                <span class="small fw-semibold">${escapeHtml(t('teacher.evalLocked'))}</span>
+                            </div>
+                        ` : `
                         ${evaluation ? `
                             <div class="milestone-row is-validated mb-2">
                                 <div class="d-flex justify-content-between align-items-start gap-2">
@@ -346,6 +359,7 @@ async function renderSuiviStageDetail(api, container, stageId) {
                                 ${evaluation ? `<button type="button" id="btn-cancel-eval-edit" class="btn btn-sm btn-outline-secondary">${escapeHtml(t('action.cancel'))}</button>` : ''}
                             </div>
                         </form>
+                        `}
                     </div>
                 </div>
             </div>
@@ -420,16 +434,28 @@ async function renderSuiviStageDetail(api, container, stageId) {
         });
     });
 
-    container.querySelectorAll('.btn-del-reunion').forEach((btn) => {
+    container.querySelectorAll('.btn-dl-livrable').forEach((btn) => {
         btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
             try {
-                await api.del(`/reunions/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
-                renderSuiviStageDetail(api, container, stageId);
+                await api.downloadBlob(`/livrables/${btn.dataset.id}/fichier`, btn.dataset.name || 'livrable');
             } catch (err) {
                 showToast(formatApiError(err), 'danger');
             }
+        });
+    });
+
+    container.querySelectorAll('.btn-del-reunion').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const item = reunions.find((r) => r.id === Number(btn.dataset.id));
+            confirmDeleteModal(item?.sujet || '', async () => {
+                try {
+                    await api.del(`/reunions/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderSuiviStageDetail(api, container, stageId);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
         });
     });
 
@@ -475,34 +501,39 @@ async function renderSuiviStageDetail(api, container, stageId) {
     });
 
     container.querySelectorAll('.btn-del-obs').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!window.confirm(t('action.confirmDelete'))) return;
+        btn.addEventListener('click', () => {
+            const item = observations.find((o) => o.id === Number(btn.dataset.id));
+            confirmDeleteModal(item?.contenu || '', async () => {
+                try {
+                    await api.del(`/observations/${btn.dataset.id}`);
+                    showToast(t('action.deleted'), 'success');
+                    renderSuiviStageDetail(api, container, stageId);
+                } catch (err) {
+                    showToast(formatApiError(err), 'danger');
+                }
+            });
+        });
+    });
+
+    const evalSubmitForm = document.getElementById('evaluation-form');
+    if (evalSubmitForm) {
+        evalSubmitForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
             try {
-                await api.del(`/observations/${btn.dataset.id}`);
-                showToast(t('action.deleted'), 'success');
+                await api.put(`/stages/${stageId}/evaluation`, {
+                    noteEncadrant: Number(fd.get('noteEncadrant')),
+                    dateSoutenance: fd.get('dateSoutenance') || null,
+                    appreciationFinale: fd.get('appreciationFinale').trim(),
+                    validee: document.getElementById('eval-validee').checked
+                });
+                showToast(t('action.saved'), 'success');
                 renderSuiviStageDetail(api, container, stageId);
             } catch (err) {
                 showToast(formatApiError(err), 'danger');
             }
         });
-    });
-
-    document.getElementById('evaluation-form').addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        const fd = new FormData(ev.target);
-        try {
-            await api.put(`/stages/${stageId}/evaluation`, {
-                noteEncadrant: Number(fd.get('noteEncadrant')),
-                dateSoutenance: fd.get('dateSoutenance') || null,
-                appreciationFinale: fd.get('appreciationFinale').trim(),
-                validee: document.getElementById('eval-validee').checked
-            });
-            showToast(t('action.saved'), 'success');
-            renderSuiviStageDetail(api, container, stageId);
-        } catch (err) {
-            showToast(formatApiError(err), 'danger');
-        }
-    });
+    }
 }
 
 function openReunionModal(api, stageId, reunion, onSaved) {
@@ -521,7 +552,10 @@ function openReunionModal(api, stageId, reunion, onSaved) {
             <div class="col-md-6">
                 <label class="form-label">${escapeHtml(t('field.statut'))}</label>
                 <select name="statut" class="form-select">
-                    ${statuts.map((s) => `<option value="${s}" ${(reunion?.statut || 'PLANIFIEE') === s ? 'selected' : ''}>${escapeHtml(t(`reunion.${s}`))}</option>`).join('')}
+                    ${statuts.map((s) => {
+                        const lockPlanifiee = isEdit && s === 'PLANIFIEE' && (reunion.statut === 'REALISEE' || reunion.statut === 'ANNULEE');
+                        return `<option value="${s}" ${(reunion?.statut || 'PLANIFIEE') === s ? 'selected' : ''} ${lockPlanifiee ? 'disabled' : ''}>${escapeHtml(t(`reunion.${s}`))}</option>`;
+                    }).join('')}
                 </select>
             </div>
             <div class="col-12">

@@ -57,10 +57,12 @@
                           th:text="${chargesParEnseignant[e.id] + ' / ' + e.capaciteMaxEtudiants}">0 / 10</span>
                 </td>
                 <td class="d-flex gap-1">
-                    <a th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>
-                    <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post" onsubmit="return confirm('Confirmer la suppression ?');">
-                        <button type="submit" class="btn btn-sm btn-danger" th:text="#{admin.btn.delete}">Supprimer</button>
-                    </form>
+                    <button type="button" class="btn btn-sm btn-warning btn-edit-ens-modal"
+                            th:attr="data-id=${e.id},data-nom=${e.nom},data-prenom=${e.prenom},data-email=${e.email},data-telephone=${e.telephone},data-matricule=${e.matricule},data-specialite=${e.specialite},data-grade=${e.grade},data-capacite=${e.capaciteMaxEtudiants}"
+                            th:text="#{admin.btn.edit}">Modifier</button>
+                    <button type="button" class="btn btn-sm btn-danger btn-ssr-delete"
+                            th:attr="data-action=@{/admin/enseignants/{id}/supprimer(id=${e.id})},data-label=${e.prenom + ' ' + e.nom}"
+                            th:text="#{admin.btn.delete}">Supprimer</button>
                 </td>
             </tr>
             <tr th:if="${enseignants.empty}">
@@ -84,6 +86,82 @@
             </li>
         </ul>
     </nav>
+
+    <!-- Modale Édition Enseignant -->
+    <div class="modal fade" id="editEnseignantModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>
+                        <span th:text="#{admin.enseignants.form.title}">Modifier l'enseignant</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/enseignants/sauvegarder}" method="post">
+                    <input type="hidden" name="id" id="editEnsId">
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.nom}">Nom</label>
+                            <input type="text" name="nom" id="editEnsNom" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.prenom}">Prénom</label>
+                            <input type="text" name="prenom" id="editEnsPrenom" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.email}">Email</label>
+                            <input type="email" name="email" id="editEnsEmail" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.matricule}">Matricule</label>
+                            <input type="text" name="matricule" id="editEnsMatricule" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.specialite}">Spécialité</label>
+                            <input type="text" name="specialite" id="editEnsSpecialite" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.grade}">Grade</label>
+                            <input type="text" name="grade" id="editEnsGrade" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.capacite}">Capacité max</label>
+                            <input type="number" min="1" max="50" name="capaciteMaxEtudiants" id="editEnsCapacite" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{admin.col.telephone}">Téléphone</label>
+                            <input type="text" name="telephone" id="editEnsTel" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" th:text="#{login.password}">Mot de passe</label>
+                            <input type="password" name="motDePasse" class="form-control" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" th:text="#{admin.btn.cancel}">Annuler</button>
+                        <button type="submit" class="btn btn-primary btn-sm" th:text="#{admin.btn.save}">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.btn-edit-ens-modal').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.getElementById('editEnsId').value = btn.dataset.id || '';
+                document.getElementById('editEnsNom').value = btn.dataset.nom || '';
+                document.getElementById('editEnsPrenom').value = btn.dataset.prenom || '';
+                document.getElementById('editEnsEmail').value = btn.dataset.email || '';
+                document.getElementById('editEnsTel').value = btn.dataset.telephone || '';
+                document.getElementById('editEnsMatricule').value = btn.dataset.matricule || '';
+                document.getElementById('editEnsSpecialite').value = btn.dataset.specialite || '';
+                document.getElementById('editEnsGrade').value = btn.dataset.grade || '';
+                document.getElementById('editEnsCapacite').value = btn.dataset.capacite || '10';
+                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('editEnseignantModal')).show();
+            });
+        });
+    </script>
 </div>
 </body>
 </html>
