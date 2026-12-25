@@ -20,11 +20,15 @@ import com.iit.stages.repository.EntrepriseRepository;
 import com.iit.stages.repository.EtudiantRepository;
 import com.iit.stages.repository.StageRepository;
 import com.iit.stages.service.StatistiquesGlobales;
+import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -129,5 +133,21 @@ class ExportAndStatistiqueServiceTest {
         assertTrue(pdfBytes.length > 2000);
         String headerPdf = new String(pdfBytes, 0, 4, StandardCharsets.US_ASCII);
         assertEquals("%PDF", headerPdf);
+        assertEquals("fiche-stage-42-Moataz_Triki.pdf", exportService.genererNomFichierPdf(42L));
+
+        byte[] xlsxBytes = exportService.exporterStagesExcel(List.of(stage));
+        assertTrue(xlsxBytes.length > 2000);
+        assertEquals("PK", new String(xlsxBytes, 0, 2, StandardCharsets.US_ASCII));
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes))) {
+            Sheet sheet = wb.getSheet("Stages IIT");
+            assertEquals("ID", sheet.getRow(0).getCell(0).getStringCellValue());
+            Row row1 = sheet.getRow(1);
+            assertEquals("Plateforme Stages IIT", row1.getCell(1).getStringCellValue());
+            assertEquals("Moataz Triki", row1.getCell(3).getStringCellValue());
+            assertEquals(80.0, row1.getCell(15).getNumericCellValue());
+            assertEquals(18.0, row1.getCell(18).getNumericCellValue());
+        } catch (Exception ex) {
+            throw new AssertionError("Impossible de relire le classeur Excel généré", ex);
+        }
     }
 }

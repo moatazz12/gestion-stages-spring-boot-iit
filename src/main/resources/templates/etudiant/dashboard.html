@@ -41,12 +41,11 @@
                         <span><i class="bi bi-person-badge me-1"></i><strong th:text="#{admin.col.enseignant}">Encadrant</strong> : <span th:text="${enseignantNom}"></span></span>
                     </div>
                 </div>
-                <button type="button" class="btn btn-light btn-sm fw-semibold"
-                        data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"
-                        onclick="loadPdfPreview()">
+                <a th:href="@{/etudiant/stages/{id}/pdf(id=${stage.id})}" target="_blank" rel="noopener noreferrer"
+                   class="btn btn-light btn-sm fw-semibold">
                     <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>
                     <span th:text="#{etudiant.btn.pdf}">Télécharger Fiche PDF</span>
-                </button>
+                </a>
             </div>
             <div class="mt-3 position-relative">
                 <div class="progress ssr-progress-lg bg-white bg-opacity-25">
@@ -319,41 +318,9 @@
                 </div>
             </div>
         </div>
-
-        <!-- Modale Aperçu PDF avant téléchargement -->
-        <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>
-                            <span th:text="#{etudiant.pdf.previewTitle}">Aperçu de la fiche de stage</span>
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body p-0">
-                        <iframe id="pdfPreviewFrame" th:data-src="@{/etudiant/stages/{id}/pdf(id=${stage.id})}"
-                                style="width:100%; height:72vh; border:0;" title="Aperçu PDF"></iframe>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" th:text="#{admin.btn.cancel}">Annuler</button>
-                        <a th:href="@{/etudiant/stages/{id}/pdf(id=${stage.id}, download=true)}" class="btn btn-danger btn-sm">
-                            <i class="bi bi-download me-1"></i>
-                            <span th:text="#{etudiant.pdf.downloadConfirm}">Télécharger le PDF</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <script th:inline="javascript">
-        function loadPdfPreview() {
-            const frame = document.getElementById('pdfPreviewFrame');
-            if (frame && !frame.getAttribute('src')) {
-                frame.setAttribute('src', frame.getAttribute('data-src'));
-            }
-        }
         (function () {
             const select = document.getElementById('livrableTypeSelect');
             if (!select) return;

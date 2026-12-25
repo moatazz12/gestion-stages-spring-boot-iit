@@ -80,9 +80,10 @@ public class EtudiantDashboardController {
             throw new UnauthorizedActionException("Vous ne pouvez télécharger que la fiche PDF de votre propre stage.");
         }
         byte[] pdf = exportService.exporterFicheStagePdf(id);
+        String filename = exportService.genererNomFichierPdf(id);
         String disposition = download ? "attachment" : "inline";
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"fiche-stage-" + id + ".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + filename + "\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
     }

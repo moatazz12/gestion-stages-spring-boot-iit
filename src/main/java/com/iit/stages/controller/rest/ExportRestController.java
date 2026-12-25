@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/exports")
-@Tag(name = "Exports", description = "Exports des stages au format CSV et PDF")
+@Tag(name = "Exports", description = "Exports des stages aux formats Excel (.xlsx), CSV et PDF")
 public class ExportRestController {
 
     private final IExportService exportService;
@@ -45,6 +45,18 @@ public class ExportRestController {
                 .body(csv);
     }
 
+    @GetMapping("/stages.xlsx")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Exporter la liste complète des stages au format Microsoft Excel (.xlsx)")
+    public ResponseEntity<byte[]> exporterStagesExcel() {
+        byte[] xlsx = exportService.exporterTousLesStagesExcel();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"stages-iit.xlsx\"")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(xlsx);
+    }
+
     @GetMapping("/stages/{id}/pdf")
     @PreAuthorize("hasAnyRole('ADMIN', 'ENSEIGNANT', 'ETUDIANT')")
     @Operation(summary = "Consulter ou télécharger la fiche PDF officielle d'un stage")
@@ -53,9 +65,10 @@ public class ExportRestController {
                                                         Authentication authentication) {
         verifierAccesStage(id, authentication);
         byte[] pdf = exportService.exporterFicheStagePdf(id);
+        String filename = exportService.genererNomFichierPdf(id);
         String disposition = download ? "attachment" : "inline";
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"fiche-stage-" + id + ".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + filename + "\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
     }

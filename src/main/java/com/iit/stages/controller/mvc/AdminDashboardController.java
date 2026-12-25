@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/admin")
@@ -43,11 +44,24 @@ public class AdminDashboardController {
                 .body(csv);
     }
 
-    @GetMapping("/exports/stages/{id}/pdf")
-    public ResponseEntity<byte[]> exportFicheStagePdf(@PathVariable Long id) {
-        byte[] pdf = exportService.exporterFicheStagePdf(id);
+    @GetMapping("/exports/stages.xlsx")
+    public ResponseEntity<byte[]> exportStagesExcel() {
+        byte[] xlsx = exportService.exporterTousLesStagesExcel();
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"fiche-stage-" + id + ".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"stages-iit.xlsx\"")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(xlsx);
+    }
+
+    @GetMapping("/exports/stages/{id}/pdf")
+    public ResponseEntity<byte[]> exportFicheStagePdf(@PathVariable Long id,
+                                                      @RequestParam(defaultValue = "false") boolean download) {
+        byte[] pdf = exportService.exporterFicheStagePdf(id);
+        String filename = exportService.genererNomFichierPdf(id);
+        String disposition = download ? "attachment" : "inline";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + filename + "\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
     }

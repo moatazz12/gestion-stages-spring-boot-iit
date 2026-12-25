@@ -248,6 +248,7 @@
   },
   "admin": {
     "dashboardSubtitle": "نظرة شاملة على الطلبة، الأساتذة المؤطرين، المؤسسات الشريكة والتربصات الجارية.",
-    "exportCsv": "تصدير CSV"
+    "exportCsv": "تصدير CSV",
+    "exportExcel": "تصدير Excel"
   }
 }

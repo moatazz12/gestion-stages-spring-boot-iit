@@ -7,7 +7,7 @@ import {
     formatDate,
     formatDateTime,
     openModal,
-    openPdfPreviewModal,
+    openPdfInNewTab,
     renderMeetingBadge,
     renderObservationCard,
     renderStatusBadge,
@@ -344,7 +344,7 @@ export async function renderEtudiantView(api, container) {
 
     const stuPdfBtn = document.getElementById('btn-student-pdf');
     if (stuPdfBtn) {
-        stuPdfBtn.addEventListener('click', () => openPdfPreviewModal(api, stage.id));
+        stuPdfBtn.addEventListener('click', () => openPdfInNewTab(api, stage.id));
     }
 
     container.querySelectorAll('.btn-submit-step').forEach((btn) => {

@@ -10,6 +10,7 @@ import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.StatutEtape;
 import com.iit.stages.model.enums.StatutReunion;
+import com.iit.stages.service.IExportService;
 import com.iit.stages.service.IStageService;
 import com.iit.stages.service.ISuiviStageService;
 import java.security.Principal;
@@ -37,11 +38,14 @@ public class EnseignantDashboardController {
 
     private final IStageService stageService;
     private final ISuiviStageService suiviStageService;
+    private final IExportService exportService;
 
     public EnseignantDashboardController(IStageService stageService,
-                                         ISuiviStageService suiviStageService) {
+                                         ISuiviStageService suiviStageService,
+                                         IExportService exportService) {
         this.stageService = stageService;
         this.suiviStageService = suiviStageService;
+        this.exportService = exportService;
     }
 
     @GetMapping("/dashboard")
@@ -200,6 +204,20 @@ public class EnseignantDashboardController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/enseignant/stages/" + stageId;
+    }
+
+    @GetMapping("/stages/{id}/pdf")
+    public ResponseEntity<byte[]> telechargerFichePdf(@PathVariable Long id,
+                                                      @RequestParam(defaultValue = "false") boolean download,
+                                                      Principal principal) {
+        verifierStageEncadre(id, principal);
+        byte[] pdf = exportService.exporterFicheStagePdf(id);
+        String filename = exportService.genererNomFichierPdf(id);
+        String disposition = download ? "attachment" : "inline";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     @GetMapping("/livrables/{livrableId}/fichier")

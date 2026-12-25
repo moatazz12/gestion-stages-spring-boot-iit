@@ -248,6 +248,7 @@
   },
   "admin": {
     "dashboardSubtitle": "Vue d'ensemble des étudiants, encadrants, entreprises partenaires et stages en cours.",
-    "exportCsv": "Exporter CSV"
+    "exportCsv": "Exporter CSV",
+    "exportExcel": "Exporter Excel"
   }
 }
