@@ -18,7 +18,6 @@
     "livrables": "Deliverables",
     "evaluation": "Evaluation",
     "etapes": "Milestones",
-    "statistiques": "Statistics",
     "logout": "Logout"
   },
   "auth": {
@@ -29,7 +28,6 @@
       "title": "Sign In",
       "subtitle": "Access your workspace with your IIT credentials",
       "submit": "Sign in",
-      "loading": "Signing in...",
       "success": "Signed in successfully!",
       "error": "Invalid email or password.",
       "sessionExpired": "Your session has expired. Please sign in again."
@@ -57,18 +55,12 @@
     "delete": "Delete",
     "save": "Save",
     "cancel": "Cancel",
-    "close": "Close",
     "search": "Search",
     "reset": "Reset",
     "back": "Back",
     "details": "Tracking details",
     "assign": "Assign",
-    "submitStep": "Submit",
     "validate": "Validate",
-    "revise": "Needs revision",
-    "viewXml": "XML",
-    "refresh": "Refresh",
-    "confirmDelete": "Confirm deletion of this item?",
     "saved": "Saved successfully.",
     "deleted": "Deleted successfully.",
     "updated": "Updated successfully."
@@ -106,7 +98,6 @@
   },
   "common": {
     "all": "All",
-    "none": "None",
     "unassigned": "Unassigned",
     "noData": "No records found.",
     "loading": "Loading...",
@@ -115,7 +106,6 @@
     "next": "Next",
     "pageOf": "Page",
     "total": "Total",
-    "yes": "Yes",
     "no": "No"
   },
   "kpi": {
@@ -169,10 +159,8 @@
     "contenu": "Observation",
     "recommandation": "Recommendation",
     "importante": "Important",
-    "auteur": "Author",
     "type": "Type",
     "urlLien": "Link / URL",
-    "version": "Version",
     "note": "Grade (/20)",
     "appreciation": "Final remarks",
     "dateSoutenance": "Defense date",
@@ -194,7 +182,6 @@
     "newObservation": "New observation",
     "newLivrable": "Submit deliverable",
     "validateStep": "Validate / Request revision",
-    "xmlPreview": "XML Preview",
     "deleteTitle": "Confirm deletion",
     "deleteMessage": "Are you sure you want to permanently delete this item?",
     "deleteConfirm": "Delete permanently"
@@ -205,10 +192,8 @@
   },
   "student": {
     "noStage": "No internship has been assigned to you yet.",
-    "declareProgress": "Report my progress",
     "lastDeclaration": "Latest progress note",
     "noEvaluation": "Final evaluation has not been entered yet.",
-    "progressHelp": "Move the slider to reflect your overall progress and briefly summarize your work for your supervisor.",
     "stepsHelp": "Submit each completed milestone so your supervisor can review and validate it.",
     "submitForValidation": "Submit for review",
     "pendingReview": "Awaiting review",
@@ -216,7 +201,6 @@
     "unassignedTitle": "Awaiting supervisor assignment",
     "unassignedMessage": "No academic supervisor has been assigned to you yet. Progress reporting and milestone submission will unlock once assigned by the administration.",
     "stepLocked": "Awaiting assignment",
-    "needDeliverable": "Upload a deliverable first",
     "needMatchingDeliverable": "Upload the expected deliverable for this milestone",
     "finishPrev": "Complete previous step first",
     "recommendedDeliverable": "Expected deliverable for your current milestone",
@@ -226,11 +210,9 @@
     "fileHintDoc": "Required document (PDF, DOC or DOCX).",
     "fileHintPres": "PPTX/PDF file or Canva / Google Slides link.",
     "fileHintCode": "GitHub/GitLab link or source code ZIP archive.",
-    "downloadFile": "Download",
     "versionAuto": "Version (auto if empty)",
     "orLink": "or external link (Canva, GitHub…)",
     "downloadPdf": "Download PDF Sheet",
-    "pdfPreviewTitle": "Internship sheet preview",
     "pdfDownloadConfirm": "Download PDF"
   },
   "teacher": {
@@ -248,7 +230,6 @@
   },
   "admin": {
     "dashboardSubtitle": "Overview of students, supervisors, partner companies, and active internships.",
-    "exportCsv": "Export CSV",
     "exportExcel": "Export Excel"
   }
 }

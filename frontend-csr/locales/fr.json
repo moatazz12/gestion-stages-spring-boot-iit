@@ -18,7 +18,6 @@
     "livrables": "Livrables",
     "evaluation": "Évaluation",
     "etapes": "Étapes",
-    "statistiques": "Statistiques",
     "logout": "Déconnexion"
   },
   "auth": {
@@ -29,7 +28,6 @@
       "title": "Connexion",
       "subtitle": "Accédez à votre espace avec vos identifiants IIT",
       "submit": "Se connecter",
-      "loading": "Connexion en cours...",
       "success": "Connexion réussie !",
       "error": "Email ou mot de passe incorrect.",
       "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
@@ -57,18 +55,12 @@
     "delete": "Supprimer",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "close": "Fermer",
     "search": "Rechercher",
     "reset": "Réinitialiser",
     "back": "Retour",
     "details": "Suivi détaillé",
     "assign": "Affecter",
-    "submitStep": "Soumettre",
     "validate": "Valider",
-    "revise": "À revoir",
-    "viewXml": "XML",
-    "refresh": "Actualiser",
-    "confirmDelete": "Confirmer la suppression de cet élément ?",
     "saved": "Enregistrement effectué avec succès.",
     "deleted": "Élément supprimé avec succès.",
     "updated": "Mise à jour effectuée avec succès."
@@ -106,7 +98,6 @@
   },
   "common": {
     "all": "Tous",
-    "none": "Aucun",
     "unassigned": "Non affecté",
     "noData": "Aucune donnée trouvée.",
     "loading": "Chargement...",
@@ -115,7 +106,6 @@
     "next": "Suivant",
     "pageOf": "Page",
     "total": "Total",
-    "yes": "Oui",
     "no": "Non"
   },
   "kpi": {
@@ -169,10 +159,8 @@
     "contenu": "Observation",
     "recommandation": "Recommandation",
     "importante": "Importante",
-    "auteur": "Auteur",
     "type": "Type",
     "urlLien": "Lien / URL",
-    "version": "Version",
     "note": "Note (/20)",
     "appreciation": "Appréciation finale",
     "dateSoutenance": "Date de soutenance",
@@ -194,7 +182,6 @@
     "newObservation": "Nouvelle observation",
     "newLivrable": "Déposer un livrable",
     "validateStep": "Valider / Renvoyer l'étape",
-    "xmlPreview": "Aperçu XML",
     "deleteTitle": "Confirmer la suppression",
     "deleteMessage": "Êtes-vous sûr de vouloir supprimer définitivement cet élément ?",
     "deleteConfirm": "Supprimer définitivement"
@@ -205,10 +192,8 @@
   },
   "student": {
     "noStage": "Aucun stage ne vous est encore affecté.",
-    "declareProgress": "Déclarer mon avancement",
     "lastDeclaration": "Dernière déclaration",
     "noEvaluation": "Évaluation finale non encore saisie par l'encadrant.",
-    "progressHelp": "Déplacez le curseur selon votre progression globale et résumez brièvement vos avancées pour votre encadrant.",
     "stepsHelp": "Soumettez chaque étape terminée afin que votre encadrant puisse la consulter et la valider.",
     "submitForValidation": "Soumettre pour validation",
     "pendingReview": "En attente de validation",
@@ -216,7 +201,6 @@
     "unassignedTitle": "En attente d'affectation d'un encadrant",
     "unassignedMessage": "Aucun enseignant encadrant ne vous est encore affecté. La déclaration d'avancement et la soumission des étapes seront activées dès l'affectation par l'administration.",
     "stepLocked": "En attente d'affectation",
-    "needDeliverable": "Déposez un livrable d'abord",
     "needMatchingDeliverable": "Déposez le livrable attendu pour cette étape",
     "finishPrev": "Terminez l'étape précédente",
     "recommendedDeliverable": "Livrable attendu pour votre étape actuelle",
@@ -226,11 +210,9 @@
     "fileHintDoc": "Document obligatoire (PDF, DOC ou DOCX).",
     "fileHintPres": "Fichier PPTX/PDF ou lien Canva / Google Slides.",
     "fileHintCode": "Lien GitHub/GitLab ou archive ZIP du code source.",
-    "downloadFile": "Télécharger",
     "versionAuto": "Version (auto si vide)",
     "orLink": "ou lien externe (Canva, GitHub…)",
     "downloadPdf": "Télécharger Fiche PDF",
-    "pdfPreviewTitle": "Aperçu de la fiche de stage",
     "pdfDownloadConfirm": "Télécharger le PDF"
   },
   "teacher": {
@@ -248,7 +230,6 @@
   },
   "admin": {
     "dashboardSubtitle": "Vue d'ensemble des étudiants, encadrants, entreprises partenaires et stages en cours.",
-    "exportCsv": "Exporter CSV",
     "exportExcel": "Exporter Excel"
   }
 }
