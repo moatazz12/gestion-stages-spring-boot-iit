@@ -18,7 +18,6 @@
     "livrables": "المخرجات",
     "evaluation": "التقييم",
     "etapes": "المراحل",
-    "statistiques": "الإحصائيات",
     "logout": "تسجيل الخروج"
   },
   "auth": {
@@ -29,7 +28,6 @@
       "title": "تسجيل الدخول",
       "subtitle": "ادخل إلى فضائك باستخدام بيانات IIT",
       "submit": "دخول",
-      "loading": "جاري تسجيل الدخول...",
       "success": "تم تسجيل الدخول بنجاح!",
       "error": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       "sessionExpired": "انتهت صلاحية الجلسة. يرجى إعادة تسجيل الدخول."
@@ -57,18 +55,12 @@
     "delete": "حذف",
     "save": "حفظ",
     "cancel": "إلغاء",
-    "close": "إغلاق",
     "search": "بحث",
     "reset": "إعادة تعيين",
     "back": "رجوع",
     "details": "تفاصيل المتابعة",
     "assign": "تعيين مؤطر",
-    "submitStep": "إرسال للمراجعة",
     "validate": "المصادقة",
-    "revise": "إعادة مراجعة",
-    "viewXml": "XML",
-    "refresh": "تحديث",
-    "confirmDelete": "هل تؤكد حذف هذا العنصر؟",
     "saved": "تم الحفظ بنجاح.",
     "deleted": "تم الحذف بنجاح.",
     "updated": "تم التحديث بنجاح."
@@ -106,7 +98,6 @@
   },
   "common": {
     "all": "الكل",
-    "none": "لا يوجد",
     "unassigned": "غير معين",
     "noData": "لا توجد بيانات.",
     "loading": "جاري التحميل...",
@@ -115,7 +106,6 @@
     "next": "التالي",
     "pageOf": "صفحة",
     "total": "المجموع",
-    "yes": "نعم",
     "no": "لا"
   },
   "kpi": {
@@ -169,10 +159,8 @@
     "contenu": "الملاحظة",
     "recommandation": "التوصية",
     "importante": "مهمة",
-    "auteur": "الكاتب",
     "type": "النوع",
     "urlLien": "الرابط",
-    "version": "الإصدار",
     "note": "العدد (/20)",
     "appreciation": "التقييم النهائي",
     "dateSoutenance": "تاريخ المناقشة",
@@ -194,7 +182,6 @@
     "newObservation": "إضافة ملاحظة",
     "newLivrable": "إيداع مخرج",
     "validateStep": "المصادقة أو مراجعة المرحلة",
-    "xmlPreview": "معاينة XML",
     "deleteTitle": "تأكيد الحذف",
     "deleteMessage": "هل أنت متأكد من رغبتك في حذف هذا العنصر نهائيا؟",
     "deleteConfirm": "حذف نهائي"
@@ -205,10 +192,8 @@
   },
   "student": {
     "noStage": "لم يتم تعيين أي تربص لك بعد.",
-    "declareProgress": "التصريح بنسبة التقدم",
     "lastDeclaration": "آخر تصريح بالتقدم",
     "noEvaluation": "لم يتم إدخال التقييم النهائي بعد.",
-    "progressHelp": "حرّك المؤشر حسب نسبة تقدمك الإجمالية ولخّص بإيجاز ما أنجزته لإعلام مؤطرك.",
     "stepsHelp": "أرسل كل مرحلة منجزة ليتمكن أستاذك المؤطر من مراجعتها والمصادقة عليها.",
     "submitForValidation": "إرسال للمصادقة",
     "pendingReview": "في انتظار المصادقة",
@@ -216,7 +201,6 @@
     "unassignedTitle": "في انتظار تعيين أستاذ مؤطر",
     "unassignedMessage": "لم يتم تعيين أستاذ مؤطر لك بعد. سيتم تفعيل التصريح بالتقدم وإرسال المراحل فور التعيين من طرف الإدارة.",
     "stepLocked": "في انتظار التعيين",
-    "needDeliverable": "أودع مخرجا أولا",
     "needMatchingDeliverable": "أودع المخرج المطلوب لهذه المرحلة أولا",
     "finishPrev": "أنهِ المرحلة السابقة أولا",
     "recommendedDeliverable": "المخرج المطلوب لمرحلتك الحالية",
@@ -226,11 +210,9 @@
     "fileHintDoc": "مستند إجباري (PDF أو DOC أو DOCX).",
     "fileHintPres": "ملف PPTX/PDF أو رابط Canva / Google Slides.",
     "fileHintCode": "رابط GitHub/GitLab أو أرشيف ZIP للكود المصدري.",
-    "downloadFile": "تحميل",
     "versionAuto": "الإصدار (تلقائي إذا ترك فارغا)",
     "orLink": "أو رابط خارجي (Canva, GitHub…)",
     "downloadPdf": "تحميل بطاقة التربص PDF",
-    "pdfPreviewTitle": "معاينة بطاقة التربص",
     "pdfDownloadConfirm": "تحميل ملف PDF"
   },
   "teacher": {
@@ -248,7 +230,6 @@
   },
   "admin": {
     "dashboardSubtitle": "نظرة شاملة على الطلبة، الأساتذة المؤطرين، المؤسسات الشريكة والتربصات الجارية.",
-    "exportCsv": "تصدير CSV",
     "exportExcel": "تصدير Excel"
   }
 }

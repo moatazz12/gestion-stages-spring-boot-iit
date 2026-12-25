@@ -27,7 +27,7 @@
   - **Trilingue FR / EN / AR** avec bascule **RTL** automatique (`dir="rtl"`).
   - **Tableau de bord & statistiques graphiques** (Administrateur pédagogique).
   - **Calcul automatique de la progression (%)** des stages par validation d'étapes.
-  - **Export PDF** (fiche/attestation de stage) & **Export CSV**.
+  - **Export PDF** (fiche officielle 1 page A4 équilibrée dynamiquement, nom incluant l'étudiant, ouverture en nouvel onglet) & **Export Excel (`.xlsx` Apache POI) / CSV**.
   - **Swagger UI / OpenAPI 3** (`/swagger-ui.html`) + négociation JSON/XML.
   - **Mode Clair / Sombre** + pages d'erreurs personnalisées + CI GitHub Actions (`mvn clean test`).
 
@@ -72,12 +72,29 @@ mvn clean test
 mvn spring-boot:run
 ```
 
-### Lancer tout l'écosystème avec Docker Compose *(à partir de la PR Docker de Moataz)*
+### Lancer tout l'écosystème avec Docker Compose
 ```bash
-docker compose up --build
+# Optionnel : copier .env.example en .env pour personnaliser les ports (ex: BACKEND_HOST_PORT=8081, FRONTEND_HOST_PORT=3001, MYSQL_HOST_PORT=3307)
+docker compose up -d --build
 ```
-- **SSR Thymeleaf** : `http://localhost:8080`
+- **SSR Thymeleaf** : `http://localhost:8080` *(ou `http://localhost:${BACKEND_HOST_PORT}`)*
 - **API REST & Swagger UI** : `http://localhost:8080/swagger-ui.html`
-- **Interface CSR** : `http://localhost:3000`
+- **Interface CSR** : `http://localhost:3000` *(ou `http://localhost:${FRONTEND_HOST_PORT}`)*
+
+### Comptes de démonstration (`DataInitializer`)
+
+| Rôle | Email | Mot de passe | Particularité |
+|---|---|---|---|
+| **Administrateur** | `admin@iit.tn` | `Admin123!` | KPI, Chart.js, CRUD, affectation, Export Excel `.xlsx` & PDF |
+| **Enseignant** | `mohamed.zayani@iit.tn` | `Enseignant123!` | Encadrant de Moataz (40 %) & Aymen (100 %) |
+| **Enseignant** | `mahdi.louati@iit.tn` | `Enseignant123!` | Encadrant de Melek (100 %, évaluée) & Yassine Guermazi (20 %) |
+| **Enseignant** | `mohamed.manaa@iit.tn` | `Enseignant123!` | Encadrant de Mahdi (0 %) & Youssef (60 %) |
+| **Étudiant** | `moataz.triki@iit.tn` | `Etudiant123!` | 40 % (2/5 validées, étape 3 à revoir, note étudiant) |
+| **Étudiant** | `melek.rekik@iit.tn` | `Etudiant123!` | 100 % Terminé (évaluation `18.5 / 20` validée) |
+| **Étudiant** | `yassin.abida@iit.tn` | `Etudiant123!` | 0 % En attente (sans encadrant — test du verrouillage) |
+| **Étudiant** | `youssef.trabelsi@iit.tn` | `Etudiant123!` | 60 % (dossier chargé : 5 livrables, 2 réunions, 2 observations) |
+| **Étudiant** | `aymen.othmen@iit.tn` | `Etudiant123!` | 100 % (prêt pour saisie d'évaluation finale) |
+| **Étudiant** | `yassine.guermazi@iit.tn` | `Etudiant123!` | 20 % (étape 2 soumise en attente de validation) |
+| **Étudiant** | `mahdi.zouari@iit.tn` | `Etudiant123!` | 0 % En cours (dossier léger) |
 
 > Pour démarrer le travail collaboratif étape par étape, suivez [GUIDE_DEMARRAGE_EQUIPE.md](./GUIDE_DEMARRAGE_EQUIPE.md).
