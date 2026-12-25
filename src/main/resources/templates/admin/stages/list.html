@@ -10,7 +10,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h2 th:text="#{admin.stages.title}">Gestion des stages</h2>
         <div class="d-flex gap-2">
-            <a th:href="@{/admin/exports/stages.csv}" class="btn btn-outline-success btn-sm" th:text="#{admin.export.csv}">Export CSV</a>
+            <a th:href="@{/admin/exports/stages.xlsx}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-excel-fill me-1"></i><span th:text="#{admin.export.excel}">Export Excel</span>
+            </a>
             <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm" th:text="#{admin.back.dashboard}">Dashboard</a>
             <a th:href="@{/admin/stages/nouveau}" class="btn btn-primary btn-sm" th:text="#{admin.btn.add}">Ajouter</a>
         </div>
@@ -81,7 +83,9 @@
                 </td>
                 <td><span class="badge bg-info text-dark" th:text="#{'statut.' + ${s.statut.name()}}"></span></td>
                 <td class="d-flex gap-1">
-                    <a th:href="@{/admin/exports/stages/{id}/pdf(id=${s.id})}" class="btn btn-sm btn-outline-danger">PDF</a>
+                    <a th:href="@{/admin/exports/stages/{id}/pdf(id=${s.id})}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
+                    </a>
                     <button type="button" class="btn btn-sm btn-warning btn-edit-stage-modal"
                             th:attr="data-id=${s.id},data-titre=${s.titre},data-description=${s.description},data-technologies=${s.technologies},data-debut=${s.dateDebut},data-fin=${s.dateFin},data-statut=${s.statut.name()},data-avancement=${s.pourcentageAvancement},data-etudiant=${s.etudiant != null ? s.etudiant.id : ''},data-entreprise=${s.entreprise != null ? s.entreprise.id : ''},data-enseignant=${s.enseignant != null ? s.enseignant.id : ''}"
                             th:text="#{admin.btn.edit}">Modifier</button>

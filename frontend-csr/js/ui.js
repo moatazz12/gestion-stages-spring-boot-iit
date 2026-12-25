@@ -87,36 +87,61 @@ export function confirmDeleteModal(itemLabel, onConfirm) {
     }
 }
 
-export async function openPdfPreviewModal(api, stageId) {
-    const body = openModal(t('student.pdfPreviewTitle'), `
-        <div class="text-center py-5 text-body-secondary">
-            <div class="spinner-border spinner-border-sm me-2" role="status"></div>${escapeHtml(t('common.loading'))}
-        </div>
-    `);
+export async function openPdfInNewTab(api, stageId) {
+    const fallbackName = `fiche-stage-${stageId}.pdf`;
+    const pdfTab = window.open('', '_blank');
+    if (pdfTab) {
+        pdfTab.document.open();
+        pdfTab.document.write(`<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>${escapeHtml(fallbackName)}</title></head>
+<body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#f4f7fb;color:#0b3b82;">
+    <div>${escapeHtml(t('common.loading'))}</div>
+</body>
+</html>`);
+        pdfTab.document.close();
+    }
+
     try {
-        const blobUrl = await api.fetchBlobUrl(`/exports/stages/${stageId}/pdf`);
-        body.innerHTML = `
-            <iframe src="${blobUrl}" style="width:100%; height:70vh; border:0; border-radius:0.5rem;" title="Aperçu PDF"></iframe>
-            <div class="d-flex justify-content-end gap-2 mt-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
-                <button type="button" id="csr-pdf-download-btn" class="btn btn-danger btn-sm">
-                    <i class="bi bi-download me-1"></i>${escapeHtml(t('student.pdfDownloadConfirm'))}
-                </button>
-            </div>
-        `;
-        body.querySelector('#csr-pdf-download-btn').addEventListener('click', async () => {
-            try {
-                await api.downloadBlob(`/exports/stages/${stageId}/pdf?download=true`, `fiche-stage-${stageId}.pdf`);
-            } catch (err) {
-                showToast(formatApiError(err), 'danger');
-            }
-        });
-        const modalEl = document.getElementById('app-modal');
-        modalEl.addEventListener('hidden.bs.modal', () => {
+        const { blobUrl, filename } = await api.fetchBlobWithFilename(`/exports/stages/${stageId}/pdf`, fallbackName);
+        if (!pdfTab || pdfTab.closed) {
             window.URL.revokeObjectURL(blobUrl);
-        }, { once: true });
+            await api.downloadBlob(`/exports/stages/${stageId}/pdf?download=true`, filename);
+            showToast(filename, 'info');
+            return;
+        }
+        pdfTab.document.open();
+        pdfTab.document.write(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>${escapeHtml(filename)}</title>
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #1e293b; }
+        .pdf-wrap { display: flex; flex-direction: column; height: 100vh; }
+        .pdf-bar { height: 46px; background: #0B3B82; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 2px solid #F5B800; box-sizing: border-box; flex-shrink: 0; }
+        .pdf-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pdf-dl { background: #dc2626; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 6px; white-space: nowrap; }
+        .pdf-dl:hover { background: #b91c1c; }
+        iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+    </style>
+</head>
+<body>
+    <div class="pdf-wrap">
+        <div class="pdf-bar">
+            <span class="pdf-name">${escapeHtml(filename)}</span>
+            <a class="pdf-dl" href="${blobUrl}" download="${escapeHtml(filename)}">${escapeHtml(t('student.pdfDownloadConfirm'))}</a>
+        </div>
+        <iframe src="${blobUrl}" title="${escapeHtml(filename)}"></iframe>
+    </div>
+</body>
+</html>`);
+        pdfTab.document.close();
     } catch (err) {
-        body.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(formatApiError(err))}</div>`;
+        if (pdfTab && !pdfTab.closed) {
+            pdfTab.close();
+        }
+        showToast(formatApiError(err), 'danger');
     }
 }
 

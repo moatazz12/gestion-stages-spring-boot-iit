@@ -248,6 +248,7 @@
   },
   "admin": {
     "dashboardSubtitle": "Overview of students, supervisors, partner companies, and active internships.",
-    "exportCsv": "Export CSV"
+    "exportCsv": "Export CSV",
+    "exportExcel": "Export Excel"
   }
 }

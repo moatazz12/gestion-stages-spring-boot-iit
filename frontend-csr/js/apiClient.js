@@ -113,6 +113,12 @@ export class ApiClient {
         return payload;
     }
 
+    extractFilename(response, fallback) {
+        const disposition = response.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="([^"]+)"/i) || disposition.match(/filename=([^;\s]+)/i);
+        return (match && match[1]) ? match[1].trim() : fallback;
+    }
+
     async downloadBlob(endpoint, fallbackFilename = 'export') {
         const headers = {
             'Accept-Language': getLanguage()
@@ -131,18 +137,19 @@ export class ApiClient {
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
+        const filename = this.extractFilename(response, fallbackFilename);
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = fallbackFilename;
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
 
-    async fetchBlobUrl(endpoint) {
+    async fetchBlobWithFilename(endpoint, fallbackFilename = 'document.pdf') {
         const headers = {
             'Accept-Language': getLanguage()
         };
@@ -160,8 +167,17 @@ export class ApiClient {
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
+        const filename = this.extractFilename(response, fallbackFilename);
         const blob = await response.blob();
-        return window.URL.createObjectURL(blob);
+        return {
+            blobUrl: window.URL.createObjectURL(blob),
+            filename
+        };
+    }
+
+    async fetchBlobUrl(endpoint) {
+        const result = await this.fetchBlobWithFilename(endpoint, 'document.pdf');
+        return result.blobUrl;
     }
 
     async getXml(endpoint) {

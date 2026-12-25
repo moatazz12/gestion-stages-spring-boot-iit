@@ -6,7 +6,7 @@ import {
     formatApiError,
     formatDate,
     openModal,
-    openPdfPreviewModal,
+    openPdfInNewTab,
     renderPagination,
     renderStatusBadge,
     showToast
@@ -69,8 +69,8 @@ async function renderDashboard(api, container) {
                     <p class="banner-subtitle small mb-0">${escapeHtml(t('admin.dashboardSubtitle'))}</p>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button id="btn-dashboard-export-csv" class="btn btn-light btn-sm fw-semibold">
-                        <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i>${escapeHtml(t('admin.exportCsv'))}
+                    <button id="btn-dashboard-export-excel" class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-file-earmark-excel-fill text-success me-1"></i>${escapeHtml(t('admin.exportExcel'))}
                     </button>
                     <span class="role-banner-pill">
                         <i class="bi bi-briefcase-fill me-1"></i>${escapeHtml(stats.totalStages)} ${escapeHtml(t('nav.stages'))}
@@ -117,11 +117,11 @@ async function renderDashboard(api, container) {
         </div>
     `;
 
-    const dashCsvBtn = document.getElementById('btn-dashboard-export-csv');
-    if (dashCsvBtn) {
-        dashCsvBtn.addEventListener('click', async () => {
+    const dashExcelBtn = document.getElementById('btn-dashboard-export-excel');
+    if (dashExcelBtn) {
+        dashExcelBtn.addEventListener('click', async () => {
             try {
-                await api.downloadBlob('/exports/stages.csv', 'stages-iit.csv');
+                await api.downloadBlob('/exports/stages.xlsx', 'stages-iit.xlsx');
             } catch (err) {
                 showToast(formatApiError(err), 'danger');
             }
@@ -739,8 +739,8 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h2 class="h5 mb-0"><i class="bi bi-briefcase-fill text-warning me-2"></i>${escapeHtml(t('nav.stages'))}</h2>
                     <div class="d-flex gap-2">
-                        <button id="btn-export-stages-csv" class="btn btn-outline-success btn-sm">
-                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>${escapeHtml(t('admin.exportCsv'))}
+                        <button id="btn-export-stages-excel" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-file-earmark-excel-fill me-1"></i>${escapeHtml(t('admin.exportExcel'))}
                         </button>
                         <button id="btn-add-stage" class="btn btn-primary btn-sm">
                             <i class="bi bi-plus-lg me-1"></i>${escapeHtml(t('action.add'))}
@@ -797,7 +797,9 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
                                             </div>
                                         </td>
                                         <td class="text-end text-nowrap">
-                                            <button class="btn btn-sm btn-outline-danger btn-pdf-stage" data-id="${s.id}" title="PDF">PDF</button>
+                                            <button class="btn btn-sm btn-outline-danger btn-pdf-stage" data-id="${s.id}" title="PDF">
+                                                <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
+                                            </button>
                                             ${(s.statut !== 'TERMINE' && s.statut !== 'ANNULE')
                                                 ? `<button class="btn btn-sm btn-outline-info btn-assign-stage" data-id="${s.id}" title="${escapeHtml(t('action.assign'))}"><i class="bi bi-person-plus"></i></button>`
                                                 : `<span class="badge text-bg-light border text-success me-1"><i class="bi bi-lock-fill"></i></span>`}
@@ -828,9 +830,9 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
         renderStages(api, container, { page: 0, motCle: '', statut: '' });
     });
 
-    document.getElementById('btn-export-stages-csv').addEventListener('click', async () => {
+    document.getElementById('btn-export-stages-excel').addEventListener('click', async () => {
         try {
-            await api.downloadBlob('/exports/stages.csv', 'stages-iit.csv');
+            await api.downloadBlob('/exports/stages.xlsx', 'stages-iit.xlsx');
         } catch (err) {
             showToast(formatApiError(err), 'danger');
         }
@@ -841,7 +843,7 @@ async function renderStages(api, container, state = { page: 0, motCle: '', statu
     });
 
     container.querySelectorAll('.btn-pdf-stage').forEach((btn) => {
-        btn.addEventListener('click', () => openPdfPreviewModal(api, Number(btn.dataset.id)));
+        btn.addEventListener('click', () => openPdfInNewTab(api, Number(btn.dataset.id)));
     });
 
     container.querySelectorAll('.btn-edit-stage').forEach((btn) => {

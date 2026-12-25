@@ -7,7 +7,7 @@ import {
     formatDate,
     formatDateTime,
     openModal,
-    openPdfPreviewModal,
+    openPdfInNewTab,
     renderMeetingBadge,
     renderObservationCard,
     renderStatusBadge,
@@ -412,7 +412,7 @@ async function renderSuiviStageDetail(api, container, stageId) {
 
     const teacherPdfBtn = document.getElementById('btn-teacher-stage-pdf');
     if (teacherPdfBtn) {
-        teacherPdfBtn.addEventListener('click', () => openPdfPreviewModal(api, stageId));
+        teacherPdfBtn.addEventListener('click', () => openPdfInNewTab(api, stageId));
     }
 
     document.getElementById('btn-back-stagiaires').addEventListener('click', () => renderMesStagiaires(api, container));

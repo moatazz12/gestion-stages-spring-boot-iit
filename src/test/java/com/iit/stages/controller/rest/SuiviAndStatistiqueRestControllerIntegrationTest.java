@@ -383,16 +383,32 @@ class SuiviAndStatistiqueRestControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.noteEncadrant").value(18.5));
 
-        // 5. Export CSV Admin REST (200 text/csv)
+        // 5. Export CSV et Excel Admin REST
         mockMvc.perform(get("/api/v1/exports/stages.csv")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
 
-        // 6. Export PDF REST (200 application/pdf pour Admin, Étudiant et Encadrant)
+        MvcResult xlsxRes = mockMvc.perform(get("/api/v1/exports/stages.xlsx")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        String xlsxContentType = xlsxRes.getResponse().getContentType();
+        org.junit.jupiter.api.Assertions.assertTrue(
+                xlsxContentType != null && xlsxContentType.contains("spreadsheetml.sheet"));
+
+        mockMvc.perform(get("/api/v1/exports/stages.xlsx")
+                        .header("Authorization", "Bearer " + etudiantToken))
+                .andExpect(status().isForbidden());
+
+        // 6. Export PDF REST (200 application/pdf pour Admin, Étudiant et Encadrant + nom étudiant)
         for (String tok : new String[]{adminToken, etudiantToken, enseignantToken}) {
-            mockMvc.perform(get("/api/v1/exports/stages/" + stagePrincipal.getId() + "/pdf")
+            MvcResult pdfRes = mockMvc.perform(get("/api/v1/exports/stages/" + stagePrincipal.getId() + "/pdf")
                             .header("Authorization", "Bearer " + tok))
-                    .andExpect(status().isOk());
+                    .andExpect(status().isOk())
+                    .andReturn();
+            String cd = pdfRes.getResponse().getHeader("Content-Disposition");
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    cd != null && cd.contains("fiche-stage-" + stagePrincipal.getId() + "-") && cd.contains(".pdf\""));
         }
     }
 

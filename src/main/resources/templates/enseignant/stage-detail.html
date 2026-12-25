@@ -25,9 +25,15 @@
                     </div>
                 </div>
             </div>
-            <a th:href="@{/enseignant/dashboard}" class="btn btn-light btn-sm fw-semibold">
-                <i class="bi bi-arrow-left me-1"></i><span th:text="#{admin.back.dashboard}">Dashboard</span>
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/enseignant/stages/{id}/pdf(id=${stage.id})}" target="_blank" rel="noopener noreferrer"
+                   class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>PDF
+                </a>
+                <a th:href="@{/enseignant/dashboard}" class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i><span th:text="#{admin.back.dashboard}">Dashboard</span>
+                </a>
+            </div>
         </div>
     </div>
 

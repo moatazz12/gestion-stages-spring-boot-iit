@@ -24,6 +24,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <springdoc.version>2.8.8</springdoc.version>
         <openpdf.version>2.0.3</openpdf.version>
+        <poi.version>5.4.0</poi.version>
     </properties>
 
     <dependencies>
@@ -109,6 +110,13 @@
             <groupId>com.github.librepdf</groupId>
             <artifactId>openpdf</artifactId>
             <version>${openpdf.version}</version>
+        </dependency>
+
+        <!-- Bonus : Export Excel (.xlsx) des stages -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
         </dependency>
 
         <!-- DevTools pour rechargement à chaud Thymeleaf (Atelier 4 Partie 2) -->

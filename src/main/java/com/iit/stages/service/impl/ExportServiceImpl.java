@@ -29,11 +29,25 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFColor;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -148,6 +162,174 @@ public class ExportServiceImpl implements IExportService {
     @Override
     public byte[] exporterTousLesStagesCsv() {
         return exporterStagesCsv(stageRepository.findAll(Sort.by("id").ascending()));
+    }
+
+    @Override
+    public byte[] exporterStagesExcel(List<Stage> stages) {
+        String[] headers = {
+            "ID", "Titre du stage", "Technologies", "Étudiant", "N° Carte", "Email Étudiant",
+            "Filière", "Promotion", "Entreprise", "Ville", "Tuteur Entreprise", "Encadrant Académique",
+            "Date Début", "Date Fin", "Statut", "Avancement (%)", "Étapes Validées", "Livrables",
+            "Note (/20)", "Date Soutenance"
+        };
+        int[] maxLengths = new int[headers.length];
+        for (int i = 0; i < headers.length; i++) {
+            maxLengths[i] = headers[i].length();
+        }
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            XSSFSheet sheet = workbook.createSheet("Stages IIT");
+
+            XSSFColor navyColor = new XSSFColor(new byte[]{11, 59, (byte) 130}, null);
+            XSSFColor zebraColor = new XSSFColor(new byte[]{(byte) 244, (byte) 247, (byte) 251}, null);
+            XSSFColor borderColor = new XSSFColor(new byte[]{(byte) 214, (byte) 222, (byte) 234}, null);
+            XSSFColor textDarkColor = new XSSFColor(new byte[]{30, 41, 59}, null);
+            XSSFColor whiteColor = new XSSFColor(new byte[]{(byte) 255, (byte) 255, (byte) 255}, null);
+
+            XSSFFont headerFont = workbook.createFont();
+            headerFont.setFontName("Calibri");
+            headerFont.setFontHeightInPoints((short) 10);
+            headerFont.setBold(true);
+            headerFont.setColor(whiteColor);
+
+            XSSFCellStyle headerStyle = workbook.createCellStyle();
+            headerStyle.setFont(headerFont);
+            headerStyle.setFillForegroundColor(navyColor);
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+            headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            headerStyle.setWrapText(true);
+            appliquerBordures(headerStyle, BorderStyle.THIN, navyColor);
+
+            XSSFFont dataFont = workbook.createFont();
+            dataFont.setFontName("Calibri");
+            dataFont.setFontHeightInPoints((short) 10);
+            dataFont.setColor(textDarkColor);
+
+            XSSFCellStyle evenLeft = creerStyleDonneeExcel(workbook, dataFont, whiteColor, borderColor, HorizontalAlignment.LEFT);
+            XSSFCellStyle evenCenter = creerStyleDonneeExcel(workbook, dataFont, whiteColor, borderColor, HorizontalAlignment.CENTER);
+            XSSFCellStyle oddLeft = creerStyleDonneeExcel(workbook, dataFont, zebraColor, borderColor, HorizontalAlignment.LEFT);
+            XSSFCellStyle oddCenter = creerStyleDonneeExcel(workbook, dataFont, zebraColor, borderColor, HorizontalAlignment.CENTER);
+
+            Row headerRow = sheet.createRow(0);
+            headerRow.setHeightInPoints(26f);
+            for (int c = 0; c < headers.length; c++) {
+                Cell cell = headerRow.createCell(c);
+                cell.setCellValue(headers[c]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int rowIdx = 1;
+            if (stages != null) {
+                for (Stage stage : stages) {
+                    Row row = sheet.createRow(rowIdx);
+                    row.setHeightInPoints(20f);
+                    boolean isOdd = (rowIdx % 2 == 1);
+                    XSSFCellStyle sLeft = isOdd ? oddLeft : evenLeft;
+                    XSSFCellStyle sCenter = isOdd ? oddCenter : evenCenter;
+
+                    String nomEtudiant = stage.getEtudiant() != null ? stage.getEtudiant().getNomComplet().trim() : "";
+                    String numCarte = stage.getEtudiant() != null ? valeurExcel(stage.getEtudiant().getNumeroCarte()) : "";
+                    String emailEtudiant = stage.getEtudiant() != null ? valeurExcel(stage.getEtudiant().getEmail()) : "";
+                    String filiere = stage.getEtudiant() != null ? valeurExcel(stage.getEtudiant().getFiliere()) : "";
+                    String promotion = stage.getEtudiant() != null ? valeurExcel(stage.getEtudiant().getPromotion()) : "";
+
+                    String entreprise = stage.getEntreprise() != null ? valeurExcel(stage.getEntreprise().getNom()) : "";
+                    String ville = stage.getEntreprise() != null ? valeurExcel(stage.getEntreprise().getVille()) : "";
+                    String tuteur = stage.getEntreprise() != null ? valeurExcel(stage.getEntreprise().getTuteurEntreprise()) : "";
+
+                    String encadrant = stage.getEnseignant() != null
+                            ? stage.getEnseignant().getNomComplet().trim()
+                            : "Non affecté";
+                    String dateDebut = stage.getDateDebut() != null ? stage.getDateDebut().format(FORMAT_DATE) : "";
+                    String dateFin = stage.getDateFin() != null ? stage.getDateFin().format(FORMAT_DATE) : "";
+                    String statut = libelleStatutStage(stage.getStatut());
+
+                    int totalEtapes = stage.getEtapes() != null ? stage.getEtapes().size() : 0;
+                    int etapesValidees = 0;
+                    if (stage.getEtapes() != null) {
+                        for (EtapeProgression etape : stage.getEtapes()) {
+                            if (etape.getStatut() == StatutEtape.VALIDEE) {
+                                etapesValidees++;
+                            }
+                        }
+                    }
+                    String ratioEtapes = etapesValidees + "/" + totalEtapes;
+                    int nbLivrables = stage.getLivrables() != null ? stage.getLivrables().size() : 0;
+
+                    EvaluationStage eval = stage.getEvaluation();
+                    String dateSoutenance = (eval != null && eval.getDateSoutenance() != null)
+                            ? eval.getDateSoutenance().format(FORMAT_DATE)
+                            : "-";
+
+                    ecrireCelluleNombre(row, 0, stage.getId(), sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 1, valeurExcel(stage.getTitre()), sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 2, valeurExcel(stage.getTechnologies()), sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 3, nomEtudiant, sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 4, numCarte, sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 5, emailEtudiant, sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 6, filiere, sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 7, promotion, sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 8, entreprise, sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 9, ville, sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 10, tuteur, sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 11, encadrant, sLeft, maxLengths);
+                    ecrireCelluleTexte(row, 12, dateDebut, sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 13, dateFin, sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 14, statut, sCenter, maxLengths);
+                    ecrireCelluleNombre(row, 15, stage.getPourcentageAvancement(), sCenter, maxLengths);
+                    ecrireCelluleTexte(row, 16, ratioEtapes, sCenter, maxLengths);
+                    ecrireCelluleNombre(row, 17, nbLivrables, sCenter, maxLengths);
+                    if (eval != null && eval.getNoteEncadrant() != null) {
+                        ecrireCelluleNombre(row, 18, eval.getNoteEncadrant(), sCenter, maxLengths);
+                    } else {
+                        ecrireCelluleTexte(row, 18, "Non évalué", sCenter, maxLengths);
+                    }
+                    ecrireCelluleTexte(row, 19, dateSoutenance, sCenter, maxLengths);
+
+                    rowIdx++;
+                }
+            }
+
+            sheet.createFreezePane(0, 1);
+            sheet.setAutoFilter(new CellRangeAddress(0, Math.max(0, rowIdx - 1), 0, headers.length - 1));
+            for (int c = 0; c < headers.length; c++) {
+                int width = Math.min(Math.max((maxLengths[c] + 4) * 256, 2800), 12000);
+                sheet.setColumnWidth(c, width);
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException ex) {
+            throw new BusinessException("Erreur lors de la génération de l'export Excel : " + ex.getMessage());
+        }
+    }
+
+    @Override
+    public byte[] exporterTousLesStagesExcel() {
+        return exporterStagesExcel(stageRepository.findAll(Sort.by("id").ascending()));
+    }
+
+    @Override
+    public String genererNomFichierPdf(Long stageId) {
+        Stage stage = stageRepository.findById(stageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Stage", stageId));
+        if (stage.getEtudiant() == null) {
+            return "fiche-stage-" + stageId + ".pdf";
+        }
+        String raw = (stage.getEtudiant().getPrenom() != null ? stage.getEtudiant().getPrenom() : "")
+                + " "
+                + (stage.getEtudiant().getNom() != null ? stage.getEtudiant().getNom() : "");
+        String normalized = Normalizer.normalize(raw.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        String slug = normalized.replaceAll("[^A-Za-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (slug.isEmpty()) {
+            return "fiche-stage-" + stageId + ".pdf";
+        }
+        return "fiche-stage-" + stageId + "-" + slug + ".pdf";
     }
 
     @Override
@@ -787,6 +969,58 @@ public class ExportServiceImpl implements IExportService {
         }
         propre = propre.replace("\"", "\"\"");
         return "\"" + propre + "\"";
+    }
+
+    private XSSFCellStyle creerStyleDonneeExcel(XSSFWorkbook workbook,
+                                                XSSFFont font,
+                                                XSSFColor bg,
+                                                XSSFColor borderColor,
+                                                HorizontalAlignment align) {
+        XSSFCellStyle style = workbook.createCellStyle();
+        style.setFont(font);
+        style.setFillForegroundColor(bg);
+        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        style.setAlignment(align);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        appliquerBordures(style, BorderStyle.THIN, borderColor);
+        return style;
+    }
+
+    private void appliquerBordures(XSSFCellStyle style, BorderStyle borderStyle, XSSFColor color) {
+        style.setBorderTop(borderStyle);
+        style.setBorderBottom(borderStyle);
+        style.setBorderLeft(borderStyle);
+        style.setBorderRight(borderStyle);
+        style.setTopBorderColor(color);
+        style.setBottomBorderColor(color);
+        style.setLeftBorderColor(color);
+        style.setRightBorderColor(color);
+    }
+
+    private void ecrireCelluleTexte(Row row, int col, String value, XSSFCellStyle style, int[] maxLengths) {
+        Cell cell = row.createCell(col);
+        String text = value != null ? value : "";
+        cell.setCellValue(text);
+        cell.setCellStyle(style);
+        if (text.length() > maxLengths[col]) {
+            maxLengths[col] = text.length();
+        }
+    }
+
+    private void ecrireCelluleNombre(Row row, int col, Number value, XSSFCellStyle style, int[] maxLengths) {
+        Cell cell = row.createCell(col);
+        cell.setCellStyle(style);
+        if (value != null) {
+            cell.setCellValue(value.doubleValue());
+            String str = String.valueOf(value);
+            if (str.length() > maxLengths[col]) {
+                maxLengths[col] = str.length();
+            }
+        }
+    }
+
+    private String valeurExcel(String valeur) {
+        return valeur != null ? valeur.trim() : "";
     }
 
     private String valeurOuVide(String valeur) {
