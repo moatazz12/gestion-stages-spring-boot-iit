@@ -25,6 +25,8 @@ import com.iit.stages.repository.ObservationRepository;
 import com.iit.stages.repository.ReunionSuiviRepository;
 import com.iit.stages.repository.StageRepository;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -137,15 +139,23 @@ class SuiviStageServiceImplTest {
                 () -> suiviStageService.soumettreEtape(100L, "moataz.triki@iit.tn"));
         stage.setEnseignant(enseignant);
 
+        // Sans livrable déposé : refusé
+        when(livrableRepository.findByStageIdOrderByDateDepotDesc(10L)).thenReturn(Collections.emptyList());
+        assertThrows(BusinessException.class,
+                () -> suiviStageService.soumettreEtape(100L, "moataz.triki@iit.tn"));
+
+        // Avec au moins un livrable déposé : autorisé
+        Livrable livrable = new Livrable(
+                "Rapport intermédiaire", "PDF", "https://drive.exemple/rapport",
+                TypeLivrable.RAPPORT_INTERMEDIAIRE, "v1.0");
+        when(livrableRepository.findByStageIdOrderByDateDepotDesc(10L)).thenReturn(List.of(livrable));
+
         EtapeProgression soumise = suiviStageService.soumettreEtape(100L, "moataz.triki@iit.tn");
         assertEquals(StatutEtape.SOUMISE, soumise.getStatut());
 
         assertThrows(UnauthorizedActionException.class,
                 () -> suiviStageService.soumettreEtape(100L, "intrus@iit.tn"));
 
-        Livrable livrable = new Livrable(
-                "Rapport intermédiaire", "PDF", "https://drive.exemple/rapport",
-                TypeLivrable.RAPPORT_INTERMEDIAIRE, "v1.0");
         when(stageRepository.findById(10L)).thenReturn(Optional.of(stage));
         when(livrableRepository.save(any(Livrable.class))).thenAnswer(inv -> inv.getArgument(0));
 

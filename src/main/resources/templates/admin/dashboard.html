@@ -145,10 +145,17 @@
         const parFiliere = /*[[${stats.stagesParFiliere}]]*/ {};
         const iitPalette = ['#0b3b82', '#1a56b0', '#f5b800', '#10b981', '#ef4444'];
 
+        const statutLabels = {
+            EN_ATTENTE: /*[[#{statut.EN_ATTENTE}]]*/ 'En attente',
+            EN_COURS: /*[[#{statut.EN_COURS}]]*/ 'En cours',
+            VALIDE: /*[[#{statut.VALIDE}]]*/ 'Validé',
+            TERMINE: /*[[#{statut.TERMINE}]]*/ 'Terminé',
+            ANNULE: /*[[#{statut.ANNULE}]]*/ 'Annulé'
+        };
         new Chart(document.getElementById('chartStatut'), {
             type: 'doughnut',
             data: {
-                labels: Object.keys(parStatut),
+                labels: Object.keys(parStatut).map((k) => statutLabels[k] || k),
                 datasets: [{ data: Object.values(parStatut), backgroundColor: iitPalette, borderWidth: 0 }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }

@@ -16,8 +16,14 @@
         </div>
     </div>
 
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show ssr-flash-alert" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show ssr-flash-alert" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
 
     <form method="get" th:action="@{/admin/stages}" class="row g-2 mb-3">
         <div class="col-md-3">
@@ -26,7 +32,7 @@
         <div class="col-md-3">
             <select name="statut" class="form-select">
                 <option value="" th:text="#{admin.filter.all}">Tous les statuts</option>
-                <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}" th:selected="${st == statut}"></option>
+                <option th:each="st : ${statuts}" th:value="${st}" th:text="#{'statut.' + ${st.name()}}" th:selected="${st == statut}"></option>
             </select>
         </div>
         <div class="col-md-3">
@@ -67,7 +73,7 @@
                         <button type="submit" class="btn btn-sm btn-outline-primary" th:text="#{admin.btn.assign}">OK</button>
                     </form>
                 </td>
-                <td><span class="badge bg-info text-dark" th:text="${s.statut}"></span></td>
+                <td><span class="badge bg-info text-dark" th:text="#{'statut.' + ${s.statut.name()}}"></span></td>
                 <td class="d-flex gap-1">
                     <a th:href="@{/admin/exports/stages/{id}/pdf(id=${s.id})}" class="btn btn-sm btn-outline-danger">PDF</a>
                     <a th:href="@{/admin/stages/{id}/modifier(id=${s.id})}" class="btn btn-sm btn-warning" th:text="#{admin.btn.edit}">Modifier</a>

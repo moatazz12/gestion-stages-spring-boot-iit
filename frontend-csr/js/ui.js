@@ -32,7 +32,7 @@ export function showToast(message, variant = 'primary') {
     }
     toastEl.className = `toast align-items-center text-bg-${variant} border-0`;
     toastBody.textContent = message;
-    bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
+    bootstrap.Toast.getOrCreateInstance(toastEl, { autohide: true, delay: 3500 }).show();
 }
 
 export function formatApiError(err) {

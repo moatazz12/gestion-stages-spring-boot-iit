@@ -67,6 +67,7 @@
     "validate": "المصادقة",
     "revise": "إعادة مراجعة",
     "viewXml": "XML",
+    "refresh": "تحديث",
     "confirmDelete": "هل تؤكد حذف هذا العنصر؟",
     "saved": "تم الحفظ بنجاح.",
     "deleted": "تم الحذف بنجاح.",
@@ -92,7 +93,7 @@
     "ANNULEE": "ملغى"
   },
   "livrableType": {
-    "CAHIER_CHARGES": "كراس الشروط",
+    "CAHIER_DES_CHARGES": "كراس الشروط",
     "RAPPORT_INTERMEDIAIRE": "تقرير مرحلي",
     "RAPPORT_FINAL": "التقرير النهائي",
     "CODE_SOURCE": "الكود المصدري / Git",
@@ -207,7 +208,8 @@
     "stepValidated": "تمت المصادقة",
     "unassignedTitle": "في انتظار تعيين أستاذ مؤطر",
     "unassignedMessage": "لم يتم تعيين أستاذ مؤطر لك بعد. سيتم تفعيل التصريح بالتقدم وإرسال المراحل فور التعيين من طرف الإدارة.",
-    "stepLocked": "في انتظار التعيين"
+    "stepLocked": "في انتظار التعيين",
+    "needDeliverable": "أودع مخرجا أولا"
   },
   "teacher": {
     "upcomingMeetings": "الاجتماعات المبرمجة القادمة",

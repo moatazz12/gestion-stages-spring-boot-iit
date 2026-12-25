@@ -21,11 +21,9 @@
                     Créez votre compte pour suivre votre stage académique
                 </p>
             </div>
-            <div class="ssr-hero-media">
-                <video class="ssr-hero-video" autoplay muted loop playsinline
-                       disablepictureinpicture disableremoteplayback
-                       controlsList="nodownload noplaybackrate noremoteplayback"
-                       th:poster="@{/images/iit-ssr-hero.jpg(v='3')}">
+            <div class="ssr-hero-media" th:style="'background-image:url(' + @{/images/iit-ssr-hero.jpg(v='3')} + ')'">
+                <canvas class="ssr-hero-canvas" id="heroCanvas" aria-label="Campus IIT"></canvas>
+                <video id="heroVideoSrc" muted loop playsinline preload="auto" style="display:none">
                     <source th:src="@{/videos/iitt.mp4}" type="video/mp4">
                 </video>
             </div>
@@ -118,6 +116,41 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById('heroCanvas');
+            const video = document.getElementById('heroVideoSrc');
+            if (!canvas || !video) return;
+            const ctx = canvas.getContext('2d');
+            function drawCover() {
+                if (video.readyState >= 2 && video.videoWidth > 0) {
+                    const cw = canvas.clientWidth || 360;
+                    const ch = canvas.clientHeight || 210;
+                    if (canvas.width !== cw || canvas.height !== ch) {
+                        canvas.width = cw;
+                        canvas.height = ch;
+                    }
+                    const vr = video.videoWidth / video.videoHeight;
+                    const cr = cw / ch;
+                    let sx = 0, sy = 0, sw = video.videoWidth, sh = video.videoHeight;
+                    if (vr > cr) {
+                        sw = video.videoHeight * cr;
+                        sx = (video.videoWidth - sw) / 2;
+                    } else {
+                        sh = video.videoWidth / cr;
+                        sy = (video.videoHeight - sh) / 2;
+                    }
+                    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+                }
+                if (!video.paused && !video.ended) {
+                    requestAnimationFrame(drawCover);
+                }
+            }
+            video.addEventListener('play', () => requestAnimationFrame(drawCover));
+            video.play().catch(() => {});
+        })();
+    </script>
 </div>
 </body>
 </html>

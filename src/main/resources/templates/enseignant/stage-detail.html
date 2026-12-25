@@ -31,11 +31,13 @@
         </div>
     </div>
 
-    <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 animate-in">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show ssr-flash-alert d-flex align-items-center gap-2 animate-in" role="alert">
         <i class="bi bi-check-circle-fill"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
-    <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 animate-in">
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show ssr-flash-alert d-flex align-items-center gap-2 animate-in" role="alert">
         <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 
     <!-- 1. Étapes de progression (Validation VALIDEE / A_REVOIR) -->
@@ -52,7 +54,7 @@
                         <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
                         <span class="badge rounded-pill"
                               th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'bg-emerald-soft' : (${etape.statut.name() == 'SOUMISE'} ? 'bg-gold-soft' : (${etape.statut.name() == 'A_REVOIR'} ? 'text-bg-danger' : 'text-bg-secondary'))"
-                              th:text="${etape.statut.name() == 'VALIDEE'} ? #{etudiant.step.validated} : (${etape.statut.name() == 'SOUMISE'} ? #{etudiant.step.pendingReview} : ${etape.statut})">SOUMISE</span>
+                              th:text="#{'etape.' + ${etape.statut.name()}}">SOUMISE</span>
                     </div>
                 </div>
                 <form th:action="@{/enseignant/stages/{sid}/etapes/{eid}/valider(sid=${stage.id}, eid=${etape.id})}"
@@ -86,7 +88,7 @@
                 <div class="card-body pt-2">
                     <form th:action="@{/enseignant/stages/{id}/reunions(id=${stage.id})}" th:object="${nouvelleReunion}" method="post" class="row g-2 mb-3">
                         <div class="col-sm-6">
-                            <input type="datetime-local" th:field="*{dateReunion}" class="form-control form-control-sm" required>
+                            <input type="datetime-local" id="reunionDateInput" th:field="*{dateReunion}" class="form-control form-control-sm" required>
                         </div>
                         <div class="col-sm-6">
                             <input type="text" th:field="*{lieuOuLien}" class="form-control form-control-sm" th:placeholder="#{enseignant.reunion.lieu}">
@@ -116,7 +118,7 @@
                               method="post" class="row g-2 align-items-center">
                             <div class="col-sm-4">
                                 <select name="statut" class="form-select form-select-sm">
-                                    <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="${st}"
+                                    <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="#{'reunion.' + ${st.name()}}"
                                             th:selected="${st == r.statut}"></option>
                                 </select>
                             </div>
@@ -179,7 +181,7 @@
                     <div th:each="l : ${livrables}" class="milestone-row mb-2">
                         <div class="fw-semibold small">
                             <span th:text="${l.titre}"></span>
-                            <span class="badge bg-light border text-body ms-1" th:text="${l.type}"></span>
+                            <span class="badge bg-light border text-body ms-1" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
                         </div>
                         <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a>
                     </div>
@@ -203,7 +205,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold" th:text="#{enseignant.eval.date}">Date soutenance</label>
-                            <input type="date" th:field="*{dateSoutenance}" class="form-control form-control-sm">
+                            <input type="date" id="evalDateInput" th:field="*{dateSoutenance}" class="form-control form-control-sm">
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-semibold" th:text="#{enseignant.eval.appreciation}">Appréciation finale</label>
@@ -217,6 +219,19 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const todayDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const nowDateTime = `${todayDate}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const rInput = document.getElementById('reunionDateInput');
+            if (rInput) rInput.setAttribute('min', nowDateTime);
+            const eInput = document.getElementById('evalDateInput');
+            if (eInput) eInput.setAttribute('min', todayDate);
+        })();
+    </script>
 </div>
 </body>
 </html>

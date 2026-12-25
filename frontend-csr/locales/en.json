@@ -67,6 +67,7 @@
     "validate": "Validate",
     "revise": "Needs revision",
     "viewXml": "XML",
+    "refresh": "Refresh",
     "confirmDelete": "Confirm deletion of this item?",
     "saved": "Saved successfully.",
     "deleted": "Deleted successfully.",
@@ -92,7 +93,7 @@
     "ANNULEE": "Cancelled"
   },
   "livrableType": {
-    "CAHIER_CHARGES": "Specifications",
+    "CAHIER_DES_CHARGES": "Specifications",
     "RAPPORT_INTERMEDIAIRE": "Midterm report",
     "RAPPORT_FINAL": "Final report",
     "CODE_SOURCE": "Source code / Git",
@@ -207,7 +208,8 @@
     "stepValidated": "Validated",
     "unassignedTitle": "Awaiting supervisor assignment",
     "unassignedMessage": "No academic supervisor has been assigned to you yet. Progress reporting and milestone submission will unlock once assigned by the administration.",
-    "stepLocked": "Awaiting assignment"
+    "stepLocked": "Awaiting assignment",
+    "needDeliverable": "Upload a deliverable first"
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",

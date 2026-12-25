@@ -61,6 +61,7 @@ public class EtudiantDashboardController {
             model.addAttribute("reunions", suiviStageService.listerReunions(stage.getId()));
             model.addAttribute("observations", suiviStageService.listerObservations(stage.getId()));
             model.addAttribute("livrables", suiviStageService.listerLivrables(stage.getId()));
+            model.addAttribute("evaluation", stage.getEvaluation());
             model.addAttribute("nouveauLivrable", new Livrable());
             model.addAttribute("typesLivrable", TypeLivrable.values());
         }
@@ -68,15 +69,18 @@ public class EtudiantDashboardController {
     }
 
     @GetMapping("/stages/{id}/pdf")
-    public ResponseEntity<byte[]> telechargerFichePdf(@PathVariable Long id, Principal principal) {
+    public ResponseEntity<byte[]> telechargerFichePdf(@PathVariable Long id,
+                                                      @RequestParam(defaultValue = "false") boolean download,
+                                                      Principal principal) {
         Stage stage = stageService.trouverParId(id);
         if (stage.getEtudiant() == null
                 || !stage.getEtudiant().getEmail().equalsIgnoreCase(principal.getName())) {
             throw new UnauthorizedActionException("Vous ne pouvez télécharger que la fiche PDF de votre propre stage.");
         }
         byte[] pdf = exportService.exporterFicheStagePdf(id);
+        String disposition = download ? "attachment" : "inline";
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"fiche-stage-" + id + ".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"fiche-stage-" + id + ".pdf\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
     }
@@ -109,11 +113,12 @@ public class EtudiantDashboardController {
         return "redirect:/etudiant/dashboard";
     }
 
-    @PostMapping("/stages/{id}/livrables")
-    public String deposerLivrable(@PathVariable Long id,
+    @PostMapping("/stages/{stageId}/livrables")
+    public String deposerLivrable(@PathVariable Long stageId,
                                   @ModelAttribute Livrable livrable,
                                   Principal principal,
                                   RedirectAttributes redirectAttributes) {
+        livrable.setId(null);
         String url = livrable.getUrlLien() != null ? livrable.getUrlLien().trim() : "";
         String urlLower = url.toLowerCase();
         if (url.isEmpty() || (!urlLower.startsWith("http://") && !urlLower.startsWith("https://"))) {
@@ -123,7 +128,7 @@ public class EtudiantDashboardController {
         }
         livrable.setUrlLien(url);
         try {
-            suiviStageService.deposerLivrable(id, principal.getName(), livrable);
+            suiviStageService.deposerLivrable(stageId, principal.getName(), livrable);
             redirectAttributes.addFlashAttribute("successMessage", "Livrable déposé avec succès.");
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
