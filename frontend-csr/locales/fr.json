@@ -39,7 +39,8 @@
       "subtitle": "Créez votre compte pour suivre votre stage académique",
       "submit": "Créer mon compte",
       "success": "Compte étudiant créé avec succès ! Bienvenue.",
-      "passwordHint": "Minimum 6 caractères"
+      "passwordHint": "Minimum 6 caractères",
+      "emailHint": "Adresse institutionnelle @iit.tn obligatoire"
     },
     "email": "Adresse e-mail",
     "emailPlaceholder": "exemple@iit.tn",

@@ -374,13 +374,21 @@ class CoreRestControllersIntegrationTest {
         EtudiantRequestDTO inscription = new EtudiantRequestDTO();
         inscription.setNom("Ben Ali");
         inscription.setPrenom("Salma");
-        inscription.setEmail("salma.signup@iit.tn");
+        inscription.setEmail("outsider@gmail.com");
         inscription.setMotDePasse("Signup123!");
         inscription.setTelephone("55112233");
         inscription.setNumeroCarte("ETU-SIGNUP-01");
         inscription.setFiliere("Génie Logiciel");
         inscription.setNiveau("3ème année");
         inscription.setPromotion("2026-2027");
+
+        // Email non institutionnel : 400 Bad Request
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inscription)))
+                .andExpect(status().isBadRequest());
+
+        inscription.setEmail("salma.signup@iit.tn");
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

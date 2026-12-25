@@ -23,6 +23,8 @@
             </div>
             <div class="ssr-hero-media">
                 <video class="ssr-hero-video" autoplay muted loop playsinline
+                       disablepictureinpicture disableremoteplayback
+                       controlsList="nodownload noplaybackrate noremoteplayback"
                        th:poster="@{/images/iit-ssr-hero.jpg(v='3')}">
                     <source th:src="@{/videos/iitt.mp4}" type="video/mp4">
                 </video>

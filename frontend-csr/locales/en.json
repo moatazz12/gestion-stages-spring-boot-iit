@@ -39,7 +39,8 @@
       "subtitle": "Create your account to track your academic internship",
       "submit": "Create my account",
       "success": "Student account created successfully! Welcome.",
-      "passwordHint": "Minimum 6 characters"
+      "passwordHint": "Minimum 6 characters",
+      "emailHint": "Official @iit.tn email address required"
     },
     "email": "Email address",
     "emailPlaceholder": "example@iit.tn",

@@ -72,6 +72,9 @@ public class AuthRestController {
         if (request.getMotDePasse() == null || request.getMotDePasse().isBlank()) {
             throw new BusinessException("Le mot de passe est obligatoire (minimum 6 caractères)");
         }
+        if (request.getEmail() == null || !request.getEmail().trim().toLowerCase().endsWith("@iit.tn")) {
+            throw new BusinessException("Seules les adresses e-mail institutionnelles @iit.tn sont autorisées pour l'inscription étudiant");
+        }
 
         Etudiant etudiant = UtilisateurMapper.toEtudiantEntity(request);
         etudiantService.creer(etudiant);
