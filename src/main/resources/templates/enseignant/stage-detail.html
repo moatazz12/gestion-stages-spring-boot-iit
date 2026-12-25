@@ -40,6 +40,28 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 
+    <!-- Dernière note d'avancement de l'étudiant -->
+    <div class="card mb-4 border-start border-4 border-primary animate-in delay-1">
+        <div class="card-body py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <span class="fw-semibold small text-primary">
+                    <i class="bi bi-journal-text me-1"></i>
+                    <span th:text="#{stage.studentNote.title}">Dernière note d'avancement de l'étudiant</span>
+                </span>
+                <span th:if="${stage.dateDernierAvancement != null}" class="badge rounded-pill text-bg-light border text-body-secondary small">
+                    <i class="bi bi-clock me-1"></i>
+                    <span th:text="${#temporals.format(stage.dateDernierAvancement, 'dd/MM/yyyy HH:mm')}"></span>
+                </span>
+            </div>
+            <p th:if="${stage.derniereDeclarationAvancement != null && !stage.derniereDeclarationAvancement.isEmpty()}"
+               class="mb-0 text-body" th:text="${stage.derniereDeclarationAvancement}"></p>
+            <p th:if="${stage.derniereDeclarationAvancement == null || stage.derniereDeclarationAvancement.isEmpty()}"
+               class="mb-0 small text-body-secondary fst-italic" th:text="#{stage.studentNote.empty}">
+                Aucune note d'avancement saisie par l'étudiant pour le moment.
+            </p>
+        </div>
+    </div>
+
     <!-- 1. Étapes de progression (Validation VALIDEE / A_REVOIR) -->
     <div class="card mb-4 animate-in delay-1">
         <div class="card-header bg-transparent fw-semibold border-0 pt-3">

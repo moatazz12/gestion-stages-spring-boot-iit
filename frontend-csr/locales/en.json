@@ -239,7 +239,9 @@
     "kpiAvgProgress": "Average progress",
     "kpiUpcoming": "Upcoming meetings",
     "evalLocked": "Final evaluation unlocks once all 5 milestones are validated (100%).",
-    "stepAwaitingSubmission": "Awaiting student submission"
+    "stepAwaitingSubmission": "Awaiting student submission",
+    "studentNoteTitle": "Latest student progress note",
+    "studentNoteEmpty": "No progress note submitted by the student yet."
   },
   "admin": {
     "dashboardSubtitle": "Overview of students, supervisors, partner companies, and active internships.",

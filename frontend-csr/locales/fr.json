@@ -239,7 +239,9 @@
     "kpiAvgProgress": "Progression moyenne",
     "kpiUpcoming": "Réunions à venir",
     "evalLocked": "L'évaluation finale sera débloquée une fois les 5 étapes validées (100 %).",
-    "stepAwaitingSubmission": "En attente de soumission"
+    "stepAwaitingSubmission": "En attente de soumission",
+    "studentNoteTitle": "Dernière note d'avancement de l'étudiant",
+    "studentNoteEmpty": "Aucune note d'avancement saisie par l'étudiant pour le moment."
   },
   "admin": {
     "dashboardSubtitle": "Vue d'ensemble des étudiants, encadrants, entreprises partenaires et stages en cours.",

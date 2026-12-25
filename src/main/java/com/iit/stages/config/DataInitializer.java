@@ -193,6 +193,10 @@ public class DataInitializer implements CommandLineRunner {
                         false,
                         ensZayani));
 
+        stageService.declarerAvancement(
+                stage1.getId(), etuMoataz.getEmail(), 40,
+                "Architecture Spring Boot + tests JUnit finalisés, démarrage du module Docker.");
+
         // 2. Melek Rekik : 5/5 validées (100%) + Évaluée (TERMINE), encadrée par Mahdi Louati
         Stage stage2 = new Stage(
                 "Portail Web Trilingue & Accessibilité SSR",
@@ -291,6 +295,10 @@ public class DataInitializer implements CommandLineRunner {
                         "Maintenir la même clarté dans le rapport final.",
                         false,
                         ensLouati));
+
+        stageService.declarerAvancement(
+                stage5.getId(), etuYassineG.getEmail(), 20,
+                "Rapport intermédiaire déposé et étape 2 soumise pour validation.");
 
         // 6. Youssef Trabelsi : 3/5 validées (60%), étape 4 A_REVOIR, encadré par Mohamed Manaa
         Stage stage6 = new Stage(
