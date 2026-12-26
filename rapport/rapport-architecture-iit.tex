@@ -1,0 +1,921 @@
+% !TEX program = pdflatex
+% !TEX encoding = UTF-8
+%=============================================================================
+%  Rapport de Mini Projet — Spring Boot (IIT Sfax — 3ème GLID G3, IA Générative)
+%  Maquette académique exacte inspirée du rapport ARSII (IIT Sfax)
+%  Zéro encadré gris, zéro code brut, zéro page isolée — Overleaf pdfLaTeX
+%=============================================================================
+\documentclass[12pt,a4paper]{report}
+
+% --- Encodage, langue et police serif classique ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{qrcode}
+
+% --- Mise en page académique aérée (en-tête bien espacé, zéro page presque vide) ---
+\usepackage[top=2.25cm, bottom=1.95cm, left=1.85cm, right=1.85cm, headheight=15pt, headsep=0.65cm, footskip=0.85cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.22em}
+\emergencystretch=3em
+\hfuzz=0.5pt
+
+% --- Contrôle strict des flottants ---
+\usepackage{float}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\floatsep}{6pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 1pt}
+\setlength{\intextsep}{6pt plus 2pt minus 1pt}
+
+% --- Tableaux, figures et listes ---
+\usepackage[table]{xcolor}
+\definecolor{headtint}{gray}{0.90}
+\definecolor{rulegray}{gray}{0.45}
+\definecolor{textblack}{gray}{0.05}
+
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\renewcommand{\arraystretch}{1.06}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt, leftmargin=1.8em}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\captionsetup{
+    font=small,
+    labelfont={bf,sc},
+    textfont={bf},
+    labelsep=endash,
+    justification=centering,
+    skip=5pt
+}
+\captionsetup[table]{position=bottom}
+
+% --- Macro d'encadrement discret des captures d'écran ---
+\newcommand{\capimg}[2][\textwidth]{%
+  \begingroup
+  \setlength{\fboxsep}{0pt}%
+  \setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{rulegray}{white}{\includegraphics[width=#1]{#2}}%
+  \endgroup
+}
+
+% --- Titres de chapitres signature IIT Sfax (bloc vertical noir plein) ---
+\usepackage[explicit]{titlesec}
+\titleformat{\chapter}[hang]
+  {\normalfont\Large\bfseries\color{textblack}}
+  {\parbox[b]{1.05cm}{\raggedright\normalfont\small Chapitre\\[2pt]%
+   \colorbox{black}{\parbox[c][0.95cm][c]{0.82cm}{\centering\color{white}\Large\bfseries\thechapter}}}}
+  {0.35cm}
+  {\parbox[b]{\dimexpr\textwidth-1.50cm\relax}{\raggedright\hrule height 0.5pt\vspace{6pt}#1}}
+
+\titleformat{name=\chapter,numberless}[hang]
+  {\normalfont\Large\bfseries\color{textblack}}
+  {\colorbox{black}{\rule{0pt}{1.05cm}\hspace{0.58cm}}}
+  {0.35cm}
+  {\parbox[b]{\dimexpr\textwidth-1.20cm\relax}{\raggedright\hrule height 0.5pt\vspace{6pt}#1}}
+
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{textblack}}
+  {\thesection}{0.65em}{#1}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{textblack}}
+  {\thesubsection}{0.55em}{#1}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% --- En-têtes et pieds de page signature IIT Sfax ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\MakeUppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize IIT SFAX}
+\fancyfoot[R]{\footnotesize Page \thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\footrulewidth}{0.45pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\footnotesize IIT SFAX}
+  \fancyfoot[R]{\footnotesize Page \thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.45pt}
+}
+
+% --- Liens hypertextes sobres ---
+\usepackage[
+    colorlinks=true,
+    linkcolor=textblack,
+    citecolor=textblack,
+    urlcolor=textblack,
+    pdfauthor={Moataz Triki, Melek Rekik, Yassin Abida},
+    pdftitle={Rapport de Mini Projet - Gestion des Stages et du Suivi des Etudiants (IIT Sfax)}
+]{hyperref}
+
+\addto\captionsfrench{
+    \renewcommand{\listfigurename}{Liste des figures}
+    \renewcommand{\listtablename}{Liste des tableaux}
+    \renewcommand{\tablename}{Table}
+}
+
+%=============================================================================
+\begin{document}
+
+% --- Page de garde signature IIT Sfax (1 page exacte, répartition élastique + QR Code) ---
+\begin{titlepage}
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{0pt}
+    \centering
+
+    \begin{minipage}[c]{0.37\textwidth}
+        \centering\footnotesize\setlength{\parskip}{0pt}%
+        République Tunisienne\\
+        Ministère de l'Enseignement Supérieur\\
+        et de la Recherche Scientifique
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.22\textwidth}
+        \centering
+        \includegraphics[width=0.92\linewidth]{captures/iit-logo-officiel.png}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.37\textwidth}
+        \centering\footnotesize\setlength{\parskip}{0pt}%
+        Université Nord Américaine Privée\\
+        \textbf{Institut International de Technologie}\\
+        \textbf{Sfax -- Tunisie}
+    \end{minipage}\par
+
+    \vspace{0.24cm}
+    {\color{rulegray}\hrule height 0.5pt\normalcolor}\par
+
+    \vspace{\stretch{1.2}}
+    {\Large\scshape\color{textblack} Rapport de Mini-Projet\par}
+    \vspace{\stretch{0.45}}
+    {\small\itshape\color{black!65} Dans le cadre du module\par}
+    \vspace{0.10cm}
+    {\large\color{textblack} Architectures logicielles évoluées : Framework Spring\par}
+
+    \vspace{\stretch{0.85}}
+    {\small\itshape\color{black!65} Présenté à\par}
+    \vspace{0.10cm}
+    {\large\color{textblack} L'Institut International de Technologie de Sfax\par}
+
+    \vspace{\stretch{1.25}}
+    {\hrule height 1.4pt\vspace{2.5pt}\color{rulegray}\hrule height 0.4pt\normalcolor}\par
+    \vspace{0.50cm}
+    \begin{minipage}{0.94\textwidth}
+        \setlength{\parskip}{0pt}
+        \centering
+        {\fontsize{22}{28}\selectfont\bfseries\color{textblack}
+         Gestion des Stages et du\\
+         Suivi des Étudiants\par}
+        \vspace{0.26cm}
+        {\large\itshape\color{black!75}
+         Plateforme Spring Boot Multi-Couches (SSR, API REST / CSR \& Docker)\par}
+    \end{minipage}\par
+    \vspace{0.50cm}
+    {\color{rulegray}\hrule height 0.4pt\vspace{2.5pt}\normalcolor\hrule height 1.4pt}\par
+
+    \vspace{\stretch{1.3}}
+    {\small\scshape\color{black!65} Réalisé par\par}
+    \vspace{0.16cm}
+    {\large\color{textblack}
+     Moataz Triki \quad\textcolor{rulegray}{|}\quad Melek Rekik \quad\textcolor{rulegray}{|}\quad Yassin Abida\par}
+
+    \vspace{\stretch{0.9}}
+    {\small\scshape\color{black!65} Encadré par\par}
+    \vspace{0.16cm}
+    {\large\color{textblack} M.~Mohamed~Zayeni\par}
+
+    \vspace{\stretch{1.15}}
+    \qrcode[height=2.3cm]{https://github.com/moatazz12/gestion-stages-spring-boot-iit}\par
+    \vspace{0.18cm}
+    {\footnotesize\itshape\color{black!65} Scanner pour accéder au dépôt GitHub du projet\par}
+    \vspace{0.05cm}
+    {\footnotesize\texttt{github.com/moatazz12/gestion-stages-spring-boot-iit}\par}
+
+    \vspace{\stretch{1.1}}
+    {\color{rulegray}\hrule height 0.5pt\normalcolor}\par
+    \vspace{0.22cm}
+    {\small\color{black!75}
+     Département Génie Informatique \quad\textcolor{rulegray}{|}\quad
+     3\textsuperscript{ème} année GLID -- Groupe 3 (Option IA Générative)\par}
+    \vspace{0.08cm}
+    {\small\color{black!65} Année universitaire 2026 -- 2027\par}
+\end{titlepage}
+
+% --- Pages liminaires (1 page dédiée par liste, exactement comme ARSII) ---
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\markboth{LISTE DES FIGURES}{LISTE DES FIGURES}
+{\small\setstretch{0.96}
+\listoffigures
+}
+\clearpage
+
+\markboth{LISTE DES TABLEAUX}{LISTE DES TABLEAUX}
+{\small\setstretch{0.96}
+\listoftables
+}
+\clearpage
+
+% --- Liste des abréviations et acronymes (Page iii, format épuré sans tableau) ---
+\chapter*{Liste des abréviations et acronymes}
+\markboth{LISTE DES ABRÉVIATIONS}{LISTE DES ABRÉVIATIONS}
+\begingroup
+\setlength{\parindent}{0pt}
+\footnotesize\setstretch{1.06}
+\begin{description}[align=left, labelwidth=2.5cm, leftmargin=2.8cm, labelsep=0.3cm, itemsep=1.5pt, topsep=2pt, parsep=0pt]
+    \item[\textbf{API}] : \emph{Application Programming Interface} (interface de programmation applicative)
+    \item[\textbf{CI}] : \emph{Continuous Integration} (intégration continue automatisée)
+    \item[\textbf{CORS}] : \emph{Cross-Origin Resource Sharing} (partage de ressources entre origines multiples)
+    \item[\textbf{CRUD}] : \emph{Create, Read, Update, Delete} (création, lecture, mise à jour et suppression)
+    \item[\textbf{CSR}] : \emph{Client-Side Rendering} (rendu côté client via navigateur et API REST)
+    \item[\textbf{CSRF}] : \emph{Cross-Site Request Forgery} (falsification de requête intersites)
+    \item[\textbf{DIP}] : \emph{Dependency Inversion Principle} (principe d'inversion des dépendances)
+    \item[\textbf{DTO}] : \emph{Data Transfer Object} (objet de transfert de données)
+    \item[\textbf{GLID}] : Génie Logiciel et Informatique Décisionnelle
+    \item[\textbf{HTTP}] : \emph{HyperText Transfer Protocol} (protocole de transfert hypertexte)
+    \item[\textbf{IDOR}] : \emph{Insecure Direct Object Reference} (accès non autorisé par référence directe à un objet)
+    \item[\textbf{IIT}] : Institut International de Technologie de Sfax
+    \item[\textbf{IoC}] : \emph{Inversion of Control} (inversion de contrôle)
+    \item[\textbf{JDBC}] : \emph{Java Database Connectivity} (interface Java de connexion aux bases de données)
+    \item[\textbf{JDK / JRE}] : \emph{Java Development Kit} / \emph{Java Runtime Environment}
+    \item[\textbf{JPA / JPQL}] : \emph{Jakarta Persistence API} / \emph{Jakarta Persistence Query Language}
+    \item[\textbf{JSON}] : \emph{JavaScript Object Notation} (format léger d'échange de données)
+    \item[\textbf{JWT}] : \emph{JSON Web Token} (jeton d'authentification signé et sans état)
+    \item[\textbf{MVC}] : \emph{Model--View--Controller} (modèle architectural Modèle--Vue--Contrôleur)
+    \item[\textbf{ORM}] : \emph{Object-Relational Mapping} (correspondance objet-relationnelle)
+    \item[\textbf{PDF}] : \emph{Portable Document Format} (format de document portable)
+    \item[\textbf{PR}] : \emph{Pull Request} (demande de revue et de fusion de code sur GitHub)
+    \item[\textbf{RBAC}] : \emph{Role-Based Access Control} (contrôle d'accès basé sur les rôles)
+    \item[\textbf{REST}] : \emph{Representational State Transfer} (style d'architecture de services web)
+    \item[\textbf{RTL}] : \emph{Right-To-Left} (affichage orienté de droite à gauche pour la langue arabe)
+    \item[\textbf{SGBD}] : Système de Gestion de Base de Données
+    \item[\textbf{SOLID}] : \emph{Single Responsibility, Open/Closed, Liskov, Interface Segregation, Dependency Inversion}
+    \item[\textbf{SQL}] : \emph{Structured Query Language} (langage de requêtes structurées)
+    \item[\textbf{SSR}] : \emph{Server-Side Rendering} (rendu côté serveur via Thymeleaf)
+    \item[\textbf{UML}] : \emph{Unified Modeling Language} (langage de modélisation unifié)
+    \item[\textbf{XML}] : \emph{eXtensible Markup Language} (langage de balisage extensible)
+\end{description}
+\endgroup
+\clearpage
+
+\markboth{TABLE DES MATIÈRES}{TABLE DES MATIÈRES}
+{\small\setlength{\parskip}{0pt}\setstretch{0.92}
+\tableofcontents
+}
+\clearpage
+
+% --- Corps du rapport (Page 1 : Introduction générale) ---
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{INTRODUCTION GÉNÉRALE}{INTRODUCTION GÉNÉRALE}
+
+Dans un établissement supérieur d'ingénieurs tel que l'Institut International de Technologie de Sfax (IIT), le pilotage administratif et pédagogique des stages mobilise simultanément la direction pédagogique, les enseignants encadrants et les étudiants stagiaires. Lorsque ce processus repose sur des fichiers bureautiques dispersés et des échanges de courriels informels, l'établissement s'expose à plusieurs limites majeures : absence de visibilité consolidée sur l'avancement des travaux, risque de dépassement de la capacité d'encadrement des enseignants, perte de traçabilité des versions successives des livrables et génération manuelle des fiches de suivi.
+
+Réalisé dans le cadre du module \emph{Architectures logicielles évoluées : Framework Spring} encadré par \textbf{M.~Mohamed~Zayeni}, ce mini-projet a pour objectif de concevoir, développer, sécuriser et conteneuriser une plateforme web unifiée de gestion des stages et du suivi des étudiants. La solution s'articule autour de trois axes techniques complémentaires. Premièrement, la modélisation d'un cœur métier Spring Boot 3.5.5 (Java 21) strictement découplé par interfaces et appuyé sur une persistance relationnelle JPA/Hibernate (héritage \texttt{JOINED} sous MySQL 8.0). Deuxièmement, l'exposition simultanée de ce socle à travers deux interfaces web offrant une parité fonctionnelle complète : un portail \emph{Server-Side Rendering} (SSR) basé sur Thymeleaf et une application \emph{Client-Side Rendering} (CSR) servie par Nginx et authentifiée par jeton JWT. Troisièmement, la mise en œuvre d'une gouvernance Git/GitHub rigoureuse, d'une suite de tests automatisés et d'un déploiement reproductible via Docker Compose.
+
+Au-delà des exigences de base, la plateforme intègre plusieurs fonctionnalités à forte valeur ajoutée : internationalisation trilingue complète (\textbf{Français / Anglais / Arabe} avec bascule automatique droite-à-gauche RTL), mode clair/sombre persistant, tableau de bord statistique interactif (Chart.js), export Microsoft Excel (\texttt{.xlsx}) via Apache POI, génération dynamique de fiches officielles PDF sur une seule page A4 (OpenPDF) et documentation interactive OpenAPI 3 / Swagger UI.
+
+Le présent rapport s'organise en six chapitres :
+\begin{itemize}
+    \item[--] \textbf{Chapitre 1 :} Présente le contexte, les acteurs, le périmètre fonctionnel et les exigences non fonctionnelles, ainsi que le diagramme de cas d'utilisation commenté.
+    \item[--] \textbf{Chapitre 2 :} Détaille le style architectural multi-couches, le découpage logique et physique ainsi que la justification comparée des choix techniques retenus.
+    \item[--] \textbf{Chapitre 3 :} Expose la modélisation UML complète (paquetages, classes par couche, déploiement Docker et séquences SSR et CSR), chaque diagramme étant accompagné de sa lecture et de sa justification.
+    \item[--] \textbf{Chapitre 4 :} Présente la réalisation fonctionnelle (API REST JSON/XML, règles métier, sécurité duale, internationalisation et exports) et illustre les interfaces SSR, CSR et Swagger UI.
+    \item[--] \textbf{Chapitre 5 :} Retrace la gouvernance GitHub, la répartition des rôles, les Pull Requests intégrées et la preuve authentique de résolution d'un conflit Git réel.
+    \item[--] \textbf{Chapitre 6 :} Décrit la stratégie de tests automatisés, la recette bout en bout sur la stack Docker complète et la procédure de déploiement.
+\end{itemize}
+
+Une conclusion générale clôture ce rapport en dressant le bilan technique et SOLID du projet et en ouvrant sur les perspectives d'évolution envisageables.
+
+%=============================================================================
+%  CHAPITRE 1 : CONTEXTE, ENJEUX ET SPÉCIFICATION DES BESOINS
+%=============================================================================
+\chapter{Contexte, Enjeux et Spécification des Besoins}
+\markboth{CHAPITRE 1. CONTEXTE ET SPÉCIFICATION DES BESOINS}{CHAPITRE 1. CONTEXTE ET SPÉCIFICATION DES BESOINS}
+
+\section{Introduction}
+
+Ce premier chapitre formalise le cadre du projet, identifie les acteurs appelés à utiliser la plateforme et recense l'ensemble des besoins fonctionnels et non fonctionnels. Il se conclut par la modélisation globale des cas d'utilisation.
+
+\section{Périmètre Fonctionnel et Bonus Intégrés}
+
+La plateforme couvre l'intégralité du cycle de vie académique d'un stage autour de sept fonctionnalités structurantes :
+\begin{itemize}
+    \item[--] \textbf{Authentification duale et inscription} : session HTTP protégée par jeton CSRF pour le portail SSR, jetons JWT \emph{Stateless} pour l'API REST et le client CSR, et inscription étudiante restreinte au domaine institutionnel \texttt{@iit.tn}.
+    \item[--] \textbf{Administration des référentiels} : opérations complètes avec pagination serveur et recherche multi-critères sur les étudiants, enseignants, entreprises partenaires et stages.
+    \item[--] \textbf{Affectation encadrée} : contrôle dynamique de la capacité maximale (\emph{places occupées / capacité maximale}) et interdiction de réaffecter un stage terminé.
+    \item[--] \textbf{Suivi séquentiel} : génération automatique de 5 étapes ordonnées à la création d'un stage et recalcul automatique du pourcentage d'avancement à chaque validation.
+    \item[--] \textbf{Livrables et échanges} : dépôt de fichiers multipart versionnés (\texttt{v1}, \texttt{v2}, \dots) ou liens externes selon le type de document, réunions planifiées à date future et observations qualifiées (\emph{Normale} ou \emph{Critique}).
+    \item[--] \textbf{Évaluation finale} : formulaire débloqué uniquement lorsque le stage atteint 100\,\% d'avancement, avec date de soutenance respectant un délai minimal de 7 jours.
+    \item[--] \textbf{Fonctionnalités bonus} : internationalisation trilingue \textbf{FR / EN / AR (RTL)}, mode clair/sombre persistant, graphiques \textbf{Chart.js}, export \textbf{Excel (.xlsx)} (Apache POI), fiche officielle \textbf{PDF sur une page A4} (OpenPDF) et documentation interactive \textbf{OpenAPI 3 / Swagger UI}.
+\end{itemize}
+
+\section{Acteurs, Environnement Technique et Qualité}
+
+Trois acteurs interagissent avec le système sous contrôle d'accès par rôles (RBAC) et vérification de propriété des ressources (anti-IDOR) : l'\textbf{Administrateur pédagogique} (\texttt{ROLE\_ADMIN}) pilote les référentiels, affecte les encadrants et exporte les bilans ; l'\textbf{Enseignant encadrant} (\texttt{ROLE\_ENSEIGNANT}) suit uniquement ses stagiaires, valide les étapes soumises, planifie les réunions, rédige les observations et saisit l'évaluation finale ; l'\textbf{Étudiant stagiaire} (\texttt{ROLE\_ETUDIANT}) consulte sa progression, dépose ses livrables, soumet les étapes dans l'ordre et télécharge sa fiche PDF.
+
+La table~\ref{tab:env} récapitule la pile logicielle utilisée pour le développement, la sécurité et l'exécution de la plateforme.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|L{4.5cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Composant} & \textbf{Version et rôle principal} \\
+\hline
+Langage / Runtime & Java 21 (Eclipse Temurin JDK / JRE Alpine) \\
+\hline
+Framework backend & Spring Boot 3.5.5 (Web MVC, REST, Data JPA, Security, Validation) \\
+\hline
+Persistance / SGBD & Hibernate ORM, MySQL 8.0 (Docker) et H2 Database (\texttt{@DataJpaTest}) \\
+\hline
+Rendu serveur (SSR) & Thymeleaf, Layout Dialect, Bootstrap 5 (RTL) et Chart.js 4 \\
+\hline
+API REST \& Documentation & Jackson XML, \texttt{springdoc-openapi} 2.8.8 (Swagger UI, 35 routes) \\
+\hline
+Sécurité & Spring Security 6, BCrypt, CSRF et \texttt{jjwt} 0.12.6 (HMAC-SHA256) \\
+\hline
+Exports bureautiques & OpenPDF 2.0.3 (fiche 1 page A4) et Apache POI 5.4.0 (Excel \texttt{.xlsx}) \\
+\hline
+Client découplé (CSR) & HTML5, JavaScript ES6, Bootstrap 5 et Nginx 1.27 Alpine \\
+\hline
+Conteneurisation \& Intégration & Docker, Docker Compose (3 services), Maven et GitHub Actions \\
+\hline
+\end{tabularx}
+\caption{Environnement technique du projet}
+\label{tab:env}
+\end{table}
+
+Sur le plan qualitatif, la solution répond à cinq exigences non fonctionnelles majeures vérifiées tout au long de la recette :
+\begin{itemize}
+    \item[--] \textbf{Sécurité} : chiffrement des mots de passe avec BCrypt, protection CSRF côté SSR, jetons JWT HMAC-SHA256 côté API REST, contrôle d'accès par rôles (RBAC) et vérification stricte de propriété des ressources (anti-IDOR).
+    \item[--] \textbf{Maintenabilité} : découplage par interfaces métier (\texttt{I*Service}), injection systématique par constructeur et couverture par 37 tests JUnit 5 automatisés.
+    \item[--] \textbf{Portabilité} : déploiement reproductible via \texttt{docker compose up --build} avec ports hôtes paramétrables par variables d'environnement.
+    \item[--] \textbf{Performance} : pagination côté serveur (\texttt{Pageable}), compression Gzip activée sous Nginx et gestion maîtrisée du cache des ressources statiques.
+    \item[--] \textbf{Accessibilité et internationalisation} : interfaces responsives trilingues (FR / EN / AR) avec bascule automatique droite-à-gauche (RTL, \texttt{dir="rtl"}) et mode clair/sombre persistant.
+\end{itemize}
+
+\section{Modélisation des Cas d'Utilisation}
+
+La figure~\ref{fig:uc} synthétise les interactions entre les trois acteurs et l'ensemble des fonctionnalités offertes par la plateforme.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{uml/01-diagramme-cas-utilisation.png}
+    \caption{Diagramme de cas d'utilisation de la plateforme}
+    \label{fig:uc}
+\end{figure}
+
+\textbf{Lecture du diagramme.} Les trois acteurs sont alignés à gauche du cadre système \texttt{«system» Gestion des Stages -- IIT (SSR \& CSR)}. Les relations \texttt{«include»} matérialisent les prérequis obligatoires (authentification, vérification de la capacité maximale, validation de complétion à 100\,\%, dépôt de livrable) et la relation \texttt{«extend»} représente l'export de fiche PDF individuelle.
+
+\textbf{Justification architecturale.} Ce découpage reflète directement les espaces sécurisés (\texttt{/admin/**}, \texttt{/enseignant/**}, \texttt{/etudiant/**}) et les trois rôles Spring Security. La totalité des cas d'utilisation reste accessible indifféremment depuis le client SSR Thymeleaf et le client CSR Nginx, garantissant une parité fonctionnelle stricte.
+
+\section{Conclusion}
+
+Ce premier chapitre a formalisé le contexte académique à l'IIT Sfax, les trois profils d'acteurs protégés par RBAC et contrôle anti-IDOR, le périmètre fonctionnel enrichi de fonctionnalités bonus (trilinguisme FR/EN/AR RTL, exports Excel et PDF sur une page A4, graphiques Chart.js et Swagger UI) ainsi que la modélisation globale des cas d'utilisation. Ces spécifications constituent la référence directe des choix d'architecture détaillés au chapitre suivant.
+
+%=============================================================================
+%  CHAPITRE 2 : ARCHITECTURE LOGICIELLE ET CHOIX TECHNIQUES
+%=============================================================================
+\chapter{Architecture Logicielle et Choix Techniques}
+\markboth{CHAPITRE 2. ARCHITECTURE LOGICIELLE}{CHAPITRE 2. ARCHITECTURE LOGICIELLE}
+
+\section{Style Architectural et Découpage Logique}
+
+L'application repose sur une \textbf{architecture multi-couches orientée domaine}, exposée simultanément à travers deux paradigmes web complémentaires partageant le même cœur métier : un mode \textbf{MVC SSR} (Thymeleaf avec session HTTP et protection CSRF) et un mode \textbf{API REST + CSR} (Nginx servant une application monopage authentifiée par jeton JWT \emph{Stateless}). Cette conception concrétise la séparation des responsabilités et les principes \textbf{SOLID} à travers les packages suivants de \texttt{com.iit.stages} :
+\begin{itemize}
+    \item[--] \textbf{\texttt{controller.mvc}} : 9 contrôleurs Thymeleaf dédiés aux parcours Administrateur, Enseignant, Étudiant et Authentification (pattern MVC SSR, inversion de contrôle IoC).
+    \item[--] \textbf{\texttt{controller.rest}} : 8 contrôleurs REST exposés sous \texttt{/api/v1/**} avec négociation JSON/XML (façade REST, inversion de dépendance DIP).
+    \item[--] \textbf{\texttt{dto} / \texttt{dto.mapper}} : objets de transfert, \texttt{PageResponseDTO}, \texttt{ApiErrorDTO} et mappers statiques isolant les entités JPA (patterns DTO et Data Mapper).
+    \item[--] \textbf{\texttt{service} / \texttt{impl}} : 7 interfaces \texttt{I*Service} et leurs implémentations \texttt{@Service} regroupant toute la logique métier (couplage faible, responsabilité unique SRP).
+    \item[--] \textbf{\texttt{repository}} : 12 interfaces \texttt{JpaRepository} exploitant les méthodes dérivées et requêtes JPQL (pattern Repository).
+    \item[--] \textbf{\texttt{model} / \texttt{enums}} : 12 entités JPA modélisées avec héritage \texttt{JOINED} et 4 énumérations métier (Domain Model).
+    \item[--] \textbf{\texttt{security}} : 2 chaînes \texttt{SecurityFilterChain} ordonnées (\texttt{@Order(1)} JWT \emph{Stateless} et \texttt{@Order(2)} session/CSRF) selon le pattern Chain of Responsibility.
+    \item[--] \textbf{\texttt{config} / \texttt{exception}} : internationalisation, configuration OpenAPI, \texttt{DataInitializer} et gestionnaires globaux d'exceptions (patterns Advice et Strategy).
+\end{itemize}
+
+\section{Découpage Physique et Justification des Choix}
+
+En environnement conteneurisé, la solution s'exécute sur \textbf{trois conteneurs Docker} reliés par le réseau privé \texttt{stages-network} (\emph{bridge}) : \texttt{stages-frontend-csr} (\texttt{nginx:1.27-alpine}) sert le client CSR et proxifie \texttt{/api/**} vers le backend ; \texttt{stages-backend} (\texttt{eclipse-temurin:21-jre-alpine}) exécute \texttt{app.jar} sous l'utilisateur non-root \texttt{spring} et stocke les livrables dans \texttt{/app/uploads/livrables} ; \texttt{stages-mysql} (\texttt{mysql:8.0}) persiste la base \texttt{gestion\_stages} en UTF-8 intégral sur le volume nommé \texttt{mysql-data}. La table~\ref{tab:justif} justifie les décisions majeures retenues face aux alternatives classiques.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|L{3.6cm}|L{3.8cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Décision retenue} & \textbf{Alternative écartée} & \textbf{Justification pédagogique} \\
+\hline
+Monolithe modulaire & Microservices distribués & Évite la complexité réseau tout en conservant des frontières nettes entre couches et modules. \\
+\hline
+Injection par constructeur & \texttt{@Autowired} sur champ & Garantit l'immuabilité des dépendances (\texttt{final}) et simplifie les tests unitaires Mockito. \\
+\hline
+Interfaces \texttt{I*Service} & Injection directe des dépôts & Aucun contrôleur ne contourne les règles métier ni ne dépend de Spring Data JPA (principe DIP). \\
+\hline
+Mappers statiques manuels & MapStruct / Lombok & Code explicite, sans génération cachée, compréhensible et défendable à 100\,\% en soutenance. \\
+\hline
+Double sécurité & Mode unique & Respecte la bonne pratique de chaque canal : session + CSRF pour SSR, jeton JWT \emph{Stateless} pour REST. \\
+\hline
+\end{tabularx}
+\caption{Comparaison et justification des choix d'architecture}
+\label{tab:justif}
+\end{table}
+
+\section{Patrons de Conception et Cycle de Vie d'une Requête}
+
+Au-delà du découpage en couches, l'implémentation mobilise de manière explicite les patrons de conception classiques enseignés autour de Spring Boot afin de maintenir un code clair, extensible et facile à défendre en soutenance :
+\begin{itemize}
+    \item[--] \textbf{Front Controller et MVC} : le \texttt{DispatcherServlet} oriente chaque requête entrante vers le contrôleur adapté ; côté SSR, la réponse suit le patron \emph{Post-Redirect-Get} pour éviter toute double soumission de formulaire.
+    \item[--] \textbf{Chain of Responsibility} : deux chaînes \texttt{SecurityFilterChain} filtrent séquentiellement les appels REST (\texttt{@Order(1)}, validation du jeton JWT \emph{Stateless}) puis les pages web SSR (\texttt{@Order(2)}, session HTTP et jeton CSRF).
+    \item[--] \textbf{Facade et Dependency Inversion} : les contrôleurs MVC et REST dialoguent exclusivement avec les interfaces \texttt{I*Service}, ce qui isole les règles métier de la persistance Spring Data JPA.
+    \item[--] \textbf{DTO et Data Mapper} : la façade REST convertit systématiquement les entités en objets de transfert via des mappers statiques explicites, évitant toute fuite de mot de passe chiffré ou boucle de sérialisation JSON.
+    \item[--] \textbf{Advice centralisé} : les classes \texttt{GlobalMvcExceptionHandler} et \texttt{GlobalRestExceptionHandler} unifient le traitement des erreurs respectivement sous forme de pages Thymeleaf dédiées et de réponses JSON normalisées (\texttt{ApiErrorDTO}).
+\end{itemize}
+
+\section{Conclusion}
+
+L'architecture logique, physique et comportementale retenue offre un équilibre solide entre simplicité pédagogique, découplage fort et reproductibilité opérationnelle. Le chapitre suivant en présente la modélisation UML détaillée.
+
+%=============================================================================
+%  CHAPITRE 3 : MODÉLISATION ET CONCEPTION UML
+%=============================================================================
+\chapter{Modélisation et Conception UML}
+\markboth{CHAPITRE 3. MODÉLISATION ET CONCEPTION UML}{CHAPITRE 3. MODÉLISATION ET CONCEPTION UML}
+
+\section{Diagramme de Paquetages}
+
+La figure~\ref{fig:pkg} illustre l'organisation logique des couches de \texttt{com.iit.stages} et la direction descendante stricte des dépendances.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth,height=0.35\textheight,keepaspectratio]{uml/02-diagramme-paquetages.png}
+    \caption{Diagramme de paquetages de l'architecture multi-couches}
+    \label{fig:pkg}
+\end{figure}
+
+\textbf{Lecture et justification.} Toutes les dépendances s'écoulent de haut en bas : les contrôleurs \texttt{controller.mvc} et \texttt{controller.rest} consomment les interfaces de \texttt{service}, qui s'appuient sur les 12 dépôts de \texttt{repository} et les entités de \texttt{model}. Les paquets transverses (\texttt{security}, \texttt{config}, \texttt{exception}) encadrent les couches web sans cycle. Ce cloisonnement applique le principe de responsabilité unique et a permis un développement parallèle sans conflit.
+
+\section{Diagramme de Classes -- Couche Modèle JPA}
+
+La figure~\ref{fig:cls-model} présente les 12 entités persistantes, la hiérarchie d'héritage \texttt{JOINED} et les relations cardinalisées du domaine métier.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.94\textwidth,height=0.36\textheight,keepaspectratio]{uml/03-diagramme-classes-model.png}
+    \caption{Diagramme de classes de la couche Modèle JPA (\texttt{com.iit.stages.model})}
+    \label{fig:cls-model}
+\end{figure}
+
+\textbf{Lecture et justification.} La classe abstraite \texttt{Utilisateur} centralise l'identité et l'authentification (relation \texttt{ManyToMany} avec \texttt{Role} via \texttt{users\_roles}) et se spécialise en \texttt{Administrateur}, \texttt{Etudiant} et \texttt{Enseignant}. L'entité centrale \texttt{Stage} relie l'étudiant, l'entreprise et l'encadrant optionnel (\texttt{0..1}), et compose cinq \texttt{EtapeProgression}, les \texttt{ReunionSuivi}, les \texttt{Livrable}, les \texttt{Observation} (liées aussi à l'\texttt{Enseignant} auteur) et l'\texttt{EvaluationStage} optionnelle (\texttt{0..1}). La stratégie \texttt{JOINED} normalise le schéma en quatre tables jointes par clé primaire, évite les colonnes nulles de \texttt{SINGLE\_TABLE} et conserve des requêtes d'authentification simples comparées à \texttt{TABLE\_PER\_CLASS}.
+
+\section{Diagramme de Classes -- Couches Service et Repository}
+
+La figure~\ref{fig:cls-svc} met en évidence le couplage faible entre les 7 interfaces métier, leurs implémentations et les dépôts Spring Data JPA.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.35\textheight,keepaspectratio]{uml/04-diagramme-classes-service-repo.png}
+    \caption{Diagramme de classes des couches Service et Repository}
+    \label{fig:cls-svc}
+\end{figure}
+
+\textbf{Lecture et justification.} Chaque domaine métier est exposé via une interface dédiée (\texttt{IEtudiantService}, \texttt{IEnseignantService}, \texttt{IEntrepriseService}, \texttt{IStatistiqueService}, \texttt{IExportService}, \texttt{IStageService} et \texttt{ISuiviStageService}) réalisée par une classe \texttt{*ServiceImpl} annotée \texttt{@Service}. Ce découpage concrétise l'inversion de dépendance : toute évolution métier reste isolée des contrôleurs et chaque service se teste facilement avec Mockito.
+
+\section{Diagramme de Classes -- Couches Web MVC, REST et DTO}
+
+La figure~\ref{fig:cls-web} montre comment les contrôleurs SSR et REST convergent vers les mêmes interfaces métier tout en isolant l'API via des DTOs.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.33\textheight,keepaspectratio]{uml/05-diagramme-classes-web-rest-dto.png}
+    \caption{Diagramme de classes des couches Web MVC, API REST et DTOs}
+    \label{fig:cls-web}
+\end{figure}
+
+\textbf{Lecture et justification.} Les 9 contrôleurs SSR (\texttt{controller.mvc}) à gauche et les 8 contrôleurs REST (\texttt{controller.rest}) à droite convergent vers le même socle d'interfaces \texttt{I*Service}. Seule la façade REST dépend de \texttt{dto \& dto.mapper}, garantissant qu'aucune entité JPA brute n'est exposée sur le réseau. Les DTOs protègent les champs sensibles et stabilisent le contrat JSON/XML.
+
+\section{Diagramme de Déploiement Docker}
+
+La figure~\ref{fig:deploy} détaille la topologie des trois conteneurs orchestrés sur le réseau privé Docker.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth,height=0.33\textheight,keepaspectratio]{uml/06-diagramme-deploiement.png}
+    \caption{Diagramme de déploiement Docker Compose (3 services)}
+    \label{fig:deploy}
+\end{figure}
+
+\textbf{Lecture et justification.} Le navigateur accède à \texttt{stages-frontend-csr} (Nginx sur \texttt{:3000/:3001}) pour le CSR et à \texttt{stages-backend} (Spring Boot sur \texttt{:8080/:8081}) pour le SSR et Swagger UI. Sur \texttt{stages-network}, Nginx relaie \texttt{/api/**} vers \texttt{backend:8080} et Spring Boot interroge \texttt{stages-mysql} en JDBC après son contrôle de santé. Ce modèle supprime les problèmes CORS et sécurise les données via les volumes persistants \texttt{mysql-data} et \texttt{/app/uploads/livrables}.
+
+\section{Diagrammes de Séquence}
+
+Les figures~\ref{fig:seq-ssr} et~\ref{fig:seq-csr} illustrent respectivement un flux SSR sécurisé par session/CSRF et un flux CSR sécurisé par jeton JWT.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.45\textheight,keepaspectratio]{uml/07-sequence-ssr.png}
+    \caption{Diagramme de séquence SSR -- Validation d'une étape}
+    \label{fig:seq-ssr}
+\end{figure}
+
+\textbf{Scénario SSR (figure~\ref{fig:seq-ssr}).} Le clic sur « Valider » émet une requête \texttt{POST} protégée par le cookie \texttt{JSESSIONID} et le jeton \texttt{\_csrf}. Après contrôle par \texttt{SecurityFilterChain} et lecture des entités, le cadre \texttt{alt} rejette toute tentative illégale ou valide l'étape, recalcule le pourcentage d'avancement et déclenche une redirection \texttt{302} (\emph{Post-Redirect-Get}), prévenant toute double soumission.
+
+\clearpage
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth,height=0.45\textheight,keepaspectratio]{uml/08-sequence-csr.png}
+    \caption{Diagramme de séquence CSR -- Connexion JWT et dépôt multipart}
+    \label{fig:seq-csr}
+\end{figure}
+
+\textbf{Scénario CSR (figure~\ref{fig:seq-csr}).} L'application client s'authentifie d'abord via \texttt{POST /api/v1/auth/login} (cadre \texttt{alt} : réponse \texttt{401} en cas d'identifiants invalides ou émission d'un jeton JWT signé HMAC-SHA256). Le dépôt de fichier transite ensuite avec l'en-tête \texttt{Authorization: Bearer}, est vérifié par \texttt{JwtAuthFilter} puis traité dans le cadre \texttt{opt} (encadrant affecté, contrôle d'extension autorisée, écriture disque sécurisée et incrémentation automatique de version) avant le retour \texttt{201 Créé}. Cette approche \emph{Stateless} rend l'API directement réutilisable par une application mobile ou un service tiers.
+
+\section{Conclusion}
+
+Ce chapitre a présenté les huit diagrammes UML de la plateforme — cas d'utilisation au chapitre~1, paquetages, trois vues de classes complémentaires (Modèle JPA, Services/Repositories, Web/REST/DTO), déploiement Docker Compose et séquences SSR et CSR. Leur cohérence mutuelle confirme la séparation stricte des responsabilités, l'absence de dépendance circulaire et le respect des deux modes de sécurisation. Le chapitre suivant expose la réalisation fonctionnelle concrète et les interfaces utilisateur développées.
+
+%=============================================================================
+%  CHAPITRE 4 : RÉALISATION FONCTIONNELLE ET INTERFACES UTILISATEUR
+%=============================================================================
+\chapter{Réalisation Fonctionnelle et Interfaces Utilisateur}
+\markboth{CHAPITRE 4. RÉALISATION ET INTERFACES}{CHAPITRE 4. RÉALISATION ET INTERFACES}
+
+\section{API REST et Négociation JSON / XML}
+
+L'API expose \textbf{35 routes OpenAPI documentées} sous \texttt{/api/v1}. La table~\ref{tab:endpoints} recense les principales familles d'endpoints accessibles selon le rôle authentifié.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|L{2.9cm}|L{5.2cm}|L{2.4cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Domaine} & \textbf{Endpoints} & \textbf{Méthodes} & \textbf{Accès / Format} \\
+\hline
+Authentification & \texttt{/auth/login}, \texttt{/register}, \texttt{/me} & POST, GET & Public / JWT requis \\
+\hline
+Stages & \texttt{/stages}, \texttt{/\{id\}}, \texttt{/mes-etudiants}, \texttt{/mon-stage} & GET, POST, PUT, DELETE & \textbf{JSON / XML} sur \texttt{GET} \\
+\hline
+Actions & \texttt{/stages/\{id\}/affectation}, \texttt{/avancement} & PATCH & Administrateur / Étudiant \\
+\hline
+Référentiels & \texttt{/etudiants}, \texttt{/enseignants}, \texttt{/entreprises} & GET, POST, PUT, DELETE & Paginé, rôle \texttt{ADMIN} \\
+\hline
+Étapes & \texttt{/stages/\{id\}/etapes}, \texttt{/soumettre}, \texttt{/valider} & GET, PATCH & Étudiant / Enseignant \\
+\hline
+Livrables & \texttt{/livrables}, \texttt{/upload}, \texttt{/\{id\}/fichier} & GET, POST, DELETE & Multipart 20 Mo, versionné \\
+\hline
+Suivi & \texttt{/reunions}, \texttt{/observations}, \texttt{/evaluation} & GET, POST, PUT, DELETE & Délai 7 jours, 100\,\% requis \\
+\hline
+Statistiques \& Exports & \texttt{/statistiques}, \texttt{/exports/*.xlsx}, \texttt{/pdf} & GET & Excel (\texttt{ADMIN}) / PDF contrôlé \\
+\hline
+\end{tabularx}
+\caption{Principaux endpoints de l'API REST (\texttt{/api/v1})}
+\label{tab:endpoints}
+\end{table}
+
+Les endpoints de consultation des stages supportent nativement la négociation de contenu via l'en-tête HTTP \texttt{Accept} (\texttt{application/json} par défaut ou \texttt{application/xml} grâce à Jackson XML). Le contrat exposé repose exclusivement sur \texttt{StageResponseDTO}, qui sérialise sous forme de clés JSON ou de balises XML les attributs métier essentiels : identifiant, titre et statut du stage (\texttt{id}, \texttt{titre}, \texttt{statut}), avancement entier calculé automatiquement sur les cinq étapes (\texttt{pourcentageAvancement}), identité du stagiaire (\texttt{etudiantNomComplet}), encadrant pédagogique optionnel (\texttt{enseignantNomComplet}, valeur nulle ou élément optionnel si non affecté) et entreprise d'accueil (\texttt{entrepriseNom}).
+
+\section{Persistance JPA et Règles Métier Centralisées}
+
+La table~\ref{tab:heritage} compare les trois stratégies d'héritage JPA et justifie le choix de \texttt{JOINED} pour la hiérarchie \texttt{Utilisateur}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|L{3.5cm}|L{3.9cm}|L{3.9cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Critère} & \textbf{JOINED (Retenue)} & \textbf{SINGLE\_TABLE} & \textbf{TABLE\_PER\_CLASS} \\
+\hline
+Normalisation SQL & 4 tables liées PK/FK & Colonnes nulles multiples & Duplication des attributs \\
+\hline
+Contraintes \texttt{NOT NULL} & Respectées par sous-type & Impossibles sur sous-types & Respectées \\
+\hline
+Requêtes polymorphiques & Jointure sur index PK & 1 seule table rapide & \texttt{UNION} coûteux \\
+\hline
+\end{tabularx}
+\caption{Comparaison des stratégies d'héritage JPA}
+\label{tab:heritage}
+\end{table}
+
+L'intégralité des invariants métier est centralisée dans la couche \texttt{service} afin d'être appliquée de manière identique par les contrôleurs SSR et REST :
+\begin{itemize}
+    \item[--] \textbf{Capacité d'encadrement} : toute affectation est refusée si le nombre de stagiaires actifs de l'enseignant atteint sa capacité maximale ou si le stage est déjà terminé (\texttt{BusinessException}, code HTTP \texttt{400}).
+    \item[--] \textbf{Validation d'étape} : seul l'enseignant affecté peut valider une étape préalablement passée au statut \texttt{SOUMISE}, ce qui déclenche automatiquement le recalcul du pourcentage d'avancement (\texttt{UnauthorizedAction}, code HTTP \texttt{403}).
+    \item[--] \textbf{Dépôt de livrable} : le dépôt est bloqué tant qu'aucun encadrant n'est affecté ; les extensions autorisées sont vérifiées et chaque nouveau fichier incrémente automatiquement le numéro de version (\texttt{v1}, \texttt{v2}, \dots ; \texttt{BusinessException}, code HTTP \texttt{400}).
+    \item[--] \textbf{Évaluation finale} : la saisie de la note et de la date de soutenance n'est débloquée qu'à 100\,\% d'avancement et impose un délai minimal de 7 jours à compter de la date courante (\texttt{BusinessException}, code HTTP \texttt{400}).
+\end{itemize}
+
+\section{Validation, Sécurité Duale, Internationalisation et Exports}
+
+Les formulaires et DTOs appliquent Jakarta Bean Validation (\texttt{@NotBlank}, \texttt{@Email}, \texttt{@Size}, \texttt{@Min}, \texttt{@Max}) activée par \texttt{@Valid}. Côté SSR, les erreurs transitent par \texttt{BindingResult} et les exceptions globales sont gérées par \texttt{GlobalMvcExceptionHandler}. Côté REST, \texttt{GlobalRestExceptionHandler} retourne un objet normalisé \texttt{ApiErrorDTO}.
+
+La classe \texttt{SecurityConfig} sépare deux chaînes de filtrage : \texttt{@Order(1)} pour l'API REST (\emph{Stateless}, CSRF désactivé, CORS exposant \texttt{Content-Disposition}, \texttt{JwtAuthenticationFilter}, réponse JSON \texttt{401}) et \texttt{@Order(2)} pour le SSR (session HTTP, CSRF actif, connexion \texttt{/login}, redirection par rôle et vue \texttt{403}).
+
+Les ressources linguistiques respectent une parité stricte : \textbf{171 clés} par langue en SSR (\texttt{messages*.properties}) et \textbf{195 clés} par langue en CSR (\texttt{locales/\{fr,en,ar\}.json}), avec zéro clé manquante ou inutilisée. Le passage en arabe active dynamiquement \texttt{dir="rtl"} et la feuille Bootstrap RTL. Les fiches PDF (\textbf{OpenPDF}) adoptent un calibrage dynamique en trois paliers (\emph{Confort}, \emph{Standard}, \emph{Compact}) forçant un rendu équilibré sur \textbf{une seule page A4} (7/7 stages vérifiés), ouvert dans un nouvel onglet et nommé dynamiquement selon le stagiaire (format \texttt{fiche-stage-}\allowbreak\texttt{<id>-<Prenom>\_<Nom>.pdf}). L'export Excel \texttt{.xlsx} (\textbf{Apache POI}) intègre ligne figée, filtres automatiques et largeurs de colonnes compatibles Docker Alpine.
+
+\clearpage
+\section{Présentation Commentée des Interfaces Utilisateur}
+
+\subsection{Portail SSR : Authentification, Pilotage Administrateur et Mode Arabe RTL}
+
+La figure~\ref{fig:cap-ssr-1} illustre la page de connexion institutionnelle (vidéo plein écran intégrée) ainsi que le tableau de bord administrateur enrichi de graphiques \textbf{Chart.js}. La figure~\ref{fig:cap-ssr-2} montre la gestion paginée avec boutons d'export Excel/PDF et la bascule immédiate en \textbf{arabe (RTL)} où la barre de navigation, les tableaux et les graphiques s'inversent proprement.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \capimg{captures/01-ssr-login.png}
+        \caption{Connexion SSR (vidéo IIT)}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \capimg{captures/02-ssr-admin-dashboard.png}
+        \caption{Tableau de bord Administrateur SSR}
+    \end{subfigure}
+    \caption{Interfaces SSR -- Connexion et pilotage administrateur}
+    \label{fig:cap-ssr-1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \capimg{captures/03-ssr-admin-stages.png}
+        \caption{Stages paginés, Excel \& PDF}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \capimg{captures/04-ssr-admin-ar-rtl.png}
+        \caption{Administrateur SSR en arabe (RTL)}
+    \end{subfigure}
+    \caption{Interfaces SSR -- Gestion paginée et mode arabe RTL}
+    \label{fig:cap-ssr-2}
+\end{figure}
+
+\subsection{Parcours Métier SSR : Suivi Enseignant et Espace Étudiant}
+
+La figure~\ref{fig:cap-ssr-3} présente les espaces opérationnels synchronisés : côté enseignant, la fiche de stage regroupe l'évaluation des étapes soumises, les réunions et les observations ; côté étudiant, la barre de progression verte reflète automatiquement le nombre d'étapes validées et accompagne la note d'avancement et le dépôt des livrables.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \capimg{captures/05-ssr-enseignant-stage.png}
+        \caption{Espace Enseignant encadrant}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \capimg{captures/06-ssr-etudiant-dashboard.png}
+        \caption{Espace Étudiant (barre verte)}
+    \end{subfigure}
+    \caption{Interfaces SSR -- Espaces Enseignant et Étudiant}
+    \label{fig:cap-ssr-3}
+\end{figure}
+
+\subsection{Client Découplé CSR et Documentation Interactive OpenAPI}
+
+Les figures~\ref{fig:cap-csr-1} à~\ref{fig:cap-csr-3} illustrent la parité fonctionnelle, ergonomique et linguistique complète entre le client découplé CSR servi par Nginx et le portail SSR Thymeleaf. La figure~\ref{fig:cap-csr-1} présente la fenêtre d'authentification plein écran (connexion et inscription étudiante \texttt{@iit.tn}) ainsi que le tableau de bord administrateur sécurisé par jeton JWT.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.44\textwidth}
+        \capimg{captures/10-csr-login.png}
+        \caption{Connexion et inscription CSR}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.44\textwidth}
+        \capimg{captures/07-csr-admin-dashboard.png}
+        \caption{Tableau de bord Administrateur CSR (JWT)}
+    \end{subfigure}
+    \caption{Interfaces CSR -- Authentification et pilotage administrateur}
+    \label{fig:cap-csr-1}
+\end{figure}
+
+La figure~\ref{fig:cap-csr-2} montre la gestion administrateur paginée intégrant les filtres multi-critères, l'export Excel (\texttt{.xlsx}) et la génération de fiches PDF, ainsi que le basculement immédiat en arabe (RTL) côté étudiant avec inversion complète de la mise en page.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.44\textwidth}
+        \capimg{captures/11-csr-admin-stages.png}
+        \caption{Stages paginés, Excel \& PDF (CSR)}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.44\textwidth}
+        \capimg{captures/08-csr-etudiant-ar-rtl.png}
+        \caption{Espace Étudiant CSR en arabe (RTL)}
+    \end{subfigure}
+    \caption{Interfaces CSR -- Gestion paginée et mode arabe RTL}
+    \label{fig:cap-csr-2}
+\end{figure}
+
+\clearpage
+La figure~\ref{fig:cap-csr-3} met en évidence la synchronisation en temps réel entre les espaces métier : la vue enseignant affiche la note d'avancement partagée par l'étudiant, les 5 étapes ordonnées et les blocs de réunions et d'observations ; l'espace étudiant propose la frise de progression horizontale, la barre verte et le téléchargement PDF.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.44\textwidth}
+        \capimg{captures/12-csr-enseignant-stage.png}
+        \caption{Espace Enseignant encadrant (CSR)}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.44\textwidth}
+        \capimg{captures/13-csr-etudiant-dashboard.png}
+        \caption{Espace Étudiant CSR (frise \& PDF)}
+    \end{subfigure}
+    \caption{Interfaces CSR -- Espaces Enseignant et Étudiant}
+    \label{fig:cap-csr-3}
+\end{figure}
+
+Enfin, la figure~\ref{fig:cap-swagger} présente la documentation interactive \textbf{OpenAPI 3 / Swagger UI} exposant les \textbf{35 routes REST} avec bouton \emph{Authorize} pour tester les endpoints sécurisés par JWT.
+
+\begin{figure}[H]
+    \centering
+    \capimg[0.68\textwidth]{captures/09-swagger-openapi.png}
+    \caption{Documentation interactive OpenAPI 3 / Swagger UI (35 endpoints)}
+    \label{fig:cap-swagger}
+\end{figure}
+
+\section{Conclusion}
+
+La réalisation confirme la parité fonctionnelle, ergonomique et trilingue (FR/EN/AR RTL) entre le portail SSR Thymeleaf et le client découplé CSR, adossés à une API REST JSON/XML documentée et sécurisée. Le chapitre suivant retrace la gouvernance Git/GitHub et l'intégration continue du projet.
+
+%=============================================================================
+%  CHAPITRE 5 : GOUVERNANCE GIT, COLLABORATION ET INTÉGRATION CONTINUE
+%=============================================================================
+\chapter{Gouvernance Git, Collaboration et Intégration Continue}
+\markboth{CHAPITRE 5. GOUVERNANCE GIT ET INTÉGRATION}{CHAPITRE 5. GOUVERNANCE GIT ET INTÉGRATION}
+
+\section{Organisation GitHub et Garde-Fous Locaux}
+
+Le projet a été piloté sur le dépôt GitHub \texttt{moatazz12/gestion-stages-spring-boot-iit} à travers \textbf{4 jalons (M1 à M4)} et \textbf{18 Issues} suivies sur un tableau Kanban GitHub Projects. La branche \texttt{main} est protégée (envoi direct interdit, Pull Request obligatoire revue par \texttt{@moatazz12} via \texttt{.github/CODEOWNERS} et réussite préalable de l'intégration continue). Des hooks Git locaux (\texttt{.githooks/}) vérifient automatiquement l'identité Git, la convention \emph{Conventional Commits}, le blocage des commits sur \texttt{main} et les règles d'architecture. Chaque membre travaille sur ses propres branches préfixées par son prénom (\texttt{feat/melek-*}, \texttt{feat/yassin-*}, \texttt{feat/moataz-*}).
+
+La figure~\ref{fig:github-ci-prs} atteste directement sur GitHub de la continuité de l'intégration continue (\textbf{97 exécutions} de \emph{CI Maven Build \& Tests} au vert, mêlant les branches \texttt{feat/yassin-*}, \texttt{feat/melek-*} et les fusions \texttt{main}) et de la discipline de revue collaborative sur les \textbf{37 Pull Requests fusionnées} (\texttt{\#21} à \texttt{\#30} illustrées avec \texttt{@abida63}, \texttt{@melekrekik90} et \texttt{@moatazz12}, toutes approuvées \texttt{3/3} CI).
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{skip=4pt}
+    \begin{subfigure}[b]{0.485\textwidth}
+        \centering
+        \capimg{captures/14-github-actions.png}
+        \caption{CI Actions (branches des 3 membres)}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.485\textwidth}
+        \centering
+        \capimg{captures/15-github-prs.png}
+        \caption{PRs fusionnées (\texttt{\#21}--\texttt{\#30}, 3/3 CI)}
+    \end{subfigure}
+    \caption{Traçabilité GitHub -- Intégration continue et revues de code}
+    \label{fig:github-ci-prs}
+\end{figure}
+
+Le workflow GitHub Actions (\emph{CI Maven Build \& Tests}) s'exécute automatiquement à chaque \emph{push} et à chaque Pull Request ciblant \texttt{main}. Il vérifie de façon systématique trois contrôles indépendants : la compilation Maven Java~21 sans erreur, l'exécution complète des 37 tests unitaires et d'intégration (sous profil \texttt{test} avec base H2), ainsi que la conformité de l'assemblage applicatif. Aucune fusion vers \texttt{main} n'est autorisée tant que les trois statuts ne sont pas verts.
+
+\section{Répartition des Rôles et Pull Requests}
+
+La table~\ref{tab:prs} synthétise la répartition officielle des rôles ainsi que les principales Pull Requests intégrées sur \texttt{main} (37 Pull Requests fusionnées de \texttt{\#19} à \texttt{\#55}).
+
+\begin{table}[H]
+\centering
+\captionsetup{skip=3pt}
+\footnotesize\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{|L{3.2cm}|L{2.7cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Membre} & \textbf{Rôle} & \textbf{Principales Pull Requests fusionnées} \\
+\hline
+\textbf{Melek Rekik}\newline\texttt{@melekrekik90} & Étudiant 1\newline SSR \& Web & \#27 (gabarit trilingue, connexion, erreurs), \#28 (Administrateur Chart.js, CRUD), \#29 (Enseignant), \#31 (Étudiant, PDF, internationalisation). \\
+\hline
+\textbf{Yassin Abida}\newline\texttt{@abida63} & Étudiant 2\newline REST \& CSR & \#25 (DTOs, OpenAPI), \#26 (socle CSR JWT/RTL), \#30 (REST principal JSON/XML), \#32 (REST suivi + MockMvc), \#33 (CSR complet), \#34 (Docker Nginx). \\
+\hline
+\textbf{Moataz Triki}\newline\texttt{@moatazz12} & Étudiant 3\newline Métier \& Intégration & \#19--\#24 (JPA \texttt{JOINED}, services, sécurité duale, Dockerfile backend), \#35 (Docker Compose), \#36--\#53 (revues, multipart, PDF 1 page, Excel Apache POI, audit), \#54 (recette bout en bout 49/49). \\
+\hline
+\end{tabularx}
+\caption{Répartition officielle des rôles et contributions GitHub}
+\label{tab:prs}
+\end{table}
+
+\section{Preuve Authentique de Résolution d'un Conflit Git}
+
+Lors de la consolidation du dossier de recette, un conflit réel de contenu a été résolu entre deux branches concurrentes modifiant simultanément la même section de synthèse (traces complètes archivées dans \texttt{rapport/recette-e2e.md}) :
+\begin{itemize}
+    \item[--] \textbf{Fichier concerné} : \texttt{rapport/recette-e2e.md} (section \emph{4. Synthèse d'intégration \& jalon M4}).
+    \item[--] \textbf{Branche 1 (\texttt{HEAD})} : \texttt{qa/moataz-recette-e2e} (commit \texttt{f5fa89c}) — validation Docker, API REST JWT/XML et exports Excel/PDF.
+    \item[--] \textbf{Branche 2 (entrante)} : \texttt{qa/moataz-conflit-demo} (commit \texttt{030c618}) — validation SSR/CSR en FR, EN et AR (RTL).
+    \item[--] \textbf{Stratégie de résolution} : fusion manuelle conservant les deux apports complémentaires, suivie d'une indexation et d'un commit de merge conforme aux conventions du dépôt.
+    \item[--] \textbf{Commit de résolution} : \texttt{bf34b8c} (\emph{docs(qa): resolution du conflit de synthese recette E2E}).
+\end{itemize}
+
+Cette discipline collaborative s'appuie également sur trois garde-fous automatisés dans \texttt{.githooks/} :
+\begin{itemize}
+    \item[--] \textbf{\texttt{pre-commit}} : vérifie l'adresse e-mail Git officielle du membre, interdit tout commit direct sur \texttt{main} et contrôle l'absence d'injection directe de \texttt{Repository} dans les contrôleurs ou d'entité JPA exposée en REST.
+    \item[--] \textbf{\texttt{commit-msg}} : impose le format \emph{Conventional Commits} (\texttt{feat}, \texttt{fix}, \texttt{docs}, \texttt{chore}, \texttt{style}) afin de maintenir un historique lisible et traçable.
+    \item[--] \textbf{\texttt{pre-push} et \texttt{CODEOWNERS}} : bloque toute poussée directe vers \texttt{main} et impose la revue systématique de chaque Pull Request par \texttt{@moatazz12} après réussite des trois jobs CI.
+\end{itemize}
+
+\section{Conclusion}
+
+La gouvernance GitHub, les hooks locaux et le pipeline d'intégration continue ont assuré un travail collaboratif fluide et traçable entre les trois membres. Le chapitre suivant présente la validation par tests automatisés et le déploiement Docker.
+
+%=============================================================================
+%  CHAPITRE 6 : STRATÉGIE DE VALIDATION, TESTS ET DÉPLOIEMENT DOCKER
+%=============================================================================
+\chapter{Stratégie de Validation, Tests et Déploiement Docker}
+\enlargethispage{0.9cm}
+\markboth{CHAPITRE 6. TESTS ET DÉPLOIEMENT DOCKER}{CHAPITRE 6. TESTS ET DÉPLOIEMENT DOCKER}
+
+\vspace{-8pt}
+\section{Tests Automatisés et Recette Bout en Bout}
+
+La suite automatisée regroupe \textbf{11 classes de tests} (\textbf{37 tests JUnit 5 réussis}, 0 échec), réparties selon la table~\ref{tab:tests}. Elles sont exécutées via \texttt{mvn clean test} en local et dans \textbf{GitHub Actions} (\textbf{3/3 jobs verts}, sans annotation : exécutions \texttt{51823880775}, \texttt{51820971011} et \texttt{51818438645}). En complément, la matrice de recette globale exécutée sur la stack Docker complète valide \textbf{49 scénarios sur 49} (détail dans \texttt{rapport/recette-e2e.md}) : santé des 3 conteneurs, rendu FR/EN/AR (RTL), anti-IDOR, 35 routes OpenAPI, négociation JSON/XML, authentification JWT et proxy inverse Nginx.
+
+\begin{table}[H]
+\centering
+\captionsetup{skip=1pt}
+\scriptsize\renewcommand{\arraystretch}{0.90}
+\begin{tabularx}{\textwidth}{|L{2.5cm}|L{7.4cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Niveau} & \textbf{Classes de tests} & \textbf{Périmètre vérifié} \\
+\hline
+Contexte & {\scriptsize\texttt{GestionStagesApplicationTests}} & Démarrage complet du contexte Spring Boot. \\
+\hline
+Persistance & {\scriptsize\texttt{StageRepositoryTest}\newline\texttt{UtilisateurRepositoryTest}} & \texttt{@DataJpaTest} H2 : héritage \texttt{JOINED}, JPQL et cascades. \\
+\hline
+Services métier & {\scriptsize\texttt{StageServiceImplTest}\newline\texttt{SuiviStageServiceImplTest}\newline\texttt{ExportAndStatistiqueServiceTest}} & Capacité encadrant, 5 étapes auto, recalcul du \%, PDF 1 page et Excel \texttt{.xlsx}. \\
+\hline
+Sécurité & {\scriptsize\texttt{JwtUtilTest}\newline\texttt{CustomUserDetailsServiceTest}\newline\texttt{SecurityConfigIntegrationTest}} & Signature JWT, BCrypt, CSRF/JWT et RBAC. \\
+\hline
+API MockMvc & {\scriptsize\texttt{CoreRestControllersIntegrationTest}\newline\texttt{SuiviAndStatistiqueRestControllerIntegrationTest}} & Codes HTTP, négociation JSON/XML et anti-IDOR. \\
+\hline
+\end{tabularx}
+\caption{Répartition des 11 classes de tests automatisés (37/37 PASS)}
+\label{tab:tests}
+\end{table}
+
+\vspace{-8pt}
+\section{Architecture Docker et Procédure de Déploiement}
+
+Le backend est empaqueté via une construction \emph{multi-stage} : une première étape Maven (JDK 21) compile l'archive exécutable, puis une image légère \texttt{eclipse-temurin:21-jre-alpine} l'exécute sous l'utilisateur non-root \texttt{spring}. La table~\ref{tab:docker-stack} résume la configuration des trois services orchestrés par \texttt{docker-compose.yml}.
+
+\begin{table}[H]
+\centering
+\captionsetup{skip=1pt}
+\scriptsize\renewcommand{\arraystretch}{0.90}
+\begin{tabularx}{\textwidth}{|L{3.8cm}|L{4.0cm}|L{2.5cm}|Y|}
+\hline
+\rowcolor{headtint}\textbf{Service} & \textbf{Image / Utilisateur} & \textbf{Ports hôte} & \textbf{Volume \& contrôle de santé} \\
+\hline
+\texttt{stages-mysql} & \texttt{mysql:8.0}\newline(\texttt{utf8mb4}) & \texttt{3307} $\rightarrow$ \texttt{3306}\newline(configurable) & Volume nommé \texttt{mysql-data} ; \emph{healthcheck} \texttt{mysqladmin ping}. \\
+\hline
+\texttt{stages-backend} & \texttt{temurin:21-jre-alpine}\newline(user \texttt{spring}) & \texttt{8080} $\rightarrow$ \texttt{8080}\newline(ou \texttt{8081}) & Volume \texttt{/app/uploads/livrables} ; \emph{healthcheck} HTTP sur \texttt{/v3/api-docs}. \\
+\hline
+\texttt{stages-frontend-csr} & \texttt{nginx:1.27-alpine}\newline(proxy \texttt{/api/}) & \texttt{3000} $\rightarrow$ \texttt{80}\newline(ou \texttt{3001}) & Démarre après \texttt{backend: healthy} ; limite upload \texttt{20 Mo}. \\
+\hline
+\end{tabularx}
+\caption{Configuration des 3 services Docker Compose (\texttt{stages-network})}
+\label{tab:docker-stack}
+\end{table}
+
+La mise en route s'effectue via \texttt{docker compose up --build -d} puis \texttt{docker compose ps} : portail SSR sur \texttt{:8080}, Swagger UI sur \texttt{:8080/swagger-ui.html} et client CSR sur \texttt{:3000} (ports adaptables via \texttt{MYSQL\_HOST\_PORT}, \texttt{BACKEND\_HOST\_PORT} et \texttt{FRONTEND\_HOST\_PORT}). Au premier démarrage, \texttt{DataInitializer} pré-charge trois comptes de démonstration : \textbf{Administrateur} (\texttt{admin@iit.tn} / \texttt{Admin123!}), \textbf{Enseignant} (\texttt{mohamed.zayani@iit.tn} / \texttt{Enseignant123!}, 2 stagiaires) et \textbf{Étudiant} (\texttt{moataz.triki@iit.tn} / \texttt{Etudiant123!}, stage à 40\,\%).
+
+\vspace{-8pt}
+\section{Conclusion}
+
+Les 37 tests JUnit~5 réussis, les 49 scénarios de recette validés et l'orchestration Docker Compose à trois services garantissent la fiabilité et la portabilité de la plateforme. La conclusion générale dresse le bilan global du projet et ses perspectives.
+
+%=============================================================================
+%  CONCLUSION GÉNÉRALE ET PERSPECTIVES
+%=============================================================================
+\chapter*{Conclusion Générale}
+\addcontentsline{toc}{chapter}{Conclusion Générale}
+\markboth{CONCLUSION GÉNÉRALE}{CONCLUSION GÉNÉRALE}
+
+Ce mini-projet, réalisé dans le cadre du module \emph{Architectures logicielles évoluées : Framework Spring} encadré par \textbf{M.~Mohamed~Zayeni}, a permis de concevoir, développer, tester et conteneuriser une plateforme complète de gestion des stages et du suivi des étudiants. L'architecture retenue associe un socle Spring Boot 3.5.5 modulaire à deux interfaces web pleinement fonctionnelles (\textbf{SSR Thymeleaf} et \textbf{API REST / CSR JWT}), protégées par une sécurité duale et validées par \textbf{37 tests automatisés JUnit 5}, \textbf{49 scénarios de recette bout en bout} ainsi qu'une intégration continue verte.
+
+Les fonctionnalités bonus apportent une valeur ajoutée concrète à l'établissement : internationalisation trilingue \textbf{FR / EN / AR (RTL)}, fiches officielles PDF calibrées dynamiquement sur une seule page A4, export Microsoft Excel (\texttt{.xlsx}), tableau de bord statistique interactif (Chart.js) et documentation OpenAPI 3 / Swagger UI. L'ensemble respecte rigoureusement les cinq principes \textbf{SOLID} :
+\begin{itemize}
+    \item[--] \textbf{S -- Single Responsibility} : chaque couche (\texttt{controller}, \texttt{service}, \texttt{repository}, \texttt{dto}, \texttt{security}) assume une responsabilité unique et clairement délimitée.
+    \item[--] \textbf{O -- Open/Closed} : l'ajout d'un second client web (CSR) ou d'un nouveau format d'export (Excel \texttt{.xlsx}) s'est effectué sans altérer la logique métier existante.
+    \item[--] \textbf{L -- Liskov Substitution} : les sous-classes \texttt{Administrateur}, \texttt{Enseignant} et \texttt{Etudiant} se substituent de manière transparente à \texttt{Utilisateur} lors de l'authentification polymorphique.
+    \item[--] \textbf{I -- Interface Segregation} : les 7 interfaces métier exposent des contrats ciblés plutôt qu'un service monolithique.
+    \item[--] \textbf{D -- Dependency Inversion} : les contrôleurs MVC et REST dépendent exclusivement des abstractions \texttt{I*Service}, jamais des implémentations ni des dépôts.
+\end{itemize}
+
+Dans la continuité de ce travail, plusieurs pistes d'évolution pertinentes permettraient d'accompagner une mise en exploitation industrielle à plus grande échelle :
+\begin{itemize}
+    \item[--] \textbf{Notifications événementielles} : automatisation d'alertes par courriel via Spring Mail lors d'une soumission d'étape, d'une planification de réunion ou d'une validation finale.
+    \item[--] \textbf{Sécurité renforcée} : introduction de jetons de rafraîchissement (\emph{refresh tokens}) JWT, rotation externe des secrets via un coffre-fort dédié et journalisation d'audit enrichie.
+    \item[--] \textbf{Observabilité et stockage objet} : déport des livrables vers un stockage compatible S3 (MinIO) et supervision des métriques de production à l'aide de Spring Boot Actuator et Prometheus.
+\end{itemize}
+
+Ce projet constitue ainsi une synthèse complète et maîtrisée des concepts du framework Spring Boot, prête pour une démonstration reproductible et une maintenance évolutive au sein de l'Institut International de Technologie de Sfax.
+
+\end{document}
