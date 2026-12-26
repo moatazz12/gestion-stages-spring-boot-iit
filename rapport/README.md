@@ -10,6 +10,7 @@ Ce dossier est **100 % autonome** (aucun chemin `../`, aucun fichier intermédia
 ```text
 rapport/
 ├── rapport-architecture-iit.tex     # Rapport LaTeX IIT Sfax 12pt (0 erreur, 0 warning, pdfLaTeX)
+├── rapport-architecture-iit.pdf     # PDF final compilé depuis Overleaf (25 pages : garde + i–iv + 1–20)
 ├── recette-e2e.md                   # Preuve complète de recette E2E (49/49 PASS) & conflit Git réel (bf34b8c)
 ├── script-video-presentation.md     # Conducteur minuté vidéo (6m00, 3 membres) & Top 8 questions jury
 ├── demo-realisation-gestion-stages-iit.mp4 # Vidéo démo live HD 1080p (5m55, 0%->20% SSR, Swagger, 20%->40% CSR)
