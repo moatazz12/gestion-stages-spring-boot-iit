@@ -48,12 +48,32 @@ function setButtonLoading(button, isLoading) {
     }
 }
 
-function switchAuthMode(mode) {
+function getHashRoute() {
+    return (window.location.hash || '').replace(/^#/, '').trim();
+}
+
+function syncHash(route, replace = false) {
+    const target = `#${route}`;
+    if (replace) {
+        if (window.location.hash !== target) {
+            window.history.replaceState(null, '', target);
+        }
+        return;
+    }
+    if (window.location.hash !== target) {
+        window.location.hash = target;
+    }
+}
+
+function switchAuthMode(mode, updateUrl = true) {
     const isRegister = mode === 'register';
     if (loginPanel) loginPanel.classList.toggle('d-none', isRegister);
     if (registerPanel) registerPanel.classList.toggle('d-none', !isRegister);
     if (authTabLogin) authTabLogin.classList.toggle('active', !isRegister);
     if (authTabRegister) authTabRegister.classList.toggle('active', isRegister);
+    if (updateUrl && !api.isAuthenticated()) {
+        syncHash(isRegister ? 'register' : 'login', true);
+    }
     if (isRegister) {
         const regNom = document.getElementById('reg-nom');
         if (regNom) regNom.focus();
@@ -106,9 +126,13 @@ async function renderActiveWorkspace() {
     const user = api.getUser();
     const role = getUserRole(user);
     const tabs = getTabsForRole(role);
-    if (!activeTab || !tabs.some((tb) => tb.id === activeTab)) {
+    const hashTab = getHashRoute();
+    if (tabs.some((tb) => tb.id === hashTab)) {
+        activeTab = hashTab;
+    } else if (!activeTab || !tabs.some((tb) => tb.id === activeTab)) {
         activeTab = tabs[0].id;
     }
+    syncHash(activeTab, true);
 
     roleNavTabs.innerHTML = tabs.map((tb) => `
         <li class="nav-item">
@@ -120,7 +144,10 @@ async function renderActiveWorkspace() {
 
     roleNavTabs.querySelectorAll('button[data-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            activeTab = btn.dataset.tab;
+            const nextTab = btn.dataset.tab;
+            if (nextTab === activeTab) return;
+            activeTab = nextTab;
+            syncHash(nextTab, false);
             renderActiveWorkspace();
         });
     });
@@ -151,7 +178,7 @@ async function renderApp() {
         logoutBtn.classList.add('d-none');
         navUserPill.classList.add('d-none');
         workspaceContent.innerHTML = '';
-        switchAuthMode('login');
+        switchAuthMode(getHashRoute() === 'register' ? 'register' : 'login', true);
     }
 }
 
@@ -189,6 +216,7 @@ async function init() {
 
     logoutBtn.addEventListener('click', () => {
         api.logout();
+        syncHash('login', true);
         renderApp();
     });
 
@@ -307,6 +335,42 @@ async function init() {
                 renderActiveWorkspace();
             }
             hiddenAt = 0;
+        }
+    });
+
+    // Garde-fou navigation historique (bouton Retour/Avancer du navigateur)
+    window.addEventListener('hashchange', () => {
+        const route = getHashRoute();
+        if (api.isAuthenticated()) {
+            const tabs = getTabsForRole(getUserRole(api.getUser()));
+            if (tabs.some((tb) => tb.id === route)) {
+                if (route !== activeTab) {
+                    activeTab = route;
+                    renderActiveWorkspace();
+                }
+            } else {
+                const fallbackTab = (activeTab && tabs.some((tb) => tb.id === activeTab)) ? activeTab : tabs[0].id;
+                syncHash(fallbackTab, true);
+            }
+        } else if (route === 'register') {
+            switchAuthMode('register', false);
+        } else {
+            syncHash('login', true);
+            switchAuthMode('login', false);
+        }
+    });
+
+    // Protection contre le cache arrière du navigateur (bfcache)
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            renderApp();
+        }
+    });
+
+    // Synchronisation connexion/déconnexion entre onglets du navigateur
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'jwt_token') {
+            renderApp();
         }
     });
 
