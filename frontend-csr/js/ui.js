@@ -241,6 +241,15 @@ export function renderPagination(pageData, onPageChange) {
     nextBtn.addEventListener('click', () => onPageChange(current + 1));
 
     nav.appendChild(prevBtn);
+    for (let i = 0; i < totalPages; i += 1) {
+        const pageBtn = document.createElement('button');
+        pageBtn.type = 'button';
+        pageBtn.className = `btn ${i === current ? 'btn-primary' : 'btn-outline-secondary'}`;
+        pageBtn.textContent = String(i + 1);
+        pageBtn.disabled = i === current;
+        pageBtn.addEventListener('click', () => onPageChange(i));
+        nav.appendChild(pageBtn);
+    }
     nav.appendChild(nextBtn);
     container.appendChild(nav);
     return container;

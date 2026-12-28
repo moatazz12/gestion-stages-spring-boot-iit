@@ -37,8 +37,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Contrôleur REST de gestion des stages, affectations et avancement (/api/v1/stages).
- * Supporte la négociation de contenu JSON et XML sur les lectures principales (Atelier 5).
+ * Contrôleur REST de gestion des stages, affectations et avancement
+ * (/api/v1/stages).
+ * Supporte la négociation de contenu JSON et XML sur les lectures principales
+ * (Atelier 5).
  */
 @RestController
 @RequestMapping("/api/v1/stages")
@@ -51,12 +53,12 @@ public class StageRestController {
         this.stageService = stageService;
     }
 
-    @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
+    @GetMapping(produces = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Lister les stages paginés avec filtres (JSON ou XML via en-tête Accept)")
     public ResponseEntity<PageResponseDTO<StageResponseDTO>> lister(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "8") int size,
+            @RequestParam(defaultValue = "3") int size,
             @RequestParam(required = false) String motCle,
             @RequestParam(required = false) StatutStage statut,
             @RequestParam(required = false) Long entrepriseId,
@@ -93,7 +95,7 @@ public class StageRestController {
         return ResponseEntity.ok(StageMapper.toDTO(stage));
     }
 
-    @GetMapping(value = "/{id}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
+    @GetMapping(value = "/{id}", produces = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
     @PreAuthorize("hasAnyRole('ADMIN', 'ENSEIGNANT', 'ETUDIANT')")
     @Operation(summary = "Consulter le détail d'un stage (JSON ou XML via en-tête Accept)")
     public ResponseEntity<StageResponseDTO> trouverParId(@PathVariable Long id, Authentication authentication) {
@@ -114,7 +116,7 @@ public class StageRestController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Modifier un stage existant")
     public ResponseEntity<StageResponseDTO> modifier(@PathVariable Long id,
-                                                     @Valid @RequestBody StageRequestDTO request) {
+            @Valid @RequestBody StageRequestDTO request) {
         Stage modifie = stageService.modifier(id, StageMapper.toEntity(request));
         return ResponseEntity.ok(StageMapper.toDTO(modifie));
     }
@@ -131,7 +133,7 @@ public class StageRestController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Affecter un enseignant encadrant à un stage")
     public ResponseEntity<StageResponseDTO> affecterEnseignant(@PathVariable Long id,
-                                                               @Valid @RequestBody AffectationRequestDTO request) {
+            @Valid @RequestBody AffectationRequestDTO request) {
         Stage affecte = stageService.affecterEnseignant(id, request.getEnseignantId());
         return ResponseEntity.ok(StageMapper.toDTO(affecte));
     }
@@ -140,14 +142,13 @@ public class StageRestController {
     @PreAuthorize("hasRole('ETUDIANT')")
     @Operation(summary = "Déclarer l'avancement du stage par l'étudiant concerné")
     public ResponseEntity<StageResponseDTO> declarerAvancement(@PathVariable Long id,
-                                                               @Valid @RequestBody AvancementRequestDTO request,
-                                                               Authentication authentication) {
+            @Valid @RequestBody AvancementRequestDTO request,
+            Authentication authentication) {
         Stage misAJour = stageService.declarerAvancement(
                 id,
                 authentication.getName(),
                 request.getPourcentage(),
-                request.getCommentaire()
-        );
+                request.getCommentaire());
         return ResponseEntity.ok(StageMapper.toDTO(misAJour));
     }
 

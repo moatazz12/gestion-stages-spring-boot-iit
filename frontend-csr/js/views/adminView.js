@@ -165,7 +165,7 @@ async function renderDashboard(api, container) {
 // 2. Gestion Étudiants (CRUD + Pagination + Filtres)
 // =============================================================================
 async function renderEtudiants(api, container, state = { page: 0, motCle: '', filiere: '' }) {
-    const params = new URLSearchParams({ page: state.page, size: 8 });
+    const params = new URLSearchParams({ page: state.page, size: 3 });
     if (state.motCle) params.set('motCle', state.motCle);
     if (state.filiere) params.set('filiere', state.filiere);
 
@@ -349,7 +349,7 @@ function openEtudiantFormModal(api, etudiant, onSaved) {
 // 3. Gestion Enseignants (CRUD + Pagination + Filtres)
 // =============================================================================
 async function renderEnseignants(api, container, state = { page: 0, motCle: '', specialite: '' }) {
-    const params = new URLSearchParams({ page: state.page, size: 8 });
+    const params = new URLSearchParams({ page: state.page, size: 3 });
     if (state.motCle) params.set('motCle', state.motCle);
     if (state.specialite) params.set('specialite', state.specialite);
 
@@ -534,7 +534,7 @@ function openEnseignantFormModal(api, ens, onSaved) {
 // 4. Gestion Entreprises (CRUD + Pagination + Filtres)
 // =============================================================================
 async function renderEntreprises(api, container, state = { page: 0, motCle: '', ville: '' }) {
-    const params = new URLSearchParams({ page: state.page, size: 8 });
+    const params = new URLSearchParams({ page: state.page, size: 3 });
     if (state.motCle) params.set('motCle', state.motCle);
     if (state.ville) params.set('ville', state.ville);
 
@@ -720,7 +720,7 @@ function openEntrepriseFormModal(api, ent, onSaved) {
 // 5. Gestion Stages, Affectation Encadrant & Aperçu XML (Atelier 5)
 // =============================================================================
 async function renderStages(api, container, state = { page: 0, motCle: '', statut: '' }) {
-    const params = new URLSearchParams({ page: state.page, size: 8 });
+    const params = new URLSearchParams({ page: state.page, size: 3 });
     if (state.motCle) params.set('motCle', state.motCle);
     if (state.statut) params.set('statut', state.statut);
 

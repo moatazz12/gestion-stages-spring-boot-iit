@@ -39,9 +39,9 @@ public class AdminStageController {
     private final IEntrepriseService entrepriseService;
 
     public AdminStageController(IStageService stageService,
-                                IEtudiantService etudiantService,
-                                IEnseignantService enseignantService,
-                                IEntrepriseService entrepriseService) {
+            IEtudiantService etudiantService,
+            IEnseignantService enseignantService,
+            IEntrepriseService entrepriseService) {
         this.stageService = stageService;
         this.etudiantService = etudiantService;
         this.enseignantService = enseignantService;
@@ -50,12 +50,12 @@ public class AdminStageController {
 
     @GetMapping
     public String lister(@RequestParam(defaultValue = "") String motCle,
-                         @RequestParam(required = false) StatutStage statut,
-                         @RequestParam(required = false) Long entrepriseId,
-                         @RequestParam(required = false) Long enseignantId,
-                         @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "8") int size,
-                         Model model) {
+            @RequestParam(required = false) StatutStage statut,
+            @RequestParam(required = false) Long entrepriseId,
+            @RequestParam(required = false) Long enseignantId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "3") int size,
+            Model model) {
         Page<Stage> stages = stageService.listerPagines(
                 motCle, statut, entrepriseId, enseignantId,
                 PageRequest.of(page, size, Sort.by("dateDebut").descending()));
@@ -93,12 +93,12 @@ public class AdminStageController {
 
     @PostMapping("/sauvegarder")
     public String sauvegarder(@Valid @ModelAttribute("stage") Stage stage,
-                              BindingResult result,
-                              @RequestParam Long etudiantId,
-                              @RequestParam Long entrepriseId,
-                              @RequestParam(required = false) Long enseignantId,
-                              Model model,
-                              RedirectAttributes redirectAttributes) {
+            BindingResult result,
+            @RequestParam Long etudiantId,
+            @RequestParam Long entrepriseId,
+            @RequestParam(required = false) Long enseignantId,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         if (etudiantId != null) {
             stage.setEtudiant(etudiantService.trouverParId(etudiantId));
         }
@@ -131,8 +131,8 @@ public class AdminStageController {
 
     @PostMapping("/{id}/affecter")
     public String affecterEnseignant(@PathVariable Long id,
-                                     @RequestParam Long enseignantId,
-                                     RedirectAttributes redirectAttributes) {
+            @RequestParam Long enseignantId,
+            RedirectAttributes redirectAttributes) {
         try {
             stageService.affecterEnseignant(id, enseignantId);
             redirectAttributes.addFlashAttribute("successMessage", "Enseignant affecté avec succès.");

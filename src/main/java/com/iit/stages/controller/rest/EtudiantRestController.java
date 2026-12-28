@@ -46,7 +46,7 @@ public class EtudiantRestController {
     @Operation(summary = "Lister les étudiants avec pagination et filtres (mot-clé, filière)")
     public ResponseEntity<PageResponseDTO<EtudiantResponseDTO>> lister(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "8") int size,
+            @RequestParam(defaultValue = "3") int size,
             @RequestParam(required = false) String motCle,
             @RequestParam(required = false) String filiere) {
 

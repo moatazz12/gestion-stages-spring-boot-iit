@@ -38,7 +38,7 @@ public class AdminEnseignantController {
     public String lister(@RequestParam(defaultValue = "") String motCle,
                          @RequestParam(defaultValue = "") String specialite,
                          @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "8") int size,
+                         @RequestParam(defaultValue = "3") int size,
                          Model model) {
         Page<Enseignant> enseignants = enseignantService.listerPagines(
                 motCle, specialite, PageRequest.of(page, size, Sort.by("nom").ascending()));
