@@ -35,7 +35,7 @@ public class AdminEntrepriseController {
     public String lister(@RequestParam(defaultValue = "") String motCle,
                          @RequestParam(defaultValue = "") String ville,
                          @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "8") int size,
+                         @RequestParam(defaultValue = "3") int size,
                          Model model) {
         Page<Entreprise> entreprises = entrepriseService.listerPagines(
                 motCle, ville, PageRequest.of(page, size, Sort.by("nom").ascending()));
