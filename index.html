@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démonstration — Gestion des Stages (IIT Sfax)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #071e46 0%, #0b3b82 55%, #124ea6 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            width: 100%;
+            max-width: 1080px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px);
+        }
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #f5b800;
+        }
+        .badge {
+            display: inline-block;
+            background: #f5b800;
+            color: #0b2247;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+        .sub { font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-top: 2px; }
+        .video-wrap {
+            width: 100%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+            background: #000;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.82);
+        }
+        .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+        a.btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 8px;
+            transition: opacity 0.15s ease;
+        }
+        a.btn:hover { opacity: 0.9; }
+        a.btn-primary { background: #f5b800; color: #0b2247; }
+        a.btn-outline { border: 1px solid rgba(255, 255, 255, 0.45); color: #fff; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <header class="header">
+            <div>
+                <span class="badge">IIT SFAX • 3ème GLID G3 • Spring Boot</span>
+                <h1>Gestion des Stages &amp; Suivi des Étudiants</h1>
+                <p class="sub">Démonstration complète — Moataz Triki, Melek Rekik &amp; Yassin Abida (Encadrant : M. Mohamed Zayeni)</p>
+            </div>
+        </header>
+        <div class="video-wrap">
+            <video controls autoplay muted playsinline preload="auto">
+                <source src="demo-realisation-gestion-stages-iit.mp4" type="video/mp4">
+                Votre navigateur ne supporte pas la lecture vidéo HTML5.
+            </video>
+        </div>
+        <div class="actions">
+            <span>Scénario SSR &amp; CSR synchronisé (1 min 50 s • 1080p • 4,67 Mo)</span>
+            <div class="btns">
+                <a class="btn btn-primary" href="demo-realisation-gestion-stages-iit.mp4" download>Télécharger MP4</a>
+                <a class="btn btn-outline" href="https://github.com/moatazz12/gestion-stages-spring-boot-iit" target="_blank" rel="noopener">Dépôt GitHub</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
