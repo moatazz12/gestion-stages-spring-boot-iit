@@ -16,6 +16,7 @@
     "reunions": "Meetings",
     "observations": "Observations",
     "livrables": "Deliverables",
+    "etapesLivrables": "Progress Steps & Deliverables",
     "evaluation": "Evaluation",
     "etapes": "Milestones",
     "logout": "Logout"
@@ -213,7 +214,10 @@
     "versionAuto": "Version (auto if empty)",
     "orLink": "or external link (Canva, GitHub…)",
     "downloadPdf": "Download PDF Sheet",
-    "pdfDownloadConfirm": "Download PDF"
+    "pdfDownloadConfirm": "Download PDF",
+    "noStepDeliverable": "No deliverable uploaded for this step yet.",
+    "addStepDeliverable": "Upload deliverable",
+    "newVersion": "New version"
   },
   "teacher": {
     "upcomingMeetings": "Upcoming scheduled meetings",

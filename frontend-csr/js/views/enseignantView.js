@@ -222,43 +222,89 @@ async function renderSuiviStageDetail(api, container, stageId) {
         </div>
 
         <div class="row g-4">
-            <!-- Étapes -->
+            <!-- Étapes & Livrables unifiés -->
             <div class="col-12">
                 <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.etapes'))}</div>
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>#</th>
-                                    <th>${escapeHtml(t('field.titre'))}</th>
-                                    <th>${escapeHtml(t('field.echeance'))}</th>
-                                    <th>${escapeHtml(t('field.statut'))}</th>
-                                    <th>${escapeHtml(t('field.commentaire'))}</th>
-                                    <th class="text-end">${escapeHtml(t('common.actions'))}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${(etapes || []).map((et) => `
-                                    <tr>
-                                        <td>${et.ordre}</td>
-                                        <td class="fw-semibold">${escapeHtml(et.titre)}</td>
-                                        <td>${formatDate(et.dateEcheance)}</td>
-                                        <td>${renderStepBadge(et.statut)}</td>
-                                        <td class="small">${escapeHtml(et.commentaireValidation || '-')}</td>
-                                        <td class="text-end">
-                                            ${et.statut === 'SOUMISE'
-                                                ? `<button class="btn btn-sm btn-outline-success btn-validate-step" data-id="${et.id}">
-                                                       <i class="bi bi-check2-circle me-1"></i>${escapeHtml(t('action.validate'))}
+                    <div class="card-header bg-transparent fw-semibold">
+                        <i class="bi bi-list-check text-primary me-2"></i>${escapeHtml(t('nav.etapesLivrables'))}
+                    </div>
+                    <div class="card-body pt-3">
+                        ${(() => {
+                            const stepOrderMap = { 1: 'CAHIER_DES_CHARGES', 2: 'RAPPORT_INTERMEDIAIRE', 3: 'CODE_SOURCE', 4: 'RAPPORT_FINAL', 5: 'PRESENTATION' };
+                            const livList = Array.isArray(livrables) ? livrables : [];
+                            const otherLivs = livList.filter((lv) => !lv.type || lv.type === 'AUTRE');
+                            const rowClass = (st) => st === 'VALIDEE' ? 'is-validated' : (st === 'SOUMISE' ? 'is-submitted' : (st === 'A_REVOIR' ? 'is-rework' : ''));
+                            const htmlSteps = (etapes || []).map((et) => {
+                                const expectedType = stepOrderMap[et.ordre] || 'AUTRE';
+                                const stepLivs = livList.filter((lv) => lv.type === expectedType);
+                                return `
+                                    <div class="milestone-row mb-3 ${rowClass(et.statut)}">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                            <div>
+                                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                                    <strong>${et.ordre}. ${escapeHtml(et.titre)}</strong>
+                                                    ${renderStepBadge(et.statut)}
+                                                    <span class="badge text-bg-light border text-body small">${escapeHtml(t(`livrableType.${expectedType}`))}</span>
+                                                </div>
+                                                <div class="small text-body-secondary mt-1">
+                                                    <i class="bi bi-calendar-event me-1"></i>${escapeHtml(t('field.echeance'))} : ${formatDate(et.dateEcheance)}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                ${et.statut === 'SOUMISE'
+                                                    ? `<button class="btn btn-sm btn-outline-success btn-validate-step" data-id="${et.id}">
+                                                           <i class="bi bi-check2-circle me-1"></i>${escapeHtml(t('action.validate'))}
+                                                       </button>`
+                                                    : (et.statut === 'VALIDEE'
+                                                        ? `<span class="badge rounded-pill bg-emerald-soft px-3 py-1"><i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(t('etape.VALIDEE'))}</span>`
+                                                        : `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-1"><i class="bi bi-clock me-1"></i>${escapeHtml(t('teacher.stepAwaitingSubmission'))}</span>`)}
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-2 border-top">
+                                            ${stepLivs.length === 0
+                                                ? `<div class="small text-body-secondary fst-italic"><i class="bi bi-inbox me-1"></i>${escapeHtml(t('student.noStepDeliverable'))}</div>`
+                                                : `<div class="d-flex flex-column gap-1">
+                                                    ${stepLivs.map((l) => `
+                                                        <div class="d-flex flex-wrap align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border small">
+                                                            <span class="badge rounded-pill text-bg-primary">${escapeHtml(l.version || 'v1')}</span>
+                                                            <strong>${escapeHtml(l.titre)}</strong>
+                                                            ${l.nomFichier
+                                                                ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
+                                                                       <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
+                                                                   </button>`
+                                                                : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="text-break">${escapeHtml(l.urlLien)}</a>`}
+                                                        </div>
+                                                    `).join('')}
+                                                </div>`}
+                                        </div>
+
+                                        ${et.commentaireValidation
+                                            ? `<div class="small text-body-secondary mt-2"><i class="bi bi-chat-dots me-1"></i>${escapeHtml(et.commentaireValidation)}</div>`
+                                            : ''}
+                                    </div>
+                                `;
+                            }).join('');
+                            const htmlOthers = otherLivs.length > 0 ? `
+                                <div class="mt-3 pt-2 border-top">
+                                    <div class="small fw-semibold text-body-secondary mb-2">
+                                        <i class="bi bi-paperclip me-1"></i>${escapeHtml(t('livrableType.AUTRE'))}
+                                    </div>
+                                    ${otherLivs.map((l) => `
+                                        <div class="d-flex flex-wrap align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border small mb-1">
+                                            <span class="badge rounded-pill text-bg-secondary">${escapeHtml(l.version || 'v1')}</span>
+                                            <strong>${escapeHtml(l.titre)}</strong>
+                                            ${l.nomFichier
+                                                ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
+                                                       <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
                                                    </button>`
-                                                : (et.statut === 'VALIDEE'
-                                                    ? `<span class="badge rounded-pill bg-emerald-soft px-3 py-1"><i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(t('etape.VALIDEE'))}</span>`
-                                                    : `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-1"><i class="bi bi-clock me-1"></i>${escapeHtml(t('teacher.stepAwaitingSubmission'))}</span>`)}
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                                                : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="text-break">${escapeHtml(l.urlLien)}</a>`}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '';
+                            return htmlSteps + htmlOthers;
+                        })()}
                     </div>
                 </div>
             </div>
@@ -309,35 +355,8 @@ async function renderSuiviStageDetail(api, container, stageId) {
                 </div>
             </div>
 
-            <!-- Livrables -->
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.livrables'))}</div>
-                    <div class="card-body">
-                        ${!livrables || livrables.length === 0
-                            ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
-                            : livrables.map((l) => `
-                                <div class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
-                                    <div>
-                                        <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
-                                            <span>${escapeHtml(l.titre)}</span>
-                                            <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span>
-                                            ${l.version ? `<span class="badge rounded-pill text-bg-primary">${escapeHtml(l.version)}</span>` : ''}
-                                        </div>
-                                        ${l.nomFichier
-                                            ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
-                                                   <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
-                                               </button>`
-                                            : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small text-break">${escapeHtml(l.urlLien)}</a>`}
-                                    </div>
-                                </div>
-                            `).join('')}
-                    </div>
-                </div>
-            </div>
-
             <!-- Évaluation finale -->
-            <div class="col-lg-6">
+            <div class="col-12">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-transparent fw-semibold">${escapeHtml(t('nav.evaluation'))}</div>
                     <div class="card-body">

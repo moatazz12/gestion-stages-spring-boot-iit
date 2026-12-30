@@ -83,7 +83,12 @@ export async function renderEtudiantView(api, container) {
     const currentActiveStep = stepList.find((x) => x.statut !== 'VALIDEE');
     const recommendedDeliverableType = stepOrderMap[currentActiveStep?.ordre || 1] || 'CAHIER_DES_CHARGES';
 
-    const stepActionHtml = (et, idx) => {
+    const stepActionHtml = (et, idx, stepLivs, nextVer, canUpload) => {
+        const uploadBtn = canUpload
+            ? `<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#csr-upload-step-${et.ordre}">
+                   <i class="bi bi-cloud-arrow-up me-1"></i>${escapeHtml(stepLivs.length === 0 ? t('student.addStepDeliverable') : `${t('student.newVersion')} (${nextVer})`)}
+               </button>`
+            : '';
         if (!hasSupervisor) {
             return `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
                         <i class="bi bi-lock-fill me-1"></i>${escapeHtml(t('student.stepLocked'))}
@@ -91,31 +96,77 @@ export async function renderEtudiantView(api, container) {
         }
         const prev = idx > 0 ? stepList[idx - 1] : null;
         const prevOk = !prev || prev.statut === 'SOUMISE' || prev.statut === 'VALIDEE';
-        const expectedType = stepOrderMap[et.ordre];
-        const hasMatching = !expectedType || livList.some((lv) => lv.type === expectedType);
         if (et.statut === 'A_FAIRE' || et.statut === 'EN_COURS' || et.statut === 'A_REVOIR') {
             if (!prevOk) {
                 return `<span class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
                             <i class="bi bi-lock-fill me-1"></i>${escapeHtml(t('student.finishPrev'))}
                         </span>`;
             }
-            if (!hasMatching) {
-                return `<span class="badge rounded-pill bg-amber-soft px-3 py-2">
-                            <i class="bi bi-upload me-1"></i>${escapeHtml(t('student.needMatchingDeliverable'))}
-                        </span>`;
-            }
-            return `<button class="btn btn-sm btn-portal-primary btn-submit-step" data-id="${et.id}">
-                        <i class="bi bi-send me-1"></i>${escapeHtml(t('student.submitForValidation'))}
-                    </button>`;
+            const submitBtn = stepLivs.length > 0
+                ? `<button class="btn btn-sm btn-portal-primary btn-submit-step" data-id="${et.id}">
+                       <i class="bi bi-send me-1"></i>${escapeHtml(t('student.submitForValidation'))}
+                   </button>`
+                : '';
+            return `<div class="d-flex flex-wrap align-items-center gap-2">${uploadBtn}${submitBtn}</div>`;
         }
         if (et.statut === 'SOUMISE') {
-            return `<span class="badge rounded-pill bg-amber-soft px-3 py-2">
-                        <i class="bi bi-hourglass-split me-1"></i>${escapeHtml(t('student.pendingReview'))}
-                    </span>`;
+            return `<div class="d-flex flex-wrap align-items-center gap-2">
+                        ${uploadBtn}
+                        <span class="badge rounded-pill bg-amber-soft px-3 py-2">
+                            <i class="bi bi-hourglass-split me-1"></i>${escapeHtml(t('student.pendingReview'))}
+                        </span>
+                    </div>`;
         }
         return `<span class="badge rounded-pill bg-emerald-soft px-3 py-2">
                     <i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(t('student.stepValidated'))}
                 </span>`;
+    };
+
+    const otherLivs = livList.filter((lv) => !lv.type || lv.type === 'AUTRE');
+
+    const renderInlineUploadForm = (et, expectedType, nextVer) => {
+        const isDoc = expectedType === 'CAHIER_DES_CHARGES' || expectedType === 'RAPPORT_INTERMEDIAIRE' || expectedType === 'RAPPORT_FINAL';
+        const isCode = expectedType === 'CODE_SOURCE';
+        const accept = isDoc ? '.pdf,.doc,.docx' : (isCode ? '.zip' : '.pptx,.ppt,.pdf');
+        const hint = isDoc ? t('student.fileHintDoc') : (isCode ? t('student.fileHintCode') : t('student.fileHintPres'));
+        const placeholder = isCode ? 'https://github.com/...' : 'https://www.canva.com/...';
+        return `
+            <div class="collapse mt-2 pt-2 border-top" id="csr-upload-step-${et.ordre}">
+                <form class="row g-2 align-items-end step-upload-form" data-type="${expectedType}" data-ordre="${et.ordre}">
+                    <div class="col-md-4">
+                        <label class="form-label small mb-1 fw-semibold">${escapeHtml(t('field.titre'))}</label>
+                        <input type="text" name="titre" class="form-control form-control-sm" placeholder="${escapeHtml(`${et.titre} ${nextVer}`)}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small mb-1 fw-semibold">${escapeHtml(t('student.versionAuto'))}</label>
+                        <input type="text" name="version" class="form-control form-control-sm" value="${escapeHtml(nextVer)}">
+                    </div>
+                    ${isDoc ? `
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1 fw-semibold">${escapeHtml(t('student.fileLabel'))}</label>
+                            <input type="file" name="fichier" class="form-control form-control-sm" accept="${accept}" required>
+                        </div>
+                    ` : `
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1 fw-semibold">${escapeHtml(isCode ? 'ZIP' : 'PPTX / PDF')}</label>
+                            <input type="file" name="fichier" class="form-control form-control-sm" accept="${accept}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1 fw-semibold">${escapeHtml(t('field.urlLien'))}</label>
+                            <input type="url" name="urlLien" class="form-control form-control-sm" placeholder="${placeholder}">
+                        </div>
+                    `}
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-portal-primary w-100">
+                            <i class="bi bi-cloud-arrow-up me-1"></i>${escapeHtml(t('action.add'))}
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-text small mt-0">${escapeHtml(hint)}</div>
+                    </div>
+                </form>
+            </div>
+        `;
     };
 
     container.innerHTML = `
@@ -205,11 +256,11 @@ export async function renderEtudiantView(api, container) {
             `}
         </div>
 
-        <!-- 3. Timeline visuelle des 5 étapes + Actions sans ambiguïté -->
+        <!-- 3. Vue unifiée : 5 Étapes de progression & leurs Livrables -->
         <div class="card border-0 shadow-sm mb-4 animate-in delay-2">
             <div class="card-header bg-transparent border-0 pt-3">
                 <div class="fw-semibold">
-                    <i class="bi bi-diagram-2-fill text-success me-2"></i>${escapeHtml(t('nav.etapes'))}
+                    <i class="bi bi-diagram-2-fill text-success me-2"></i>${escapeHtml(t('nav.etapesLivrables'))}
                 </div>
                 <p class="small text-body-secondary mb-0 mt-1">${escapeHtml(t('student.stepsHelp'))}</p>
             </div>
@@ -225,61 +276,91 @@ export async function renderEtudiantView(api, container) {
                     </div>
                 ` : ''}
 
-                ${stepList.map((et, idx) => `
-                    <div class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2 ${rowClass(et.statut)}">
-                        <div>
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <strong>${et.ordre}. ${escapeHtml(et.titre)}</strong>
-                                ${renderStepBadge(et.statut)}
+                ${stepList.map((et, idx) => {
+                    const prev = idx > 0 ? stepList[idx - 1] : null;
+                    const prevOk = !prev || prev.statut === 'SOUMISE' || prev.statut === 'VALIDEE';
+                    const expectedType = stepOrderMap[et.ordre] || 'AUTRE';
+                    const stepLivs = livList.filter((lv) => lv.type === expectedType);
+                    const nextVer = `v${stepLivs.length + 1}`;
+                    const canUpload = hasSupervisor && prevOk && et.statut !== 'VALIDEE';
+                    return `
+                        <div class="milestone-row mb-3 ${rowClass(et.statut)}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <strong>${et.ordre}. ${escapeHtml(et.titre)}</strong>
+                                        ${renderStepBadge(et.statut)}
+                                        <span class="badge text-bg-light border text-body small">${escapeHtml(t(`livrableType.${expectedType}`))}</span>
+                                    </div>
+                                    <div class="small text-body-secondary mt-1">
+                                        <i class="bi bi-calendar-event me-1"></i>${escapeHtml(t('field.echeance'))} : ${formatDate(et.dateEcheance)}
+                                    </div>
+                                </div>
+                                <div>${stepActionHtml(et, idx, stepLivs, nextVer, canUpload)}</div>
                             </div>
-                            <div class="small text-body-secondary mt-1">
-                                <i class="bi bi-calendar-event me-1"></i>${escapeHtml(t('field.echeance'))} : ${formatDate(et.dateEcheance)}
-                                ${et.commentaireValidation ? `<span class="ms-2">• ${escapeHtml(et.commentaireValidation)}</span>` : ''}
+
+                            ${et.commentaireValidation ? `
+                                <div class="small mt-2 px-2 py-1 rounded border-start border-3 ${et.statut === 'A_REVOIR' ? 'border-danger bg-danger-subtle text-danger-emphasis' : 'border-success bg-light-subtle text-body-secondary'}">
+                                    <i class="bi bi-chat-dots me-1"></i>${escapeHtml(et.commentaireValidation)}
+                                </div>
+                            ` : ''}
+
+                            <div class="mt-2 pt-2 border-top">
+                                ${stepLivs.length === 0
+                                    ? `<div class="small text-body-secondary fst-italic"><i class="bi bi-inbox me-1"></i>${escapeHtml(t('student.noStepDeliverable'))}</div>`
+                                    : `<div class="d-flex flex-column gap-1">
+                                        ${stepLivs.map((l) => `
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border">
+                                                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                                    <span class="badge rounded-pill text-bg-primary">${escapeHtml(l.version || 'v1')}</span>
+                                                    <strong>${escapeHtml(l.titre)}</strong>
+                                                    ${l.nomFichier
+                                                        ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
+                                                               <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
+                                                           </button>`
+                                                        : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="text-break">${escapeHtml(l.urlLien)}</a>`}
+                                                </div>
+                                                ${et.statut !== 'VALIDEE'
+                                                    ? `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-del-livrable" data-id="${l.id}"><i class="bi bi-trash"></i></button>`
+                                                    : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>`}
                             </div>
+
+                            ${canUpload ? renderInlineUploadForm(et, expectedType, nextVer) : ''}
                         </div>
-                        <div>${stepActionHtml(et, idx)}</div>
+                    `;
+                }).join('')}
+
+                ${otherLivs.length > 0 ? `
+                    <div class="mt-3 pt-2 border-top">
+                        <div class="small fw-semibold text-body-secondary mb-2">
+                            <i class="bi bi-paperclip me-1"></i>${escapeHtml(t('livrableType.AUTRE'))}
+                        </div>
+                        ${otherLivs.map((l) => `
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border mb-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                    <span class="badge rounded-pill text-bg-secondary">${escapeHtml(l.version || 'v1')}</span>
+                                    <strong>${escapeHtml(l.titre)}</strong>
+                                    ${l.nomFichier
+                                        ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
+                                               <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
+                                           </button>`
+                                        : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="text-break">${escapeHtml(l.urlLien)}</a>`}
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-del-livrable" data-id="${l.id}"><i class="bi bi-trash"></i></button>
+                            </div>
+                        `).join('')}
                     </div>
-                `).join('')}
+                ` : ''}
             </div>
         </div>
 
         <div class="row g-4 animate-in delay-3">
-            <!-- Livrables -->
-            <div class="col-lg-6">
+            <!-- Observations -->
+            <div class="col-lg-4">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold"><i class="bi bi-folder2-open text-primary me-2"></i>${escapeHtml(t('nav.livrables'))}</span>
-                        <button id="btn-add-livrable" class="btn btn-sm btn-portal-primary">
-                            <i class="bi bi-plus-lg me-1"></i>${escapeHtml(t('action.add'))}
-                        </button>
-                    </div>
-                    <div class="card-body pt-2">
-                        ${livList.length === 0
-                            ? `<p class="text-body-secondary small mb-0">${escapeHtml(t('common.noData'))}</p>`
-                            : livList.map((l) => `
-                                <div class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
-                                    <div>
-                                        <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
-                                            <span>${escapeHtml(l.titre)}</span>
-                                            <span class="badge text-bg-light border text-body">${escapeHtml(t(`livrableType.${l.type}`))}</span>
-                                            ${l.version ? `<span class="badge rounded-pill text-bg-primary">${escapeHtml(l.version)}</span>` : ''}
-                                        </div>
-                                        ${l.nomFichier
-                                            ? `<button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold btn-dl-livrable" data-id="${l.id}" data-name="${escapeHtml(l.nomFichier)}">
-                                                   <i class="bi bi-paperclip me-1"></i>${escapeHtml(l.nomFichier)}
-                                               </button>`
-                                            : `<a href="${safeUrl(l.urlLien)}" target="_blank" rel="noopener noreferrer" class="small text-break">${escapeHtml(l.urlLien)}</a>`}
-                                    </div>
-                                    <button class="btn btn-sm btn-outline-danger btn-del-livrable" data-id="${l.id}"><i class="bi bi-trash"></i></button>
-                                </div>
-                            `).join('')}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Observations & Réunions & Évaluation -->
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-transparent border-0 pt-3 fw-semibold">
                         <i class="bi bi-chat-left-text-fill text-info me-2"></i>${escapeHtml(t('nav.observations'))}
                     </div>
@@ -289,8 +370,11 @@ export async function renderEtudiantView(api, container) {
                             : observations.map((o) => renderObservationCard(o)).join('')}
                     </div>
                 </div>
+            </div>
 
-                <div class="card border-0 shadow-sm mb-4">
+            <!-- Réunions -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-transparent border-0 pt-3 fw-semibold">
                         <i class="bi bi-calendar-event-fill text-warning me-2"></i>${escapeHtml(t('nav.reunions'))}
                     </div>
@@ -308,8 +392,11 @@ export async function renderEtudiantView(api, container) {
                             `).join('')}
                     </div>
                 </div>
+            </div>
 
-                <div class="card border-0 shadow-sm">
+            <!-- Évaluation -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-transparent border-0 pt-3 fw-semibold">
                         <i class="bi bi-award-fill text-success me-2"></i>${escapeHtml(t('nav.evaluation'))}
                     </div>
@@ -361,99 +448,20 @@ export async function renderEtudiantView(api, container) {
         });
     });
 
-    document.getElementById('btn-add-livrable').addEventListener('click', () => {
-        const types = ['CAHIER_DES_CHARGES', 'RAPPORT_INTERMEDIAIRE', 'CODE_SOURCE', 'RAPPORT_FINAL', 'PRESENTATION', 'AUTRE'];
-        const body = openModal(t('modal.newLivrable'), `
-            <form id="livrable-form" class="row g-3">
-                <div class="col-md-8">
-                    <label class="form-label">${escapeHtml(t('field.titre'))} *</label>
-                    <input name="titre" class="form-control" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">${escapeHtml(t('student.versionAuto'))}</label>
-                    <input name="version" id="csr-liv-version" class="form-control" value="v1">
-                </div>
-                <div class="col-md-12">
-                    <label class="form-label">${escapeHtml(t('field.type'))} *</label>
-                    <select name="type" id="csr-liv-type" class="form-select">
-                        ${types.map((tp) => `<option value="${tp}" ${tp === recommendedDeliverableType ? 'selected' : ''}>${escapeHtml(t(`livrableType.${tp}`))}</option>`).join('')}
-                    </select>
-                    <div class="form-text small" id="csr-liv-hint">${escapeHtml(t('student.recommendedDeliverable'))}</div>
-                </div>
-                <div class="col-12" id="csr-liv-file-group">
-                    <label class="form-label">${escapeHtml(t('student.fileLabel'))}</label>
-                    <input type="file" name="fichier" id="csr-liv-file" class="form-control" accept=".pdf,.doc,.docx">
-                </div>
-                <div class="col-12 d-none" id="csr-liv-url-group">
-                    <label class="form-label">${escapeHtml(t('field.urlLien'))} <small class="text-body-secondary">${escapeHtml(t('student.orLink'))}</small></label>
-                    <input type="url" name="urlLien" id="csr-liv-url" class="form-control" placeholder="https://...">
-                </div>
-                <div class="col-12">
-                    <label class="form-label">${escapeHtml(t('field.description'))}</label>
-                    <textarea name="description" class="form-control" rows="2"></textarea>
-                </div>
-                <div class="col-12 d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${escapeHtml(t('action.cancel'))}</button>
-                    <button type="submit" class="btn btn-portal-primary">${escapeHtml(t('action.save'))}</button>
-                </div>
-            </form>
-        `);
-
-        const typeSel = body.querySelector('#csr-liv-type');
-        const verInput = body.querySelector('#csr-liv-version');
-        const fileGroup = body.querySelector('#csr-liv-file-group');
-        const urlGroup = body.querySelector('#csr-liv-url-group');
-        const fileInput = body.querySelector('#csr-liv-file');
-        const urlInput = body.querySelector('#csr-liv-url');
-        const hintEl = body.querySelector('#csr-liv-hint');
-
-        const syncMode = () => {
-            const tp = typeSel.value;
-            const count = livList.filter((lv) => lv.type === tp).length;
-            verInput.value = `v${count + 1}`;
-            if (tp === 'CAHIER_DES_CHARGES' || tp === 'RAPPORT_INTERMEDIAIRE' || tp === 'RAPPORT_FINAL') {
-                fileGroup.classList.remove('d-none');
-                urlGroup.classList.add('d-none');
-                fileInput.setAttribute('accept', '.pdf,.doc,.docx');
-                fileInput.required = true;
-                urlInput.value = '';
-                hintEl.textContent = t('student.fileHintDoc');
-            } else if (tp === 'CODE_SOURCE') {
-                fileGroup.classList.remove('d-none');
-                urlGroup.classList.remove('d-none');
-                fileInput.setAttribute('accept', '.zip');
-                fileInput.required = false;
-                urlInput.placeholder = 'https://github.com/...';
-                hintEl.textContent = t('student.fileHintCode');
-            } else if (tp === 'PRESENTATION') {
-                fileGroup.classList.remove('d-none');
-                urlGroup.classList.remove('d-none');
-                fileInput.setAttribute('accept', '.pptx,.ppt,.pdf');
-                fileInput.required = false;
-                urlInput.placeholder = 'https://www.canva.com/...';
-                hintEl.textContent = t('student.fileHintPres');
-            } else {
-                fileGroup.classList.remove('d-none');
-                urlGroup.classList.remove('d-none');
-                fileInput.setAttribute('accept', '.pdf,.doc,.docx,.pptx,.ppt,.zip');
-                fileInput.required = false;
-                hintEl.textContent = t('student.fileHintPres');
-            }
-        };
-        typeSel.addEventListener('change', syncMode);
-        syncMode();
-
-        body.querySelector('#livrable-form').addEventListener('submit', async (ev) => {
+    container.querySelectorAll('.step-upload-form').forEach((form) => {
+        form.addEventListener('submit', async (ev) => {
             ev.preventDefault();
-            const fd = new FormData(ev.target);
-            const selectedFile = fileInput.files && fileInput.files[0];
+            const fd = new FormData(form);
+            const fileInput = form.querySelector('input[type="file"]');
+            const selectedFile = fileInput && fileInput.files && fileInput.files[0];
+            const type = form.dataset.type || 'AUTRE';
             try {
                 if (selectedFile) {
                     const multipart = new FormData();
                     multipart.append('titre', String(fd.get('titre') || '').trim());
-                    multipart.append('type', String(fd.get('type') || 'AUTRE'));
+                    multipart.append('type', type);
                     multipart.append('version', String(fd.get('version') || '').trim());
-                    multipart.append('description', String(fd.get('description') || '').trim());
+                    multipart.append('description', '');
                     multipart.append('fichier', selectedFile);
                     await api.postFormData(`/stages/${stage.id}/livrables/upload`, multipart);
                 } else {
@@ -465,12 +473,11 @@ export async function renderEtudiantView(api, container) {
                     await api.post(`/stages/${stage.id}/livrables`, {
                         titre: String(fd.get('titre') || '').trim(),
                         version: String(fd.get('version') || '').trim(),
-                        type: String(fd.get('type') || 'AUTRE'),
+                        type,
                         urlLien: url,
-                        description: String(fd.get('description') || '').trim()
+                        description: ''
                     });
                 }
-                closeModal();
                 showToast(t('action.saved'), 'success');
                 renderEtudiantView(api, container);
             } catch (err) {
