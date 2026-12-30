@@ -10,7 +10,11 @@ import com.iit.stages.service.IExportService;
 import com.iit.stages.service.IStageService;
 import com.iit.stages.service.ISuiviStageService;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -56,13 +60,20 @@ public class EtudiantDashboardController {
             String enseignantNom = stage.getEnseignant() != null
                     ? stage.getEnseignant().getNom() + " " + stage.getEnseignant().getPrenom()
                     : "-";
+            List<Livrable> livrables = suiviStageService.listerLivrables(stage.getId());
+            Map<Integer, TypeLivrable> typeParEtape = construireTypeParEtape();
+            Map<Integer, List<Livrable>> livrablesParEtape = grouperLivrablesParEtape(livrables);
+            List<Livrable> autresLivrables = filtrerAutresLivrables(livrables);
             model.addAttribute("stage", stage);
             model.addAttribute("entrepriseNom", entrepriseNom);
             model.addAttribute("enseignantNom", enseignantNom);
             model.addAttribute("etapes", suiviStageService.listerEtapes(stage.getId()));
             model.addAttribute("reunions", suiviStageService.listerReunions(stage.getId()));
             model.addAttribute("observations", suiviStageService.listerObservations(stage.getId()));
-            model.addAttribute("livrables", suiviStageService.listerLivrables(stage.getId()));
+            model.addAttribute("livrables", livrables);
+            model.addAttribute("typeParEtape", typeParEtape);
+            model.addAttribute("livrablesParEtape", livrablesParEtape);
+            model.addAttribute("autresLivrables", autresLivrables);
             model.addAttribute("evaluation", stage.getEvaluation());
             model.addAttribute("nouveauLivrable", new Livrable());
             model.addAttribute("typesLivrable", TypeLivrable.values());
@@ -183,6 +194,47 @@ public class EtudiantDashboardController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/etudiant/dashboard";
+    }
+
+    private Map<Integer, TypeLivrable> construireTypeParEtape() {
+        Map<Integer, TypeLivrable> map = new LinkedHashMap<>();
+        map.put(1, TypeLivrable.CAHIER_DES_CHARGES);
+        map.put(2, TypeLivrable.RAPPORT_INTERMEDIAIRE);
+        map.put(3, TypeLivrable.CODE_SOURCE);
+        map.put(4, TypeLivrable.RAPPORT_FINAL);
+        map.put(5, TypeLivrable.PRESENTATION);
+        return map;
+    }
+
+    private Map<Integer, List<Livrable>> grouperLivrablesParEtape(List<Livrable> livrables) {
+        Map<Integer, List<Livrable>> parEtape = new LinkedHashMap<>();
+        for (int i = 1; i <= 5; i++) {
+            parEtape.put(i, new ArrayList<>());
+        }
+        for (Livrable l : livrables) {
+            if (l.getType() == TypeLivrable.CAHIER_DES_CHARGES) {
+                parEtape.get(1).add(l);
+            } else if (l.getType() == TypeLivrable.RAPPORT_INTERMEDIAIRE) {
+                parEtape.get(2).add(l);
+            } else if (l.getType() == TypeLivrable.CODE_SOURCE) {
+                parEtape.get(3).add(l);
+            } else if (l.getType() == TypeLivrable.RAPPORT_FINAL) {
+                parEtape.get(4).add(l);
+            } else if (l.getType() == TypeLivrable.PRESENTATION) {
+                parEtape.get(5).add(l);
+            }
+        }
+        return parEtape;
+    }
+
+    private List<Livrable> filtrerAutresLivrables(List<Livrable> livrables) {
+        List<Livrable> autres = new ArrayList<>();
+        for (Livrable l : livrables) {
+            if (l.getType() == null || l.getType() == TypeLivrable.AUTRE) {
+                autres.add(l);
+            }
+        }
+        return autres;
     }
 
     private MediaType determinerMediaType(String nomFichier) {

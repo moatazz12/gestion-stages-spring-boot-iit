@@ -68,26 +68,53 @@
         </div>
     </div>
 
-    <!-- 1. Étapes de progression (Validation VALIDEE / A_REVOIR) -->
+    <!-- 1. Vue unifiée : Étapes de progression & Livrables associés -->
     <div class="card mb-4 animate-in delay-1">
         <div class="card-header bg-transparent fw-semibold border-0 pt-3">
             <i class="bi bi-list-check text-primary me-2"></i>
-            <span th:text="#{enseignant.section.etapes}">Étapes de progression</span>
+            <span th:text="#{section.etapesLivrables}">Étapes de progression & Livrables</span>
         </div>
         <div class="card-body pt-2">
-            <div th:each="etape : ${etapes}" class="milestone-row mb-2"
-                 th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'is-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'is-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'is-rework' : ''))">
+            <div th:each="etape : ${etapes}" class="milestone-row mb-3"
+                 th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'is-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'is-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'is-rework' : ''))"
+                 th:with="expectedType=${typeParEtape[etape.ordre]},
+                          stepLivrables=${livrablesParEtape[etape.ordre]},
+                          hasMatching=${stepLivrables != null && !stepLivrables.empty}">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                         <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
                         <span class="badge rounded-pill"
                               th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'bg-emerald-soft' : (${etape.statut.name() == 'SOUMISE'} ? 'bg-gold-soft' : (${etape.statut.name() == 'A_REVOIR'} ? 'text-bg-danger' : 'text-bg-secondary'))"
                               th:text="#{'etape.' + ${etape.statut.name()}}">SOUMISE</span>
+                        <span class="badge bg-light border text-body small"
+                              th:if="${expectedType != null}"
+                              th:text="#{'livrableType.' + ${expectedType.name()}}">Type</span>
                     </div>
                 </div>
+
+                <!-- Livrables déposés directement dans cette étape -->
+                <div class="mb-2 pt-2 border-top">
+                    <div th:if="${hasMatching}" class="d-flex flex-column gap-1">
+                        <div th:each="l : ${stepLivrables}" class="d-flex flex-wrap align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border small">
+                            <span class="badge rounded-pill text-bg-primary" th:text="${l.version != null && !l.version.isEmpty() ? l.version : 'v1'}">v1</span>
+                            <strong th:text="${l.titre}">Titre</strong>
+                            <a th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}"
+                               th:href="@{/enseignant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
+                               class="text-success fw-semibold text-decoration-none">
+                                <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
+                            </a>
+                            <a th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}"
+                               th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="text-break" th:text="${l.urlLien}"></a>
+                        </div>
+                    </div>
+                    <div th:if="${!hasMatching}" class="small text-body-secondary fst-italic">
+                        <i class="bi bi-inbox me-1"></i><span th:text="#{step.noDeliverable}">Aucun livrable déposé pour cette étape.</span>
+                    </div>
+                </div>
+
                 <form th:if="${etape.statut.name() == 'SOUMISE'}"
                       th:action="@{/enseignant/stages/{sid}/etapes/{eid}/valider(sid=${stage.id}, eid=${etape.id})}"
-                      method="post" class="row g-2 align-items-center">
+                      method="post" class="row g-2 align-items-center pt-2 border-top">
                     <div class="col-md-7">
                         <input type="text" name="commentaire" th:value="${etape.commentaireValidation}"
                                class="form-control form-control-sm" th:placeholder="#{enseignant.etape.comment}">
@@ -110,6 +137,25 @@
                     </span>
                 </div>
             </div>
+
+            <!-- Livrables complémentaires éventuels (type AUTRE) -->
+            <div th:if="${autresLivrables != null && !autresLivrables.empty}" class="mt-3 pt-2 border-top">
+                <div class="small fw-semibold text-body-secondary mb-2">
+                    <i class="bi bi-paperclip me-1"></i><span th:text="#{livrableType.AUTRE}">Autre</span>
+                </div>
+                <div th:each="l : ${autresLivrables}" class="d-flex flex-wrap align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border small mb-1">
+                    <span class="badge rounded-pill text-bg-secondary" th:text="${l.version != null && !l.version.isEmpty() ? l.version : 'v1'}">v1</span>
+                    <strong th:text="${l.titre}"></strong>
+                    <a th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}"
+                       th:href="@{/enseignant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
+                       class="text-success fw-semibold text-decoration-none">
+                        <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
+                    </a>
+                    <a th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}"
+                       th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="text-break" th:text="${l.urlLien}"></a>
+                </div>
+            </div>
+
             <p th:if="${etapes.empty}" class="text-body-secondary mb-0" th:text="#{admin.empty}">Aucune étape.</p>
         </div>
     </div>
@@ -237,37 +283,8 @@
     </div>
 
     <div class="row g-4 animate-in delay-3">
-        <!-- 4. Livrables déposés (lecture seule) -->
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header bg-transparent fw-semibold border-0 pt-3">
-                    <i class="bi bi-folder2-open text-primary me-2"></i>
-                    <span th:text="#{enseignant.section.livrables}">Livrables déposés</span>
-                </div>
-                <div class="card-body pt-2">
-                    <div th:each="l : ${livrables}" class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
-                        <div>
-                            <div class="fw-semibold small d-flex flex-wrap align-items-center gap-1">
-                                <span th:text="${l.titre}"></span>
-                                <span class="badge bg-light border text-body" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
-                                <span th:if="${l.version != null && !l.version.isEmpty()}" class="badge rounded-pill text-bg-primary" th:text="${l.version}">v1</span>
-                            </div>
-                            <a th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}"
-                               th:href="@{/enseignant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
-                               class="small text-success fw-semibold text-decoration-none">
-                                <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
-                            </a>
-                            <a th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}"
-                               th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a>
-                        </div>
-                    </div>
-                    <p th:if="${livrables.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucun enregistrement.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. Évaluation finale -->
-        <div class="col-lg-6">
+        <!-- 4. Évaluation finale -->
+        <div class="col-12">
             <div class="card h-100">
                 <div class="card-header bg-transparent fw-semibold border-0 pt-3">
                     <i class="bi bi-award-fill text-success me-2"></i>

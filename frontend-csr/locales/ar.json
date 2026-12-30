@@ -16,6 +16,7 @@
     "reunions": "الاجتماعات",
     "observations": "الملاحظات",
     "livrables": "المخرجات",
+    "etapesLivrables": "مراحل التقدم والمخرجات",
     "evaluation": "التقييم",
     "etapes": "المراحل",
     "logout": "تسجيل الخروج"
@@ -213,7 +214,10 @@
     "versionAuto": "الإصدار (تلقائي إذا ترك فارغا)",
     "orLink": "أو رابط خارجي (Canva, GitHub…)",
     "downloadPdf": "تحميل بطاقة التربص PDF",
-    "pdfDownloadConfirm": "تحميل ملف PDF"
+    "pdfDownloadConfirm": "تحميل ملف PDF",
+    "noStepDeliverable": "لم يتم إيداع أي مخرج لهذه المرحلة بعد.",
+    "addStepDeliverable": "إيداع مخرج",
+    "newVersion": "إصدار جديد"
   },
   "teacher": {
     "upcomingMeetings": "الاجتماعات المبرمجة القادمة",

@@ -16,6 +16,7 @@
     "reunions": "Réunions",
     "observations": "Observations",
     "livrables": "Livrables",
+    "etapesLivrables": "Étapes de progression & Livrables",
     "evaluation": "Évaluation",
     "etapes": "Étapes",
     "logout": "Déconnexion"
@@ -213,7 +214,10 @@
     "versionAuto": "Version (auto si vide)",
     "orLink": "ou lien externe (Canva, GitHub…)",
     "downloadPdf": "Télécharger Fiche PDF",
-    "pdfDownloadConfirm": "Télécharger le PDF"
+    "pdfDownloadConfirm": "Télécharger le PDF",
+    "noStepDeliverable": "Aucun livrable déposé pour cette étape.",
+    "addStepDeliverable": "Déposer un livrable",
+    "newVersion": "Nouvelle version"
   },
   "teacher": {
     "upcomingMeetings": "Prochaines réunions planifiées",

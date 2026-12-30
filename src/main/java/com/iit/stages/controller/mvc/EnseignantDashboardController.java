@@ -10,12 +10,16 @@ import com.iit.stages.model.ReunionSuivi;
 import com.iit.stages.model.Stage;
 import com.iit.stages.model.enums.StatutEtape;
 import com.iit.stages.model.enums.StatutReunion;
+import com.iit.stages.model.enums.TypeLivrable;
 import com.iit.stages.service.IExportService;
 import com.iit.stages.service.IStageService;
 import com.iit.stages.service.ISuiviStageService;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -70,13 +74,21 @@ public class EnseignantDashboardController {
                 ? stage.getEntreprise().getNom()
                 : "-";
 
+        List<Livrable> livrables = suiviStageService.listerLivrables(id);
+        Map<Integer, TypeLivrable> typeParEtape = construireTypeParEtape();
+        Map<Integer, List<Livrable>> livrablesParEtape = grouperLivrablesParEtape(livrables);
+        List<Livrable> autresLivrables = filtrerAutresLivrables(livrables);
+
         model.addAttribute("stage", stage);
         model.addAttribute("etudiantNom", etudiantNom);
         model.addAttribute("entrepriseNom", entrepriseNom);
         model.addAttribute("etapes", suiviStageService.listerEtapes(id));
         model.addAttribute("reunions", suiviStageService.listerReunions(id));
         model.addAttribute("observations", suiviStageService.listerObservations(id));
-        model.addAttribute("livrables", suiviStageService.listerLivrables(id));
+        model.addAttribute("livrables", livrables);
+        model.addAttribute("typeParEtape", typeParEtape);
+        model.addAttribute("livrablesParEtape", livrablesParEtape);
+        model.addAttribute("autresLivrables", autresLivrables);
 
         model.addAttribute("nouvelleReunion", new ReunionSuivi());
         model.addAttribute("nouvelleObservation", new Observation());
@@ -231,6 +243,47 @@ public class EnseignantDashboardController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nom + "\"")
                 .contentType(determinerMediaType(nom))
                 .body(contenu);
+    }
+
+    private Map<Integer, TypeLivrable> construireTypeParEtape() {
+        Map<Integer, TypeLivrable> map = new LinkedHashMap<>();
+        map.put(1, TypeLivrable.CAHIER_DES_CHARGES);
+        map.put(2, TypeLivrable.RAPPORT_INTERMEDIAIRE);
+        map.put(3, TypeLivrable.CODE_SOURCE);
+        map.put(4, TypeLivrable.RAPPORT_FINAL);
+        map.put(5, TypeLivrable.PRESENTATION);
+        return map;
+    }
+
+    private Map<Integer, List<Livrable>> grouperLivrablesParEtape(List<Livrable> livrables) {
+        Map<Integer, List<Livrable>> parEtape = new LinkedHashMap<>();
+        for (int i = 1; i <= 5; i++) {
+            parEtape.put(i, new ArrayList<>());
+        }
+        for (Livrable l : livrables) {
+            if (l.getType() == TypeLivrable.CAHIER_DES_CHARGES) {
+                parEtape.get(1).add(l);
+            } else if (l.getType() == TypeLivrable.RAPPORT_INTERMEDIAIRE) {
+                parEtape.get(2).add(l);
+            } else if (l.getType() == TypeLivrable.CODE_SOURCE) {
+                parEtape.get(3).add(l);
+            } else if (l.getType() == TypeLivrable.RAPPORT_FINAL) {
+                parEtape.get(4).add(l);
+            } else if (l.getType() == TypeLivrable.PRESENTATION) {
+                parEtape.get(5).add(l);
+            }
+        }
+        return parEtape;
+    }
+
+    private List<Livrable> filtrerAutresLivrables(List<Livrable> livrables) {
+        List<Livrable> autres = new ArrayList<>();
+        for (Livrable l : livrables) {
+            if (l.getType() == null || l.getType() == TypeLivrable.AUTRE) {
+                autres.add(l);
+            }
+        }
+        return autres;
     }
 
     private Stage verifierStageEncadre(Long stageId, Principal principal) {

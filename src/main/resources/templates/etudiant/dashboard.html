@@ -114,12 +114,12 @@
             </div>
         </div>
 
-        <!-- 3. Timeline visuelle des 5 étapes + Actions claires -->
+        <!-- 3. Vue unifiée : 5 Étapes de progression & leurs Livrables -->
         <div class="card mb-4 animate-in delay-2">
             <div class="card-header bg-transparent border-0 pt-3">
                 <div class="fw-semibold">
                     <i class="bi bi-diagram-2-fill text-success me-2"></i>
-                    <span th:text="#{enseignant.section.etapes}">Étapes de progression</span>
+                    <span th:text="#{section.etapesLivrables}">Étapes de progression & Livrables</span>
                 </div>
                 <p class="small text-body-secondary mb-0 mt-1" th:text="#{etudiant.etapes.help}">
                     Soumettez chaque étape terminée afin que votre encadrant puisse la consulter et la valider.
@@ -141,121 +141,177 @@
                     </div>
                 </div>
 
-                <!-- Liste détaillée séquentielle avec boutons sans ambiguïté -->
-                <div th:each="etape, iter : ${etapes}" class="milestone-row mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2"
-                     th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'is-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'is-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'is-rework' : ''))">
-                    <div>
-                        <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
-                        <div class="small text-body-secondary mt-1" th:if="${etape.commentaireValidation != null}"
-                             th:text="${etape.commentaireValidation}"></div>
-                    </div>
-                    <div th:with="prevOk=${iter.index == 0 || etapes[iter.index - 1].statut.name() == 'SOUMISE' || etapes[iter.index - 1].statut.name() == 'VALIDEE'},
-                                  expectedType=${etape.ordre == 1 ? 'CAHIER_DES_CHARGES' : (etape.ordre == 2 ? 'RAPPORT_INTERMEDIAIRE' : (etape.ordre == 3 ? 'CODE_SOURCE' : (etape.ordre == 4 ? 'RAPPORT_FINAL' : 'PRESENTATION')))},
-                                  hasMatching=${livrables.![type.name()].contains(expectedType)}">
-                        <span th:if="${stage.enseignant == null}" class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
-                            <i class="bi bi-lock-fill me-1"></i>
-                            <span th:text="#{etudiant.step.locked}">En attente d'affectation</span>
-                        </span>
-                        <span th:if="${stage.enseignant != null && !prevOk && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
-                              class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
-                            <i class="bi bi-lock-fill me-1"></i>
-                            <span th:text="#{etudiant.step.finishPrev}">Terminez l'étape précédente</span>
-                        </span>
-                        <span th:if="${stage.enseignant != null && prevOk && !hasMatching && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
-                              class="badge rounded-pill bg-gold-soft px-3 py-2">
-                            <i class="bi bi-upload me-1"></i>
-                            <span th:text="#{etudiant.step.needMatchingDeliverable}">Déposez le livrable attendu</span>
-                        </span>
-                        <form th:if="${stage.enseignant != null && prevOk && hasMatching && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
-                              th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
-                            <button type="submit" class="btn btn-sm ssr-btn-navy">
-                                <i class="bi bi-send me-1"></i>
-                                <span th:text="#{etudiant.btn.submitForValidation}">Soumettre pour validation</span>
+                <!-- Blocs unifiés Étape + Livrables + Ajout version inline -->
+                <div th:each="etape, iter : ${etapes}" class="milestone-row mb-3"
+                     th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'is-validated' : (${etape.statut.name() == 'SOUMISE'} ? 'is-submitted' : (${etape.statut.name() == 'A_REVOIR'} ? 'is-rework' : ''))"
+                     th:with="prevOk=${iter.index == 0 || etapes[iter.index - 1].statut.name() == 'SOUMISE' || etapes[iter.index - 1].statut.name() == 'VALIDEE'},
+                              expectedType=${typeParEtape[etape.ordre]},
+                              stepLivrables=${livrablesParEtape[etape.ordre]},
+                              hasMatching=${stepLivrables != null && !stepLivrables.empty},
+                              nextVersion=${'v' + ((stepLivrables != null ? stepLivrables.size() : 0) + 1)},
+                              canUpload=${stage.enseignant != null && prevOk && etape.statut.name() != 'VALIDEE'}">
+                    <!-- En-tête de l'étape + Actions -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <strong th:text="${etape.ordre + '. ' + etape.titre}">Étape</strong>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'bg-emerald-soft' : (${etape.statut.name() == 'SOUMISE'} ? 'bg-gold-soft' : (${etape.statut.name() == 'A_REVOIR'} ? 'text-bg-danger' : 'text-bg-secondary'))"
+                                  th:text="#{'etape.' + ${etape.statut.name()}}">À faire</span>
+                            <span class="badge bg-light border text-body small"
+                                  th:if="${expectedType != null}"
+                                  th:text="#{'livrableType.' + ${expectedType.name()}}">Type</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button th:if="${canUpload}" type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="collapse"
+                                    th:attr="data-bs-target='#uploadStep' + ${etape.ordre}">
+                                <i class="bi bi-cloud-arrow-up me-1"></i>
+                                <span th:if="${!hasMatching}" th:text="#{step.addDeliverable}">Déposer un livrable</span>
+                                <span th:if="${hasMatching}" th:text="#{step.newVersion} + ' (' + ${nextVersion} + ')'">Nouvelle version</span>
                             </button>
+                            <form th:if="${stage.enseignant != null && prevOk && hasMatching && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                                  th:action="@{/etudiant/etapes/{eid}/soumettre(eid=${etape.id})}" method="post">
+                                <button type="submit" class="btn btn-sm ssr-btn-navy">
+                                    <i class="bi bi-send me-1"></i>
+                                    <span th:text="#{etudiant.btn.submitForValidation}">Soumettre pour validation</span>
+                                </button>
+                            </form>
+                            <span th:if="${stage.enseignant == null}" class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                <span th:text="#{etudiant.step.locked}">En attente d'affectation</span>
+                            </span>
+                            <span th:if="${stage.enseignant != null && !prevOk && (etape.statut.name() == 'A_FAIRE' || etape.statut.name() == 'EN_COURS' || etape.statut.name() == 'A_REVOIR')}"
+                                  class="badge rounded-pill text-bg-light border text-body-secondary px-3 py-2">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                <span th:text="#{etudiant.step.finishPrev}">Terminez l'étape précédente</span>
+                            </span>
+                            <span th:if="${stage.enseignant != null && etape.statut.name() == 'SOUMISE'}" class="badge rounded-pill bg-gold-soft px-3 py-2">
+                                <i class="bi bi-hourglass-split me-1"></i>
+                                <span th:text="#{etudiant.step.pendingReview}">En attente de validation</span>
+                            </span>
+                            <span th:if="${stage.enseignant != null && etape.statut.name() == 'VALIDEE'}" class="badge rounded-pill bg-emerald-soft px-3 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                <span th:text="#{etudiant.step.validated}">Validée</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Commentaire de validation de l'encadrant -->
+                    <div th:if="${etape.commentaireValidation != null && !etape.commentaireValidation.isEmpty()}"
+                         class="small mt-2 px-2 py-1 rounded border-start border-3"
+                         th:classappend="${etape.statut.name() == 'A_REVOIR'} ? 'border-danger bg-danger-subtle text-danger-emphasis' : 'border-success bg-light-subtle text-body-secondary'">
+                        <i class="bi bi-chat-dots me-1"></i><span th:text="${etape.commentaireValidation}"></span>
+                    </div>
+
+                    <!-- Liste intégrée des livrables de cette étape -->
+                    <div class="mt-2 pt-2 border-top">
+                        <div th:if="${hasMatching}" class="d-flex flex-column gap-1">
+                            <div th:each="l : ${stepLivrables}" class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border">
+                                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                    <span class="badge rounded-pill text-bg-primary" th:text="${l.version != null && !l.version.isEmpty() ? l.version : 'v1'}">v1</span>
+                                    <strong th:text="${l.titre}">Titre</strong>
+                                    <a th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}"
+                                       th:href="@{/etudiant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
+                                       class="text-success fw-semibold text-decoration-none">
+                                        <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
+                                    </a>
+                                    <a th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}"
+                                       th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="text-break" th:text="${l.urlLien}"></a>
+                                </div>
+                                <button th:if="${etape.statut.name() != 'VALIDEE'}" type="button"
+                                        class="btn btn-sm btn-outline-danger py-0 px-2 btn-ssr-delete"
+                                        th:attr="data-action=@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})},data-label=${l.titre}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div th:if="${!hasMatching}" class="small text-body-secondary fst-italic">
+                            <i class="bi bi-inbox me-1"></i><span th:text="#{step.noDeliverable}">Aucun livrable déposé pour cette étape.</span>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire inline pliable d'ajout de livrable / nouvelle version -->
+                    <div th:if="${canUpload}" class="collapse mt-2 pt-2 border-top" th:id="'uploadStep' + ${etape.ordre}">
+                        <form th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}"
+                              method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+                            <input type="hidden" name="type" th:value="${expectedType}">
+                            <div class="col-md-4">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{admin.col.titre}">Titre</label>
+                                <input type="text" name="titre" class="form-control form-control-sm"
+                                       th:placeholder="${etape.titre + ' ' + nextVersion}" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.version}">Version</label>
+                                <input type="text" name="version" class="form-control form-control-sm" th:value="${nextVersion}">
+                            </div>
+                            <!-- Étapes 1, 2, 4 : document PDF/DOC/DOCX obligatoire -->
+                            <div class="col-md-4" th:if="${etape.ordre == 1 || etape.ordre == 2 || etape.ordre == 4}">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.file}">Fichier joint</label>
+                                <input type="file" name="fichier" class="form-control form-control-sm" accept=".pdf,.doc,.docx" required>
+                            </div>
+                            <!-- Étape 3 : archive ZIP ou lien GitHub -->
+                            <div class="col-md-2" th:if="${etape.ordre == 3}">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.file}">ZIP</label>
+                                <input type="file" name="fichier" class="form-control form-control-sm" accept=".zip">
+                            </div>
+                            <div class="col-md-2" th:if="${etape.ordre == 3}">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.url}">Lien Git</label>
+                                <input type="url" name="urlLien" class="form-control form-control-sm" placeholder="https://github.com/...">
+                            </div>
+                            <!-- Étape 5 : PPTX/PDF ou lien Canva / Slides -->
+                            <div class="col-md-2" th:if="${etape.ordre == 5}">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.file}">PPTX / PDF</label>
+                                <input type="file" name="fichier" class="form-control form-control-sm" accept=".pptx,.ppt,.pdf">
+                            </div>
+                            <div class="col-md-2" th:if="${etape.ordre == 5}">
+                                <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.url}">Lien Canva</label>
+                                <input type="url" name="urlLien" class="form-control form-control-sm" placeholder="https://www.canva.com/...">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-sm ssr-btn-navy w-100">
+                                    <i class="bi bi-cloud-arrow-up me-1"></i><span th:text="#{admin.btn.add}">Ajouter</span>
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-text small mt-0"
+                                     th:text="${etape.ordre == 3 ? #messages.msg('etudiant.livrable.fileHintCode') : (etape.ordre == 5 ? #messages.msg('etudiant.livrable.fileHintPres') : #messages.msg('etudiant.livrable.fileHintDoc'))}">
+                                </div>
+                            </div>
                         </form>
-                        <span th:if="${stage.enseignant != null && etape.statut.name() == 'SOUMISE'}" class="badge rounded-pill bg-gold-soft px-3 py-2">
-                            <i class="bi bi-hourglass-split me-1"></i>
-                            <span th:text="#{etudiant.step.pendingReview}">En attente de validation</span>
-                        </span>
-                        <span th:if="${stage.enseignant != null && etape.statut.name() == 'VALIDEE'}" class="badge rounded-pill bg-emerald-soft px-3 py-2">
-                            <i class="bi bi-check-circle-fill me-1"></i>
-                            <span th:text="#{etudiant.step.validated}">Validée</span>
-                        </span>
                     </div>
                 </div>
+
+                <!-- Livrables complémentaires éventuels (type AUTRE) -->
+                <div th:if="${autresLivrables != null && !autresLivrables.empty}" class="mt-3 pt-2 border-top">
+                    <div class="small fw-semibold text-body-secondary mb-2">
+                        <i class="bi bi-paperclip me-1"></i><span th:text="#{livrableType.AUTRE}">Autre</span>
+                    </div>
+                    <div th:each="l : ${autresLivrables}" class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 px-2 rounded bg-light-subtle border mb-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 small">
+                            <span class="badge rounded-pill text-bg-secondary" th:text="${l.version != null && !l.version.isEmpty() ? l.version : 'v1'}">v1</span>
+                            <strong th:text="${l.titre}"></strong>
+                            <a th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}"
+                               th:href="@{/etudiant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
+                               class="text-success fw-semibold text-decoration-none">
+                                <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
+                            </a>
+                            <a th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}"
+                               th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="text-break" th:text="${l.urlLien}"></a>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-ssr-delete"
+                                th:attr="data-action=@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})},data-label=${l.titre}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <p th:if="${etapes.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucune étape.</p>
             </div>
         </div>
 
-        <!-- 4. Livrables (Dépôt + Suppression) -->
-        <div class="card mb-4 animate-in delay-3">
-            <div class="card-header bg-transparent fw-semibold border-0 pt-3">
-                <i class="bi bi-folder2-open text-primary me-2"></i>
-                <span th:text="#{etudiant.livrables.title}">Mes Livrables</span>
-            </div>
-            <div class="card-body pt-2">
-                <form th:action="@{/etudiant/stages/{id}/livrables(id=${stage.id})}" th:object="${nouveauLivrable}"
-                      method="post" enctype="multipart/form-data" class="row g-2 mb-3 align-items-end">
-                    <div class="col-md-3">
-                        <label class="form-label small mb-1 fw-semibold" th:text="#{admin.col.titre}">Titre</label>
-                        <input type="text" th:field="*{titre}" class="form-control form-control-sm" th:placeholder="#{admin.col.titre}" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.recommended}">Type attendu</label>
-                        <select id="livrableTypeSelect" th:field="*{type}" class="form-select form-select-sm">
-                            <option th:each="t : ${typesLivrable}" th:value="${t}" th:text="#{'livrableType.' + ${t.name()}}"></option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.version}">Version</label>
-                        <input type="text" id="livrableVersionInput" th:field="*{version}" class="form-control form-control-sm" placeholder="v1">
-                    </div>
-                    <div class="col-md-4" id="livrableFileGroup">
-                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.file}">Fichier joint</label>
-                        <input type="file" id="livrableFileInput" name="fichier" class="form-control form-control-sm" accept=".pdf,.doc,.docx">
-                    </div>
-                    <div class="col-md-4 d-none" id="livrableUrlGroup">
-                        <label class="form-label small mb-1 fw-semibold" th:text="#{etudiant.livrable.url}">Lien URL</label>
-                        <input type="url" id="livrableUrlInput" th:field="*{urlLien}" class="form-control form-control-sm" placeholder="https://...">
-                    </div>
-                    <div class="col-md-9">
-                        <div class="form-text small mt-0" id="livrableFormatHint" th:text="#{etudiant.livrable.fileHintDoc}">Document PDF, DOC ou DOCX.</div>
-                    </div>
-                    <div class="col-md-3">
-                        <button type="submit" class="btn btn-sm ssr-btn-navy w-100">
-                            <i class="bi bi-cloud-arrow-up me-1"></i><span th:text="#{admin.btn.add}">Ajouter</span>
-                        </button>
-                    </div>
-                </form>
-
-                <div th:each="l : ${livrables}" class="milestone-row mb-2 d-flex justify-content-between align-items-center gap-2">
-                    <div>
-                        <div class="d-flex flex-wrap align-items-center gap-1">
-                            <strong class="small" th:text="${l.titre}"></strong>
-                            <span class="badge bg-light border text-body" th:text="#{'livrableType.' + ${l.type.name()}}"></span>
-                            <span th:if="${l.version != null && !l.version.isEmpty()}" class="badge rounded-pill text-bg-primary" th:text="${l.version}">v1</span>
-                        </div>
-                        <div th:if="${l.nomFichier != null && !l.nomFichier.isEmpty()}">
-                            <a th:href="@{/etudiant/livrables/{lid}/fichier(lid=${l.id})}" target="_blank" rel="noopener noreferrer"
-                               class="small text-success fw-semibold text-decoration-none">
-                                <i class="bi bi-paperclip me-1"></i><span th:text="${l.nomFichier}"></span>
-                            </a>
-                        </div>
-                        <div th:if="${l.nomFichier == null || l.nomFichier.isEmpty()}">
-                            <a th:href="${l.urlLien}" target="_blank" rel="noopener noreferrer" class="small text-break" th:text="${l.urlLien}"></a>
-                        </div>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-danger btn-ssr-delete"
-                            th:attr="data-action=@{/etudiant/livrables/{lid}/supprimer(lid=${l.id})},data-label=${l.titre}">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                </div>
-                <p th:if="${livrables.empty}" class="text-body-secondary small mb-0" th:text="#{admin.empty}">Aucun livrable.</p>
-            </div>
-        </div>
-
-        <!-- 5. Réunions, Observations & Évaluation finale (Lecture) -->
-        <div class="row g-4 animate-in delay-4">
+        <!-- 4. Réunions, Observations & Évaluation finale (Lecture) -->
+        <div class="row g-4 animate-in delay-3">
             <div class="col-lg-4">
                 <div class="card h-100">
                     <div class="card-header bg-transparent fw-semibold border-0 pt-3">
@@ -319,81 +375,6 @@
             </div>
         </div>
     </div>
-
-    <script th:inline="javascript">
-        (function () {
-            const select = document.getElementById('livrableTypeSelect');
-            if (!select) return;
-            const fileGroup = document.getElementById('livrableFileGroup');
-            const urlGroup = document.getElementById('livrableUrlGroup');
-            const fileInput = document.getElementById('livrableFileInput');
-            const urlInput = document.getElementById('livrableUrlInput');
-            const versionInput = document.getElementById('livrableVersionInput');
-            const hint = document.getElementById('livrableFormatHint');
-
-            const hintDoc = /*[[#{etudiant.livrable.fileHintDoc}]]*/ 'Document PDF, DOC ou DOCX.';
-            const hintPres = /*[[#{etudiant.livrable.fileHintPres}]]*/ 'Fichier PPTX/PDF ou lien Canva / Slides.';
-            const hintCode = /*[[#{etudiant.livrable.fileHintCode}]]*/ 'Lien GitHub/GitLab ou archive ZIP.';
-            const existingTypes = /*[[${livrables.![type.name()]}]]*/ [];
-
-            const map = { 1: 'CAHIER_DES_CHARGES', 2: 'RAPPORT_INTERMEDIAIRE', 3: 'CODE_SOURCE', 4: 'RAPPORT_FINAL', 5: 'PRESENTATION' };
-            const etapesStatuts = /*[[${etapes != null ? etapes.![statut.name()] : {}}]]*/ [];
-            let currentOrdre = 1;
-            for (let i = 0; i < etapesStatuts.length; i++) {
-                if (etapesStatuts[i] !== 'VALIDEE') {
-                    currentOrdre = i + 1;
-                    break;
-                }
-            }
-            const recommended = map[currentOrdre] || 'CAHIER_DES_CHARGES';
-            if ([...select.options].some((o) => o.value === recommended)) {
-                select.value = recommended;
-            }
-
-            function syncDeliverableMode() {
-                const tp = select.value;
-                const count = existingTypes.filter((x) => x === tp).length;
-                if (versionInput) {
-                    versionInput.value = `v${count + 1}`;
-                }
-                if (tp === 'CAHIER_DES_CHARGES' || tp === 'RAPPORT_INTERMEDIAIRE' || tp === 'RAPPORT_FINAL') {
-                    fileGroup.classList.remove('d-none');
-                    urlGroup.classList.add('d-none');
-                    fileInput.setAttribute('accept', '.pdf,.doc,.docx');
-                    fileInput.required = true;
-                    urlInput.required = false;
-                    urlInput.value = '';
-                    hint.textContent = hintDoc;
-                } else if (tp === 'CODE_SOURCE') {
-                    fileGroup.classList.remove('d-none');
-                    urlGroup.classList.remove('d-none');
-                    fileInput.setAttribute('accept', '.zip');
-                    fileInput.required = false;
-                    urlInput.required = false;
-                    urlInput.placeholder = 'https://github.com/...';
-                    hint.textContent = hintCode;
-                } else if (tp === 'PRESENTATION') {
-                    fileGroup.classList.remove('d-none');
-                    urlGroup.classList.remove('d-none');
-                    fileInput.setAttribute('accept', '.pptx,.ppt,.pdf');
-                    fileInput.required = false;
-                    urlInput.required = false;
-                    urlInput.placeholder = 'https://www.canva.com/...';
-                    hint.textContent = hintPres;
-                } else {
-                    fileGroup.classList.remove('d-none');
-                    urlGroup.classList.remove('d-none');
-                    fileInput.setAttribute('accept', '.pdf,.doc,.docx,.pptx,.ppt,.zip');
-                    fileInput.required = false;
-                    urlInput.required = false;
-                    hint.textContent = hintPres;
-                }
-            }
-
-            select.addEventListener('change', syncDeliverableMode);
-            syncDeliverableMode();
-        })();
-    </script>
 </div>
 </body>
 </html>
